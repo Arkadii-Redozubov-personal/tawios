@@ -31,6 +31,7 @@ export const de: Dictionary = {
     shop: 'Katalog',
     workshops: 'Workshops',
     about: 'Über die Marke',
+    trackOrder: 'Tracking',
     contact: 'Kontakt',
     adminDemo: 'Admin',
     cart: 'Warenkorb',
@@ -499,5 +500,51 @@ export const de: Dictionary = {
     draftBadge: 'Shop-Informationen',
     placeholderNotice:
       'Finale Unternehmensangaben, internationale Versandtarife und Rückgabebedingungen werden von der Inhaberin gepflegt.',
+  },
+  trackOrder: {
+    eyebrow: 'TAWIOS · BESTELLSTATUS',
+    title: 'Sendungsverfolgung',
+    subtitle:
+      'Geben Sie Ihre Bestellnummer sowie die beim Kauf verwendete E-Mail-Adresse oder Telefonnummer ein, um den Fertigungs- und Versandstatus einzusehen.',
+    orderNumberLabel: 'Bestellnummer',
+    orderNumberPlaceholder: 'Z. B. TW-2026-1042',
+    contactLabel: 'E-Mail-Adresse oder Telefonnummer',
+    contactPlaceholder: 'email@example.com oder +49...',
+    submitBtn: 'Verfolgen',
+    sampleHint: 'Schnelle Demo-Vorschau:',
+    yourOrdersHint: 'Ihre Bestellungen in diesem Browser:',
+    helpText: 'Fragen zu Ihrer Bestellung? Schreiben Sie uns auf Instagram:',
+    notFoundTitle: 'Bestellung nicht gefunden',
+    notFoundBody:
+      'Bitte prüfen Sie die Bestellnummer (Format TW-...) oder klicken Sie oben auf eine Beispielnummer zur Vorschau.',
+    resultTitle: 'Bestellinformationen',
+    statusActiveBadge: 'Atelier-Update',
+    dateLabel: 'Bestelldatum',
+    destinationLabel: 'Empfänger & Lieferort',
+    carrierLabel: 'Versandart',
+    carrierValue: 'Prioritätsversand aus Polen (InPost / Internationales Tracking)',
+    totalLabel: 'Gesamtbetrag in Basiswährung (PLN)',
+    videoNoteTitle: 'Persönliches Video vor dem Versand',
+    videoNoteBody:
+      'Im Atelier TAWIOS senden wir Ihnen vor dem Verpacken ein kurzes Video genau Ihrer fertigen Tasche samt Geschenkverpackung.',
+    itemsTitle: 'Bestellte Artikel',
+    steps: [
+      {
+        title: 'Bestellung bestätigt',
+        desc: 'Modell, gewählter Farbton und Lieferdaten wurden in unserem Atelier erfasst.',
+      },
+      {
+        title: 'Zuschnitt & Handarbeit (Polen)',
+        desc: 'Zuschnitt des wasserabweisenden Möbelstoffs, Formverstärkung und Maßanfertigung im Atelier in Puck.',
+      },
+      {
+        title: 'Fertiges Video & Geschenkverpackung',
+        desc: 'Abschlusskontrolle der Beschläge, persönliches Vorschau-Video und Geschenkverpackung.',
+      },
+      {
+        title: 'An Versanddienstleister übergeben',
+        desc: 'Paket wurde mit Sendungsnummer aus Polen an Ihre Lieferadresse verschickt.',
+      },
+    ],
   },
 };

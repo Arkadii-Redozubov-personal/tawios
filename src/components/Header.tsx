@@ -56,7 +56,8 @@ export function Header({ locale, dict }: HeaderProps) {
 
   const desktopLangRef = useRef<HTMLDivElement>(null);
   const mobileLangRef = useRef<HTMLDivElement>(null);
-  const currRef = useRef<HTMLDivElement>(null);
+  const mobileCurrRef = useRef<HTMLDivElement>(null);
+  const desktopCurrRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -77,7 +78,9 @@ export function Header({ locale, dict }: HeaderProps) {
       if (mobileLangRef.current && !mobileLangRef.current.contains(target)) {
         setMobileLangOpen(false);
       }
-      if (currRef.current && !currRef.current.contains(target)) {
+      const insideMobileCurr = mobileCurrRef.current?.contains(target) ?? false;
+      const insideDesktopCurr = desktopCurrRef.current?.contains(target) ?? false;
+      if (!insideMobileCurr && !insideDesktopCurr) {
         setCurrOpen(false);
       }
       if (searchRef.current && !searchRef.current.contains(target)) {
@@ -141,16 +144,62 @@ export function Header({ locale, dict }: HeaderProps) {
     { href: `/${locale}/shop`, label: dict.nav.shop, exact: false },
     { href: `/${locale}/workshops`, label: dict.nav.workshops, exact: false },
     { href: `/${locale}/about`, label: dict.topBar.about, exact: false },
+    { href: `/${locale}/track-order`, label: dict.nav.trackOrder, exact: false },
   ];
 
   const mobileNavItems = [
     { href: `/${locale}/shop`, label: dict.nav.shop },
     { href: `/${locale}/workshops`, label: dict.nav.workshops },
     { href: `/${locale}/about`, label: dict.topBar.about },
+    { href: `/${locale}/track-order`, label: dict.nav.trackOrder },
     { href: `/${locale}/contact`, label: dict.nav.contact },
   ];
 
   const otherLocales = LOCALES.filter((l) => l !== locale);
+
+  function renderCurrencyDropdown(align: 'left' | 'right') {
+    if (!currOpen) return null;
+    return (
+      <div
+        role="listbox"
+        aria-label={dict.nav.currencyLabel}
+        className={`tawios-fade-down absolute ${
+          align === 'left' ? 'left-0' : 'right-0'
+        } mt-1.5 sm:mt-2 w-56 sm:w-64 bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_14px_36px_rgba(0,0,0,0.10)] py-2 z-50 overflow-hidden`}
+      >
+        {activeCurrencies.map((curr) => {
+          const isSelected = curr.code === activeCurrency.code;
+          return (
+            <button
+              key={curr.code}
+              type="button"
+              role="option"
+              aria-selected={isSelected}
+              onClick={() => {
+                setActiveCurrencyCode(curr.code);
+                setCurrOpen(false);
+              }}
+              className={`w-full px-4 py-2.5 text-left text-xs flex items-center justify-between transition-colors ${
+                isSelected
+                  ? 'bg-[#F4F4F4] text-[#111111] font-bold'
+                  : 'text-[#111111] hover:bg-[#FAFAFA]'
+              }`}
+            >
+              <span>
+                {curr.code} · {curr.symbol}
+              </span>
+              <span className="text-[11px] text-[#666666] truncate ml-2">
+                {curr.isBase ? 'PLN Base' : `1 PLN ≈ ${curr.rateFromPln}`}
+              </span>
+            </button>
+          );
+        })}
+        <div className="mt-1 pt-2.5 px-4 border-t border-[#EAEAEA] text-[11px] text-[#666666] leading-snug">
+          {dict.currency.baseCaption}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <header
@@ -161,7 +210,7 @@ export function Header({ locale, dict }: HeaderProps) {
       }`}
     >
       <div
-        className={`max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 transition-all duration-250 ${
+        className={`max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 sm:gap-4 transition-all duration-250 ${
           isScrolled ? 'h-15 sm:h-[68px]' : 'h-15 sm:h-[82px]'
         }`}
       >
@@ -182,66 +231,88 @@ export function Header({ locale, dict }: HeaderProps) {
             <Menu className="w-5 h-5" strokeWidth={1.6} />
           </button>
 
-          {/* Mobile & Tablet Compact Globe Language Switcher */}
-          <div className="lg:hidden relative shrink-0" ref={mobileLangRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileLangOpen((v) => !v);
-                setCurrOpen(false);
-                setSearchOpen(false);
-              }}
-              aria-haspopup="listbox"
-              aria-expanded={mobileLangOpen}
-              aria-label={dict.nav.languageLabel}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-[#111111] bg-white text-[#111111] text-[11px] font-semibold tracking-[0.08em] uppercase"
-            >
-              <Globe className="w-3.5 h-3.5 text-[#111111]" strokeWidth={1.7} aria-hidden="true" />
-              <span>{LOCALE_META[locale].shortCode}</span>
-              <ChevronDown
-                className={`w-2.5 h-2.5 text-[#555555] transition-transform ${
-                  mobileLangOpen ? 'rotate-180' : ''
+          {/* Mobile & Tablet Compact Globe Language Icon + Currency Symbol Side-by-Side */}
+          <div className="lg:hidden flex items-center gap-0.5 shrink-0">
+            <div className="relative shrink-0" ref={mobileLangRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileLangOpen((v) => !v);
+                  setCurrOpen(false);
+                  setSearchOpen(false);
+                }}
+                aria-haspopup="listbox"
+                aria-expanded={mobileLangOpen}
+                aria-label={`${dict.nav.languageLabel}: ${LOCALE_META[locale].nativeName}`}
+                title={`${dict.nav.languageLabel} (${LOCALE_META[locale].shortCode})`}
+                className={`inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full transition-colors ${
+                  mobileLangOpen
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#111111] hover:bg-[#F4F4F4]'
                 }`}
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
-            </button>
-
-            {mobileLangOpen && (
-              <div
-                role="listbox"
-                aria-label={dict.nav.languageLabel}
-                className="tawios-fade-down absolute left-0 mt-1.5 w-44 bg-white border border-[#E5E5E5] rounded-[12px] shadow-lg py-1.5 z-50 overflow-hidden"
               >
-                {LOCALES.map((loc) => {
-                  const meta = LOCALE_META[loc];
-                  const active = loc === locale;
-                  return (
-                    <button
-                      key={loc}
-                      type="button"
-                      role="option"
-                      aria-selected={active}
-                      onClick={() => switchLocale(loc)}
-                      className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition-colors ${
-                        active
-                          ? 'bg-[#F4F4F4] text-[#111111] font-bold'
-                          : 'text-[#111111] hover:bg-[#FAFAFA]'
-                      }`}
-                    >
-                      <span>{meta.nativeName}</span>
-                      <span className="font-semibold tracking-[0.12em] text-[#555555]">
-                        {meta.shortCode}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                <Globe className="w-[17px] h-[17px]" strokeWidth={1.6} aria-hidden="true" />
+              </button>
+
+              {mobileLangOpen && (
+                <div
+                  role="listbox"
+                  aria-label={dict.nav.languageLabel}
+                  className="tawios-fade-down absolute left-0 mt-1.5 w-44 bg-white border border-[#E5E5E5] rounded-[12px] shadow-lg py-1.5 z-50 overflow-hidden"
+                >
+                  {LOCALES.map((loc) => {
+                    const meta = LOCALE_META[loc];
+                    const active = loc === locale;
+                    return (
+                      <button
+                        key={loc}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => switchLocale(loc)}
+                        className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition-colors ${
+                          active
+                            ? 'bg-[#F4F4F4] text-[#111111] font-bold'
+                            : 'text-[#111111] hover:bg-[#FAFAFA]'
+                        }`}
+                      >
+                        <span>{meta.nativeName}</span>
+                        <span className="font-semibold tracking-[0.12em] text-[#555555]">
+                          {meta.shortCode}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="relative shrink-0" ref={mobileCurrRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setCurrOpen((v) => !v);
+                  setMobileLangOpen(false);
+                  setSearchOpen(false);
+                }}
+                aria-haspopup="listbox"
+                aria-expanded={currOpen}
+                aria-label={`${dict.nav.currencyLabel}: ${activeCurrency.code}`}
+                title={`${dict.nav.currencyLabel} (${activeCurrency.code})`}
+                className={`inline-flex items-center justify-center min-w-[28px] h-7 sm:min-w-[32px] sm:h-8 px-1.5 rounded-full text-[13px] sm:text-[14px] font-semibold leading-none transition-colors ${
+                  currOpen
+                    ? 'bg-[#111111] text-white'
+                    : 'text-[#111111] hover:bg-[#F4F4F4]'
+                }`}
+              >
+                <span>{activeCurrency.symbol}</span>
+              </button>
+              {renderCurrencyDropdown('left')}
+            </div>
           </div>
 
           {/* Primary Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center lg:gap-2.5 xl:gap-4 2xl:gap-6">
             {desktopNavItems.map((item) => {
               const isActive = item.exact
                 ? pathname === item.href
@@ -250,7 +321,7 @@ export function Header({ locale, dict }: HeaderProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`text-[13px] font-semibold uppercase tracking-[0.13em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
+                  className={`lg:text-[10.5px] xl:text-[12px] 2xl:text-[12.5px] font-semibold uppercase lg:tracking-[0.07em] xl:tracking-[0.11em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
                     isActive
                       ? 'text-[#111111] border-[#111111]'
                       : 'text-[#111111] border-transparent hover:text-[#666666]'
@@ -270,10 +341,10 @@ export function Header({ locale, dict }: HeaderProps) {
           className="flex items-center justify-center shrink-0"
         >
           <TawiosLogo
-            className={`transition-all duration-250 tracking-[0.16em] sm:tracking-[0.22em] ${
+            className={`transition-all duration-250 tracking-[0.14em] sm:tracking-[0.18em] xl:tracking-[0.22em] ${
               isScrolled
-                ? 'text-[22px] sm:text-[29px] lg:text-[33px]'
-                : 'text-[23px] sm:text-[32px] lg:text-[39px]'
+                ? 'text-[19px] sm:text-[26px] lg:text-[25px] xl:text-[32px]'
+                : 'text-[21px] sm:text-[28px] lg:text-[27px] xl:text-[36px]'
             }`}
           />
         </Link>
@@ -336,8 +407,8 @@ export function Header({ locale, dict }: HeaderProps) {
             </div>
           </div>
 
-          {/* Currency Pill (md+ desktop; inside Mobile Drawer on phones) */}
-          <div className="hidden md:block relative" ref={currRef}>
+          {/* Desktop Currency Pill */}
+          <div className="hidden lg:block relative shrink-0" ref={desktopCurrRef}>
             <button
               type="button"
               onClick={() => {
@@ -360,44 +431,7 @@ export function Header({ locale, dict }: HeaderProps) {
               />
             </button>
 
-            {currOpen && (
-              <div
-                role="listbox"
-                aria-label={dict.nav.currencyLabel}
-                className="tawios-fade-down absolute right-0 mt-2 w-64 bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_14px_36px_rgba(0,0,0,0.10)] py-2 z-50 overflow-hidden"
-              >
-                {activeCurrencies.map((curr) => {
-                  const isSelected = curr.code === activeCurrency.code;
-                  return (
-                    <button
-                      key={curr.code}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => {
-                        setActiveCurrencyCode(curr.code);
-                        setCurrOpen(false);
-                      }}
-                      className={`w-full px-4 py-2.5 text-left text-xs flex items-center justify-between transition-colors ${
-                        isSelected
-                          ? 'bg-[#F4F4F4] text-[#111111] font-bold'
-                          : 'text-[#111111] hover:bg-[#FAFAFA]'
-                      }`}
-                    >
-                      <span>
-                        {curr.code} · {curr.symbol}
-                      </span>
-                      <span className="text-[11px] text-[#666666] truncate ml-2">
-                        {curr.isBase ? 'PLN Base' : `1 PLN ≈ ${curr.rateFromPln}`}
-                      </span>
-                    </button>
-                  );
-                })}
-                <div className="mt-1 pt-2.5 px-4 border-t border-[#EAEAEA] text-[11px] text-[#666666] leading-snug">
-                  {dict.currency.baseCaption}
-                </div>
-              </div>
-            )}
+            {renderCurrencyDropdown('right')}
           </div>
 
           {/* Account / Profile Icon */}
@@ -422,16 +456,16 @@ export function Header({ locale, dict }: HeaderProps) {
               aria-expanded={searchOpen}
               aria-label={dict.nav.search}
               title={dict.nav.search}
-              className={`inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-colors ${
+              className={`inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full transition-colors ${
                 searchOpen
                   ? 'bg-[#111111] text-white'
                   : 'text-[#111111] hover:bg-[#F4F4F4]'
               }`}
             >
               {searchOpen ? (
-                <X className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                <X className="w-[17px] sm:w-[18px] h-[17px] sm:h-[18px]" strokeWidth={1.7} aria-hidden="true" />
               ) : (
-                <Search className="w-[18px] sm:w-[19px] h-[18px] sm:h-[19px]" strokeWidth={1.6} aria-hidden="true" />
+                <Search className="w-[17px] sm:w-[19px] h-[17px] sm:h-[19px]" strokeWidth={1.6} aria-hidden="true" />
               )}
             </button>
 
@@ -451,10 +485,10 @@ export function Header({ locale, dict }: HeaderProps) {
             href={`/${locale}/wishlist`}
             aria-label={`${dict.nav.wishlist} (${wishlistCount})`}
             title={dict.nav.wishlist}
-            className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
+            className="relative inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
           >
             <Heart
-              className={`w-[18px] sm:w-[19px] h-[18px] sm:h-[19px] transition-colors ${
+              className={`w-[17px] sm:w-[19px] h-[17px] sm:h-[19px] transition-colors ${
                 wishlistCount > 0 ? 'fill-[#111111]' : ''
               }`}
               strokeWidth={1.6}
@@ -473,9 +507,9 @@ export function Header({ locale, dict }: HeaderProps) {
             onClick={() => setCartOpen(true)}
             aria-label={`${dict.nav.cart} (${cartCount})`}
             title={dict.nav.cart}
-            className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
+            className="relative inline-flex items-center justify-center w-7 h-7 sm:w-9 sm:h-9 rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
           >
-            <ShoppingBag className="w-[18px] sm:w-[19px] h-[18px] sm:h-[19px]" strokeWidth={1.6} aria-hidden="true" />
+            <ShoppingBag className="w-[17px] sm:w-[19px] h-[17px] sm:h-[19px]" strokeWidth={1.6} aria-hidden="true" />
             {cartCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#111111] text-white text-[10px] font-bold flex items-center justify-center tabular-nums leading-none">
                 {cartCount}

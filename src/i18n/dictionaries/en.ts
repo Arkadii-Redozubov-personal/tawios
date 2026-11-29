@@ -31,6 +31,7 @@ export const en: Dictionary = {
     shop: 'Catalog',
     workshops: 'Workshops',
     about: 'About',
+    trackOrder: 'Track Order',
     contact: 'Contact',
     adminDemo: 'Admin',
     cart: 'Bag',
@@ -499,5 +500,51 @@ export const en: Dictionary = {
     draftBadge: 'Store Information',
     placeholderNotice:
       'Final legal entity details, international shipping rates, and return policies are maintained by the brand owner.',
+  },
+  trackOrder: {
+    eyebrow: 'TAWIOS · ORDER STATUS',
+    title: 'Order Tracking',
+    subtitle:
+      'Enter your order number and the email or phone number used at checkout to check the sewing stage in our atelier and international shipping status.',
+    orderNumberLabel: 'Order number',
+    orderNumberPlaceholder: 'e.g. TW-2026-1042',
+    contactLabel: 'Email address or phone number',
+    contactPlaceholder: 'email@example.com or +48...',
+    submitBtn: 'Track',
+    sampleHint: 'Quick demo preview:',
+    yourOrdersHint: 'Your orders in this browser:',
+    helpText: 'Have a question about your order? Message us on Instagram:',
+    notFoundTitle: 'Order not found',
+    notFoundBody:
+      'Please check your order number format (TW-...) or click one of the sample order numbers above to preview the tracking timeline.',
+    resultTitle: 'Order Details',
+    statusActiveBadge: 'Atelier update',
+    dateLabel: 'Order date',
+    destinationLabel: 'Recipient & delivery city',
+    carrierLabel: 'Shipping & tracking',
+    carrierValue: 'Priority shipping from Poland (InPost / International Tracking)',
+    totalLabel: 'Total in base currency (PLN)',
+    videoNoteTitle: 'Personal pre-shipment video',
+    videoNoteBody:
+      'At the TAWIOS atelier, we record and send you a short video of your finished bag and gift packaging before shipping.',
+    itemsTitle: 'Ordered Items',
+    steps: [
+      {
+        title: 'Order confirmed',
+        desc: 'Model selection, fabric shade, and shipping details are confirmed by our atelier.',
+      },
+      {
+        title: 'Fabric cutting & hand-sewing (Poland)',
+        desc: 'Cutting water-resistant upholstery textile, structure reinforcement, and stitching in our Puck atelier.',
+      },
+      {
+        title: 'Pre-shipment video & gift packaging',
+        desc: 'Final hardware check, personal video preview sent to you, and signature gift wrapping.',
+      },
+      {
+        title: 'Handed over to carrier',
+        desc: 'Parcel dispatched from Poland to your delivery address with an active carrier tracking number.',
+      },
+    ],
   },
 };

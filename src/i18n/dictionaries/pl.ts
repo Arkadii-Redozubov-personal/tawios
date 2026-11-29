@@ -31,6 +31,7 @@ export const pl: Dictionary = {
     shop: 'Katalog',
     workshops: 'Warsztaty',
     about: 'O marce',
+    trackOrder: 'Śledzenie',
     contact: 'Kontakt',
     adminDemo: 'Admin',
     cart: 'Koszyk',
@@ -499,5 +500,51 @@ export const pl: Dictionary = {
     draftBadge: 'Informacje sklepu',
     placeholderNotice:
       'Szczegółowe dane firmy, taryfy dostawy i regulamin zwrotów są aktualizowane przez właścicielkę marki.',
+  },
+  trackOrder: {
+    eyebrow: 'TAWIOS · STATUS ZAMÓWIENIA',
+    title: 'Śledzenie zamówienia',
+    subtitle:
+      'Wpisz numer zamówienia oraz adres e-mail lub numer telefonu podany przy zakupie, aby sprawdzić etap szycia w pracowni i status dostawy.',
+    orderNumberLabel: 'Numer zamówienia',
+    orderNumberPlaceholder: 'Np. TW-2026-1042',
+    contactLabel: 'Adres e-mail lub numer telefonu',
+    contactPlaceholder: 'email@example.com lub +48...',
+    submitBtn: 'Śledź',
+    sampleHint: 'Szybki podgląd przykładu:',
+    yourOrdersHint: 'Twoje zamówienia w tej przeglądarce:',
+    helpText: 'Masz pytania dotyczące zamówienia? Napisz na Instagram:',
+    notFoundTitle: 'Nie znaleziono zamówienia',
+    notFoundBody:
+      'Sprawdź poprawność numeru zamówienia (format TW-...) lub kliknij przykładowy numer powyżej, aby zobaczyć podgląd statusu.',
+    resultTitle: 'Informacje o zamówieniu',
+    statusActiveBadge: 'Aktualizacja pracowni',
+    dateLabel: 'Data złożenia',
+    destinationLabel: 'Odbiorca i miasto dostawy',
+    carrierLabel: 'Dostawa i przesyłka',
+    carrierValue: 'Przesyłka priorytetowa z Polski (InPost / Śledzenie międzynarodowe)',
+    totalLabel: 'Kwota w walucie bazowej (PLN)',
+    videoNoteTitle: 'Osobisty filmik przed wysyłką',
+    videoNoteBody:
+      'Zgodnie z zasadą pracowni TAWIOS przed zapakowaniem wysyłamy krótkie wideo dokładnie Twojej gotowej torebki oraz opakowania.',
+    itemsTitle: 'Zawartość zamówienia',
+    steps: [
+      {
+        title: 'Zamówienie przyjęte',
+        desc: 'Wybrany model, odcień tkaniny oraz dane do wysyłki zostały zarejestrowane w pracowni.',
+      },
+      {
+        title: 'Dobór tkaniny i ręczne szycie (Polska)',
+        desc: 'Krojenie wodoodpornego tekstyliu, usztywnienie formy i indywidualne szycie w pracowni w Pucku.',
+      },
+      {
+        title: 'Wideo gotowej torebki i pakowanie',
+        desc: 'Końcowa kontrola okuć, filmik dla klientki oraz eleganckie opakowanie prezentowe.',
+      },
+      {
+        title: 'Przekazano przewoźnikowi',
+        desc: 'Paczka została nadana z Polski wraz z numerem listu przewozowego.',
+      },
+    ],
   },
 };

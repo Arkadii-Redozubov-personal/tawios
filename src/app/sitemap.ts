@@ -5,7 +5,14 @@ import { getPublishedProducts } from '@/server/services/catalog-service';
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://tawios.example';
   const products = getPublishedProducts();
-  const staticPaths = ['', '/shop', '/workshops', '/about', '/contact'];
+  const staticPaths = [
+    '',
+    '/shop',
+    '/workshops',
+    '/about',
+    '/track-order',
+    '/contact',
+  ];
 
   const entries: MetadataRoute.Sitemap = [];
 
