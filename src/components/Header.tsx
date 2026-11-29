@@ -142,14 +142,12 @@ export function Header({ locale, dict }: HeaderProps) {
   const desktopNavItems = [
     { href: `/${locale}`, label: dict.nav.home, exact: true },
     { href: `/${locale}/shop`, label: dict.nav.shop, exact: false },
-    { href: `/${locale}/workshops`, label: dict.nav.workshops, exact: false },
     { href: `/${locale}/about`, label: dict.topBar.about, exact: false },
     { href: `/${locale}/track-order`, label: dict.nav.trackOrder, exact: false },
   ];
 
   const mobileNavItems = [
     { href: `/${locale}/shop`, label: dict.nav.shop },
-    { href: `/${locale}/workshops`, label: dict.nav.workshops },
     { href: `/${locale}/about`, label: dict.topBar.about },
     { href: `/${locale}/track-order`, label: dict.nav.trackOrder },
     { href: `/${locale}/contact`, label: dict.nav.contact },
@@ -232,7 +230,7 @@ export function Header({ locale, dict }: HeaderProps) {
           </button>
 
           {/* Mobile & Tablet Compact Globe Language Icon + Currency Symbol Side-by-Side */}
-          <div className="lg:hidden flex items-center gap-0.5 shrink-0">
+          <div className="lg:hidden flex items-center gap-1 shrink-0">
             <div className="relative shrink-0" ref={mobileLangRef}>
               <button
                 type="button"
@@ -251,7 +249,7 @@ export function Header({ locale, dict }: HeaderProps) {
                     : 'text-[#111111] hover:bg-[#F4F4F4]'
                 }`}
               >
-                <Globe className="w-[17px] h-[17px]" strokeWidth={1.6} aria-hidden="true" />
+                <Globe className="w-[18px] h-[18px]" strokeWidth={1.6} aria-hidden="true" />
               </button>
 
               {mobileLangOpen && (
@@ -299,10 +297,10 @@ export function Header({ locale, dict }: HeaderProps) {
                 aria-expanded={currOpen}
                 aria-label={`${dict.nav.currencyLabel}: ${activeCurrency.code}`}
                 title={`${dict.nav.currencyLabel} (${activeCurrency.code})`}
-                className={`inline-flex items-center justify-center min-w-[28px] h-7 sm:min-w-[32px] sm:h-8 px-1.5 rounded-full text-[13px] sm:text-[14px] font-semibold leading-none transition-colors ${
+                className={`inline-flex items-center justify-center w-[30px] h-[30px] sm:w-8 sm:h-8 rounded-full border text-[15px] sm:text-[16px] font-semibold leading-none transition-colors ${
                   currOpen
-                    ? 'bg-[#111111] text-white'
-                    : 'text-[#111111] hover:bg-[#F4F4F4]'
+                    ? 'bg-[#111111] text-white border-[#111111]'
+                    : 'bg-[#F7F7F7] text-[#111111] border-[#D4D4D4] hover:border-[#111111] hover:bg-[#EFEFEF]'
                 }`}
               >
                 <span>{activeCurrency.symbol}</span>
@@ -312,7 +310,7 @@ export function Header({ locale, dict }: HeaderProps) {
           </div>
 
           {/* Primary Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center lg:gap-2.5 xl:gap-4 2xl:gap-6">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center lg:gap-4 xl:gap-5 2xl:gap-6">
             {desktopNavItems.map((item) => {
               const isActive = item.exact
                 ? pathname === item.href
@@ -321,7 +319,7 @@ export function Header({ locale, dict }: HeaderProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`lg:text-[10.5px] xl:text-[12px] 2xl:text-[12.5px] font-semibold uppercase lg:tracking-[0.07em] xl:tracking-[0.11em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
+                  className={`lg:text-[11.5px] xl:text-[12.5px] font-semibold uppercase lg:tracking-[0.1em] xl:tracking-[0.12em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
                     isActive
                       ? 'text-[#111111] border-[#111111]'
                       : 'text-[#111111] border-transparent hover:text-[#666666]'
