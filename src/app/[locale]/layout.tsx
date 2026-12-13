@@ -10,8 +10,11 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { SiteDocument } from '@/components/SiteDocument';
 import { getSiteUrl, isSiteIndexable } from '@/lib/seo';
 import { BackToTop } from '@/components/BackToTop';
+import { getPublicStore } from '@/server/store-repository';
+import { getStoreBackend } from '@/server/firebase/admin';
 
 export async function generateStaticParams() {
+  if (getStoreBackend() === 'firebase') return [];
   return LOCALES.map((locale) => ({ locale }));
 }
 
@@ -35,9 +38,10 @@ export default async function LocaleLayout({
   }
 
   const dict = getDictionary(locale);
+  const store = await getPublicStore();
 
   return (
-    <SiteDocument locale={locale}>
+    <SiteDocument locale={locale} store={store} backend={getStoreBackend()}>
       <DemoBanner locale={locale} dict={dict} />
       <Header locale={locale} dict={dict} />
       <main className="flex-1">{children}</main>

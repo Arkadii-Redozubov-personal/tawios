@@ -2,7 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
-import { AdminDemoView } from '@/components/AdminDemoView';
+import { AdminWorkspace } from '@/components/AdminWorkspace';
+
+// These pages read searchParams and must never use on-demand static rendering.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Admin — TAWIOS',
@@ -22,7 +25,7 @@ export default async function AdminPage({
   const dict = getDictionary(locale);
 
   return (
-    <AdminDemoView
+    <AdminWorkspace
       locale={locale}
       dict={dict}
       initialTab={tab}

@@ -6,8 +6,11 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
+import { useRouter } from 'next/navigation';
+import { useFirebaseAuth } from '@/components/FirebaseAuthProvider';
 import { CATALOG_SEED, STORE_SETTINGS_SEED } from '@/server/data/catalog-seed';
 import { CURRENCIES_SEED, PLN_CURRENCY } from '@/server/data/currencies-seed';
 import type {
@@ -19,6 +22,8 @@ import type {
   ProductCharacteristic,
   ProductVariant,
   StoreSettings,
+  StoreSnapshot,
+  StoreBackend,
   WishlistItem,
 } from '@/lib/types';
 
@@ -49,6 +54,14 @@ interface PersistedState {
 }
 
 interface StoreContextValue {
+  backend: StoreBackend;
+  adminMode: boolean;
+  remoteDirty: boolean;
+  remoteSaving: boolean;
+  remoteError: string;
+  accountLoading: boolean;
+  accountError: string;
+  saveRemoteStore: () => Promise<void>;
   products: Product[];
   currencies: CurrencyConfig[];
   activeCurrencies: CurrencyConfig[];
@@ -77,7 +90,7 @@ interface StoreContextValue {
   removeFromWishlist: (productId: string, variantId: string) => void;
   clearWishlist: () => void;
   trackViewedProduct: (slug: string) => void;
-  updateDemoProfile: (patch: Partial<DemoProfile>) => void;
+  updateDemoProfile: (patch: Partial<DemoProfile>) => Promise<void>;
   recordDemoOrder: (order: DemoOrder) => void;
   updateOrderStatus: (
     orderId: string,
@@ -104,9 +117,23 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [products, setProducts] = useState<Product[]>(CATALOG_SEED);
-  const [currencies, setCurrencies] = useState<CurrencyConfig[]>(CURRENCIES_SEED);
+export function StoreProvider({ children, initialSnapshot, backend = 'demo', adminMode = false }: {
+  children: React.ReactNode; initialSnapshot?: StoreSnapshot; backend?: StoreBackend; adminMode?: boolean;
+}) {
+  const auth = useFirebaseAuth();
+  const router = useRouter();
+  const initial = initialSnapshot ?? { products: CATALOG_SEED, currencies: CURRENCIES_SEED, storeSettings: STORE_SETTINGS_SEED, revision: 0 };
+  const [baseSnapshot, setBaseSnapshot] = useState(initial);
+  const [remoteSaving, setRemoteSaving] = useState(false);
+  const [remoteError, setRemoteError] = useState('');
+  const [accountLoading, setAccountLoading] = useState(false);
+  const [accountError, setAccountError] = useState('');
+  const { user, getToken } = auth;
+  const currentUid = useRef(user?.uid ?? null);
+  currentUid.current = user?.uid ?? null;
+  const [accountUid, setAccountUid] = useState(user?.uid ?? null);
+  const [products, setProducts] = useState<Product[]>(initial.products);
+  const [currencies, setCurrencies] = useState<CurrencyConfig[]>(initial.currencies);
   const [activeCurrencyCode, setActiveCurrencyCodeState] = useState<string>('PLN');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setCartOpen] = useState(false);
@@ -115,19 +142,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [demoProfile, setDemoProfile] = useState<DemoProfile>(EMPTY_PROFILE);
   const [orders, setOrders] = useState<DemoOrder[]>([]);
   const [storeSettings, setStoreSettings] =
-    useState<StoreSettings>(STORE_SETTINGS_SEED);
+    useState<StoreSettings>(initial.storeSettings);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
+    if (adminMode) { setIsHydrated(true); return; }
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as PersistedState;
-        if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+        if (backend === 'demo' && Array.isArray(parsed.products) && parsed.products.length > 0) {
           setProducts(parsed.products);
         }
-        if (Array.isArray(parsed.currencies) && parsed.currencies.length > 0) {
+        if (backend === 'demo' && Array.isArray(parsed.currencies) && parsed.currencies.length > 0) {
           setCurrencies(parsed.currencies);
         }
         if (typeof parsed.activeCurrencyCode === 'string') {
@@ -142,13 +170,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (Array.isArray(parsed.recentlyViewed)) {
           setRecentlyViewed(parsed.recentlyViewed.slice(0, 8));
         }
-        if (parsed.demoProfile && typeof parsed.demoProfile === 'object') {
+        if (backend === 'demo' && parsed.demoProfile && typeof parsed.demoProfile === 'object') {
           setDemoProfile({ ...EMPTY_PROFILE, ...parsed.demoProfile });
         }
-        if (Array.isArray(parsed.orders)) {
+        if (backend === 'demo' && Array.isArray(parsed.orders)) {
           setOrders(parsed.orders);
         }
-        if (parsed.storeSettings) {
+        if (backend === 'demo' && parsed.storeSettings) {
           setStoreSettings(parsed.storeSettings);
         }
         if (typeof parsed.bannerDismissed === 'boolean') {
@@ -167,10 +195,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           if (Array.isArray(legacy.recentlyViewed)) {
             setRecentlyViewed(legacy.recentlyViewed.slice(0, 8));
           }
-          if (legacy.demoProfile && typeof legacy.demoProfile === 'object') {
+          if (backend === 'demo' && legacy.demoProfile && typeof legacy.demoProfile === 'object') {
             setDemoProfile({ ...EMPTY_PROFILE, ...legacy.demoProfile });
           }
-          if (Array.isArray(legacy.orders)) setOrders(legacy.orders);
+          if (backend === 'demo' && Array.isArray(legacy.orders)) setOrders(legacy.orders);
         }
       }
     } catch {
@@ -178,21 +206,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsHydrated(true);
     }
-  }, []);
+  }, [backend, adminMode]);
 
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydrated || adminMode) return;
     try {
       const payload: PersistedState = {
-        products,
-        currencies,
+        ...(backend === 'demo' ? { products, currencies, demoProfile, orders, storeSettings } : {}),
         activeCurrencyCode,
         cart,
         wishlist,
         recentlyViewed,
-        demoProfile,
-        orders,
-        storeSettings,
         bannerDismissed,
       };
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -201,6 +225,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [
     isHydrated,
+    adminMode,
+    backend,
     products,
     currencies,
     activeCurrencyCode,
@@ -212,6 +238,42 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     storeSettings,
     bannerDismissed,
   ]);
+
+  useEffect(() => {
+    if (backend !== 'firebase' || adminMode || !initialSnapshot) return;
+    setProducts(initialSnapshot.products);
+    setCurrencies(initialSnapshot.currencies);
+    setStoreSettings(initialSnapshot.storeSettings);
+    setBaseSnapshot(initialSnapshot);
+  }, [initialSnapshot, backend, adminMode]);
+
+  const remoteDirty = backend === 'firebase' && adminMode && JSON.stringify({ products, currencies, storeSettings }) !==
+    JSON.stringify({ products: baseSnapshot.products, currencies: baseSnapshot.currencies, storeSettings: baseSnapshot.storeSettings });
+  useEffect(() => {
+    if (!remoteDirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [remoteDirty]);
+
+  const saveRemoteStore = useCallback(async () => {
+    if (backend !== 'firebase' || !adminMode) return;
+    setRemoteSaving(true);
+    setRemoteError('');
+    try {
+      const token = await auth.getToken();
+      if (!token) throw new Error('AUTH_REQUIRED');
+      const response = await fetch('/api/v1/admin/store', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ products, currencies, storeSettings, revision: baseSnapshot.revision }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'SAVE_FAILED');
+      setBaseSnapshot(data.store);
+      router.refresh();
+    } catch (error) { setRemoteError(error instanceof Error ? error.message : 'SAVE_FAILED'); }
+    finally { setRemoteSaving(false); }
+  }, [backend, adminMode, auth, router, products, currencies, storeSettings, baseSnapshot.revision]);
 
   const activeCurrencies = useMemo(
     () => currencies.filter((c) => c.active),
@@ -341,9 +403,38 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const updateDemoProfile = useCallback((patch: Partial<DemoProfile>) => {
-    setDemoProfile((prev) => ({ ...prev, ...patch }));
-  }, []);
+  useEffect(() => {
+    if (backend !== 'firebase' || adminMode) return;
+    setDemoProfile(EMPTY_PROFILE); setOrders([]); setAccountError('');
+    setAccountUid(user?.uid ?? null);
+    if (!user) { setAccountLoading(false); return; }
+    const controller = new AbortController();
+    setAccountLoading(true);
+    void getToken(user.uid).then(async (token) => {
+      const response = await fetch('/api/v1/account', { headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('ACCOUNT_UNAVAILABLE');
+      const data = await response.json();
+      if (!controller.signal.aborted) {
+        setDemoProfile(data.profile ?? { ...EMPTY_PROFILE, fullName: user.displayName || '', email: user.email || '' });
+        setOrders(data.orders);
+      }
+    }).catch(() => { if (!controller.signal.aborted) setAccountError('ACCOUNT_UNAVAILABLE'); })
+      .finally(() => { if (!controller.signal.aborted) setAccountLoading(false); });
+    return () => controller.abort();
+  }, [backend, adminMode, user, getToken]);
+
+  const updateDemoProfile = useCallback(async (patch: Partial<DemoProfile>) => {
+    const profile = { ...demoProfile, ...patch };
+    if (backend === 'firebase') {
+      const token = await getToken(user?.uid);
+      if (!user || !token) throw new Error('AUTH_REQUIRED');
+      const response = await fetch('/api/v1/account', { method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
+      if (!response.ok) throw new Error('SAVE_FAILED');
+    }
+    if (backend === 'demo' || currentUid.current === user?.uid) setDemoProfile(profile);
+  }, [backend, demoProfile, getToken, user]);
 
   const recordDemoOrder = useCallback((order: DemoOrder) => {
     setOrders((prev) => [order, ...prev]);
@@ -467,8 +558,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const accountVisible = backend === 'demo' || adminMode || accountUid === (user?.uid ?? null);
   const value = useMemo<StoreContextValue>(
     () => ({
+      backend, adminMode, remoteDirty, remoteSaving, remoteError, accountLoading, accountError, saveRemoteStore,
       products,
       currencies,
       activeCurrencies,
@@ -480,8 +573,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       wishlist,
       wishlistCount,
       recentlyViewed,
-      demoProfile,
-      orders,
+      demoProfile: accountVisible ? demoProfile : EMPTY_PROFILE,
+      orders: accountVisible ? orders : [],
       storeSettings,
       bannerDismissed,
       isHydrated,
@@ -511,6 +604,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       resetDemoData,
     }),
     [
+      backend, adminMode, remoteDirty, remoteSaving, remoteError, accountLoading, accountError, saveRemoteStore,
       products,
       currencies,
       activeCurrencies,
@@ -522,6 +616,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       wishlist,
       wishlistCount,
       recentlyViewed,
+      accountVisible,
       demoProfile,
       orders,
       storeSettings,

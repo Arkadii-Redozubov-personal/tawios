@@ -6,8 +6,14 @@ import { getDictionary } from '@/i18n';
 import { absoluteUrl, pageMetadata, productStructuredData, serializeJsonLd } from '@/lib/seo';
 import { getLocalizedProductCopy, getProductBySlug, getPublishedProducts } from '@/server/services/catalog-service';
 import { ProductDetailView } from '@/components/ProductDetailView';
+import { getServerStore } from '@/server/store-repository';
+import { getStoreBackend } from '@/server/firebase/admin';
+
+// These pages read searchParams and must never use on-demand static rendering.
+export const dynamic = 'force-dynamic';
 
 export async function generateStaticParams() {
+  if (getStoreBackend() === 'firebase') return [];
   return getPublishedProducts().map((p) => ({ slug: p.slug }));
 }
 
@@ -18,7 +24,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
-  const product = getProductBySlug(slug);
+  const product = getProductBySlug(slug, (await getServerStore()).products);
   if (!product) return {};
 
   const copy = getLocalizedProductCopy(product, locale);
@@ -44,7 +50,7 @@ export default async function ProductPage({
   const { color, view } = await searchParams;
   const dict = getDictionary(locale);
 
-  const product = getProductBySlug(slug);
+  const product = getProductBySlug(slug, (await getServerStore()).products);
   if (!product) {
     notFound();
   }

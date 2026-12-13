@@ -4,9 +4,14 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { CheckCircle2, FileText, Users, Video } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
+import type { Locale } from '@/lib/types';
+import { submitInquiry } from '@/lib/submit-inquiry';
+import { SERVER_COPY } from '@/i18n/server-copy';
+import { useStore } from '@/components/StoreProvider';
 import { RevealCard } from '@/components/RevealCard';
 
-export function WorkshopsView({ dict }: { dict: Dictionary }) {
+export function WorkshopsView({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+  const { backend } = useStore();
   const [email, setEmail] = useState('');
   const [preferredFormat, setPreferredFormat] = useState<'video' | 'pdf' | 'live'>('video');
   const [submitted, setSubmitted] = useState(false);
@@ -14,14 +19,23 @@ export function WorkshopsView({ dict }: { dict: Dictionary }) {
 
   const icons = [Video, FileText, Users];
 
-  function handleSubmit(e: React.FormEvent) {
+  const [pending, setPending] = useState(false);
+  const copy = SERVER_COPY[locale];
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError(dict.checkout.errors.email);
       return;
     }
     setError('');
-    setSubmitted(true);
+    setPending(true);
+    try {
+      await submitInquiry({ kind: 'workshop', locale, email, preferredFormat });
+      setSubmitted(true);
+    } catch { setError(copy.error); }
+    finally { setPending(false); }
   }
 
   return (
@@ -108,7 +122,7 @@ export function WorkshopsView({ dict }: { dict: Dictionary }) {
             {submitted ? (
               <div className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-[#1C1C1C] border border-white/25 text-sm font-semibold text-white">
                 <CheckCircle2 className="w-5 h-5 text-white" />
-                <span>{dict.workshops.notifySuccess}</span>
+                <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -158,6 +172,7 @@ export function WorkshopsView({ dict }: { dict: Dictionary }) {
 
                 <button
                   type="submit"
+                  disabled={pending}
                   className="px-8 py-3.5 rounded-full bg-white hover:bg-[#E5E5E5] text-[#111111] text-xs font-bold uppercase tracking-[0.16em] transition-colors"
                 >
                   {dict.workshops.notifySubmit}

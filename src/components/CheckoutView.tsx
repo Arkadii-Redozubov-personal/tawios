@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle2, CreditCard, ShieldCheck } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { buildCheckoutTotals, formatCurrencyAmount } from '@/lib/currency';
 import type { DemoOrder, Locale, OrderMode } from '@/lib/types';
+import { SERVER_COPY } from '@/i18n/server-copy';
+import { useFirebaseAuth } from '@/components/FirebaseAuthProvider';
 import { useStore } from '@/components/StoreProvider';
 
 interface CheckoutViewProps {
@@ -20,6 +22,7 @@ export function CheckoutView({
   initialMode,
 }: CheckoutViewProps) {
   const {
+    backend,
     products,
     cart,
     clearCart,
@@ -30,8 +33,11 @@ export function CheckoutView({
   } = useStore();
 
   const [orderMode, setOrderMode] = useState<OrderMode>(
-    initialMode === 'request' ? 'request' : 'online_demo'
+    backend === 'firebase' || initialMode === 'request' ? 'request' : 'online_demo'
   );
+  const copy = SERVER_COPY[locale];
+  const auth = useFirebaseAuth();
+  const submissionKey = useRef<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'blik' | 'wallet'>(
     'card'
   );
@@ -118,9 +124,11 @@ export function CheckoutView({
     setSubmitting(true);
 
     try {
+      submissionKey.current ??= crypto.randomUUID();
+      const token = await auth.getToken();
       const response = await fetch('/api/v1/orders', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submissionKey.current, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: JSON.stringify({
           orderMode,
           locale,
@@ -187,7 +195,7 @@ export function CheckoutView({
             </div>
 
             <p className="text-sm text-[#555555] leading-relaxed">
-              {dict.checkout.successDetails}
+              {completedOrder.demoMode ? dict.checkout.successDetails : copy.requestSuccess}
             </p>
 
             <div className="rounded-[10px] bg-white border border-[#EAEAEA] p-4 space-y-3">
@@ -249,7 +257,7 @@ export function CheckoutView({
             {dict.checkout.title}
           </h1>
           <p className="text-sm text-[#555555] max-w-2xl">
-            {dict.checkout.demoNoticeBody}
+            {backend === 'firebase' ? copy.requestNote : dict.checkout.demoNoticeBody}
           </p>
         </div>
       </div>
@@ -280,6 +288,7 @@ export function CheckoutView({
                 </button>
                 <button
                   type="button"
+                  disabled={backend === 'firebase'}
                   onClick={() => setOrderMode('online_demo')}
                   aria-pressed={orderMode === 'online_demo'}
                   className={`p-4 rounded-[10px] border text-left text-xs sm:text-sm font-semibold transition-colors ${

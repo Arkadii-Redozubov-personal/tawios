@@ -25,7 +25,7 @@ async function check(name, run) {
 }
 const productsResponse = await request('/api/v1/products');
 assert.equal(productsResponse.status, 200);
-const { products } = await productsResponse.json();
+const { products, demoMode } = await productsResponse.json();
 
 for (const locale of locales) {
   for (const suffix of [...publicPaths, ...privatePaths, ...products.map((p) => `/product/${p.slug}`)]) {
@@ -98,7 +98,7 @@ await check('Query canonical', async () => {
     assert.equal(tags(html, 'link').find((l) => l.rel === 'canonical')?.href, `${canonicalOrigin}${pathname.split('?')[0]}`);
   }
 });
-await check('Order API', async () => {
+if (demoMode) await check('Order API (demo only)', async () => {
   const input = { orderMode: 'request', locale: 'pl', displayCurrency: 'PLN',
     customer: { fullName: 'Audit Test', email: 'audit@example.com', phone: '00000000' },
     items: [{ productId: products[0].id, variantId: products[0].variants[0].id, quantity: 2, price: 1 }] };
@@ -115,6 +115,14 @@ await check('Order API', async () => {
   assert.equal((await post({ ...input, items: [] })).status, 400);
   assert.equal((await post({ ...input, orderMode: 'online_demo' })).status, 400);
   assert.equal((await post({ ...input, items: [{ ...input.items[0], variantId: 'unknown' }] })).status, 400);
+});
+if (!demoMode) await check('Protected Firebase APIs', async () => {
+  for (const pathname of ['/api/v1/admin/store', '/api/v1/admin/submissions', '/api/v1/account']) {
+    const response = await request(pathname);
+    assert.equal(response.status, 401);
+    assert.match(response.headers.get('x-robots-tag'), /noindex/);
+    assert.match(response.headers.get('cache-control'), /no-store/);
+  }
 });
 // Check every source-referenced local photograph, including pages outside the published catalog.
 const imagePaths = new Set();

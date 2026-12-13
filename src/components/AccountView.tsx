@@ -15,6 +15,10 @@ import { LOCALE_META, LOCALES } from '@/i18n/config';
 import { buildLocalizedPath, resolveTranslation, type Dictionary } from '@/i18n';
 import { formatCurrencyAmount } from '@/lib/currency';
 import type { Locale } from '@/lib/types';
+import { ORDER_STATUSES, STATUS_NAMES } from '@/lib/order-status';
+import { FirebaseSignIn } from '@/components/FirebaseSignIn';
+import { useFirebaseAuth } from '@/components/FirebaseAuthProvider';
+import { SERVER_COPY } from '@/i18n/server-copy';
 import { useStore } from '@/components/StoreProvider';
 
 type AccountTab = 'profile' | 'wishlist' | 'orders';
@@ -27,7 +31,12 @@ export function AccountView({
   dict: Dictionary;
 }) {
   const router = useRouter();
+  const auth = useFirebaseAuth();
+  const copy = SERVER_COPY[locale];
+  const [profileError, setProfileError] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
   const {
+    backend, accountLoading, accountError,
     products,
     wishlist,
     orders,
@@ -75,9 +84,11 @@ export function AccountView({
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
-  function handleSaveProfile(e: React.FormEvent) {
+  async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
-    updateDemoProfile({
+    setProfileError(''); setSavingProfile(true);
+    try {
+    await updateDemoProfile({
       fullName: fullName.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -88,10 +99,16 @@ export function AccountView({
     });
     setSavedNotice(true);
     window.setTimeout(() => setSavedNotice(false), 3500);
+    } catch { setProfileError(copy.error); } finally { setSavingProfile(false); }
   }
 
   return (
     <div className="bg-white">
+      {backend === 'firebase' && <div className="max-w-6xl mx-auto p-6 space-y-3">
+        <FirebaseSignIn locale={locale} />
+        {accountLoading && <p role="status">{copy.loading}</p>}
+        {(accountError || profileError) && <p role="alert">{copy.error}</p>}
+      </div>}
       {/* Clean Monochrome Header */}
       <div className="bg-[#FAFAFA] border-b border-[#EAEAEA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-2.5">
@@ -99,7 +116,7 @@ export function AccountView({
             {dict.account.title}
           </h1>
           <p className="text-sm sm:text-base text-[#555555] max-w-3xl">
-            {dict.account.subtitle}
+            {backend === 'firebase' ? copy.account : dict.account.subtitle}
           </p>
         </div>
       </div>
@@ -208,7 +225,7 @@ export function AccountView({
                     {dict.account.tabProfile}
                   </h2>
                   <p className="text-xs sm:text-sm text-[#555555]">
-                    {dict.account.guestNote}
+                    {backend === 'firebase' ? copy.account : dict.account.guestNote}
                   </p>
                 </div>
 
@@ -220,6 +237,7 @@ export function AccountView({
                 )}
 
                 <form onSubmit={handleSaveProfile} className="space-y-4">
+                  <fieldset className="space-y-4" disabled={savingProfile || (backend === 'firebase' && (!auth.user || accountLoading))}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="sm:col-span-2">
                       <label
@@ -350,6 +368,7 @@ export function AccountView({
                       {dict.account.saveProfile}
                     </button>
                   </div>
+                </fieldset>
                 </form>
               </div>
             )}
@@ -491,7 +510,7 @@ export function AccountView({
                             </p>
                           </div>
                           <span className="px-3 py-1 rounded-full bg-[#111111] text-white text-[11px] font-semibold uppercase tracking-[0.12em]">
-                            {order.fulfillmentStatus}
+                            {order.demoMode ? order.fulfillmentStatus : STATUS_NAMES[locale][ORDER_STATUSES.indexOf(order.fulfillmentStatus)]}
                           </span>
                         </div>
                         <div className="space-y-2">

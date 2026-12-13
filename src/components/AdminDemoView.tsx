@@ -24,6 +24,7 @@ import type {
   RoundingRule,
 } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
+import { SERVER_COPY } from '@/i18n/server-copy';
 
 type AdminTab = 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
 
@@ -56,7 +57,9 @@ export function AdminDemoView({
     updateOrderStatus,
     updateStoreSettings,
     resetDemoData,
+    backend, remoteDirty, remoteSaving, remoteError, saveRemoteStore,
   } = useStore();
+  const copy = SERVER_COPY[locale];
 
   const validTabs: AdminTab[] = [
     'products',
@@ -66,7 +69,7 @@ export function AdminDemoView({
     'settings',
   ];
   const [activeTab, setActiveTab] = useState<AdminTab>(
-    validTabs.includes(initialTab as AdminTab)
+    validTabs.includes(initialTab as AdminTab) && (backend !== 'firebase' || initialTab !== 'orders')
       ? (initialTab as AdminTab)
       : 'products'
   );
@@ -98,6 +101,7 @@ export function AdminDemoView({
     products.find((p) => p.id === selectedProductId) ?? products[0];
 
   function flashSaved() {
+    if (backend === 'firebase') return;
     setSavedFlag(true);
     setTimeout(() => setSavedFlag(false), 2200);
   }
@@ -211,7 +215,7 @@ export function AdminDemoView({
             </h1>
             <p className="text-sm text-[#666666]">{dict.admin.subtitle}</p>
             <p className="text-xs font-semibold text-[#111111]">
-              {dict.admin.demoPersistenceNote}
+              {backend === 'firebase' ? copy.cloudNote : dict.admin.demoPersistenceNote}
             </p>
           </div>
 
@@ -222,7 +226,14 @@ export function AdminDemoView({
                 <span>{dict.admin.savedToast}</span>
               </span>
             )}
-            <button
+            {backend === 'firebase' ? <div className="space-y-2">
+              <button type="button" disabled={!remoteDirty || remoteSaving} onClick={() => void saveRemoteStore()}
+                className="rounded-full px-6 py-3 bg-[#111111] text-white text-sm disabled:opacity-50">
+                {remoteSaving ? copy.saving : copy.save}
+              </button>
+              <p role="status" className="text-xs">{remoteDirty ? copy.unsaved : copy.saved}</p>
+              {remoteError && <p role="alert" className="text-xs">{remoteError === 'STORE_CHANGED_RELOAD' ? copy.conflict : copy.error}</p>}
+            </div> : <button
               type="button"
               onClick={() => {
                 resetDemoData();
@@ -232,12 +243,12 @@ export function AdminDemoView({
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{dict.admin.resetDemoBtn}</span>
-            </button>
+            </button>}
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2" role="tablist">
-          {validTabs.map((tab) => {
+          {validTabs.filter((tab) => backend !== 'firebase' || tab !== 'orders').map((tab) => {
             const active = tab === activeTab;
             return (
               <button
@@ -374,7 +385,7 @@ export function AdminDemoView({
                         const num = Math.max(1, Number(e.target.value) || 1);
                         updateProduct(selectedProduct.id, (prev) => ({
                           ...prev,
-                          basePricePln: num,
+                          basePricePln: Math.round(num),
                         }));
                         flashSaved();
                       }}
@@ -870,7 +881,7 @@ export function AdminDemoView({
           </div>
         )}
 
-        {activeTab === 'orders' && (
+        {activeTab === 'orders' && backend === 'demo' && (
           <div className="bg-white border border-[#E5E5E5] p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -1027,7 +1038,7 @@ export function AdminDemoView({
                   <option value="curated_demo">
                     {dict.admin.instagramModeCurated}
                   </option>
-                  <option value="live_api_ready">
+                  <option value="live_api_ready" disabled={backend === 'firebase'}>
                     {dict.admin.instagramModeApi}
                   </option>
                 </select>

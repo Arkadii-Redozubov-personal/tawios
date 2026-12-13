@@ -2,10 +2,13 @@ import type { MetadataRoute } from 'next';
 import { LOCALES } from '@/i18n/config';
 import { getPublishedProducts } from '@/server/services/catalog-service';
 import { absoluteUrl, isSiteIndexable, localizedAlternates } from '@/lib/seo';
+import { getServerStore } from '@/server/store-repository';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!isSiteIndexable()) return [];
-  const products = getPublishedProducts();
+  const products = getPublishedProducts((await getServerStore()).products);
   const staticPaths = [
     '',
     '/shop',

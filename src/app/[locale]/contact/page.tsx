@@ -28,6 +28,6 @@ export default async function ContactPage({
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
-  return <ContactView dict={dict} />;
+  return <ContactView dict={dict} locale={locale} />;
 }
 

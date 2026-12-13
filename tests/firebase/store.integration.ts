@@ -1,0 +1,108 @@
+import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { initializeApp, deleteApp } from 'firebase/app';
+import { connectAuthEmulator, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import { getServerAuth, getStoreDb } from '@/server/firebase/admin';
+import { getDemoSnapshot } from '@/server/store-repository';
+import { requireAdmin } from '@/server/firebase/auth';
+import { GET as adminGet, PUT as adminPut } from '@/app/api/v1/admin/store/route';
+import { POST as orderPost } from '@/app/api/v1/orders/route';
+import { POST as inquiryPost } from '@/app/api/v1/inquiries/route';
+import { POST as trackingPost } from '@/app/api/v1/orders/track/route';
+import { GET as accountGet, PUT as accountPut } from '@/app/api/v1/account/route';
+import { GET as submissionsGet, PATCH as submissionsPatch } from '@/app/api/v1/admin/submissions/route';
+import { randomUUID } from 'node:crypto';
+
+vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
+let rules: RulesTestEnvironment;
+const client = initializeApp({ apiKey: 'demo-key', projectId: 'demo-tawios' }, 'integration');
+let ownerToken: string;
+let customerToken: string;
+let savedOrder: { id: string; orderNumber: string; baseTotalPln: number };
+const key = randomUUID();
+const orderInput = { orderMode: 'request', locale: 'pl', displayCurrency: 'EUR', displayRateHint: 999,
+  customer: { fullName: 'Test Customer', email: 'customer@example.com', phone: '+48123456789' },
+  items: [{ productId: getDemoSnapshot().products[0]!.id, variantId: getDemoSnapshot().products[0]!.variants[0]!.id, quantity: 2 }] };
+function request(path: string, method = 'GET', token?: string, data?: unknown, extra: Record<string, string> = {}) {
+  return new Request(`http://localhost:3000/api/v1/${path}`, { method,
+    headers: { ...(data ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra },
+    ...(data ? { body: JSON.stringify(data) } : {}) });
+}
+beforeAll(async () => {
+  if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error('Emulators required');
+  vi.stubEnv('STORE_BACKEND', 'firebase'); vi.stubEnv('FIREBASE_PROJECT_ID', 'demo-tawios'); vi.stubEnv('FIREBASE_ADMIN_UIDS', 'owner');
+  rules = await initializeTestEnvironment({ projectId: 'demo-tawios', firestore: {
+    host: '127.0.0.1', port: 8080, rules: readFileSync('firestore.rules', 'utf8') } });
+  await rules.clearFirestore();
+  await getStoreDb().doc('store/catalog').create(getDemoSnapshot());
+  const serverAuth = getServerAuth();
+  await serverAuth.createUser({ uid: 'owner', email: 'owner@example.com', password: 'pass-test-123', emailVerified: true });
+  await serverAuth.createUser({ uid: 'customer', email: 'customer@example.com', password: 'pass-test-123', emailVerified: true });
+  const auth = getAuth(client); connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  ownerToken = await (await signInWithEmailAndPassword(auth, 'owner@example.com', 'pass-test-123')).user.getIdToken();
+  customerToken = await (await signInWithEmailAndPassword(auth, 'customer@example.com', 'pass-test-123')).user.getIdToken();
+});
+afterAll(async () => { await rules?.cleanup(); await deleteApp(client); await getStoreDb().terminate(); vi.unstubAllEnvs(); });
+
+describe('Firebase authorization and store persistence', () => {
+  it('denies browser reads and writes even for an authenticated owner', async () => {
+    for (const context of [rules.unauthenticatedContext(), rules.authenticatedContext('customer'), rules.authenticatedContext('owner')]) {
+      await assertFails(getDoc(doc(context.firestore(), 'store/catalog')));
+      await assertFails(setDoc(doc(context.firestore(), 'orders/arbitrary'), { total: 1 }));
+    }
+  });
+  it('requires a valid owner token on server routes', async () => {
+    expect((await adminGet(request('admin/store'))).status).toBe(401);
+    expect((await adminGet(request('admin/store', 'GET', 'bad-token'))).status).toBe(401);
+    expect((await adminGet(request('admin/store', 'GET', customerToken))).status).toBe(403);
+    expect((await adminGet(request('admin/store', 'GET', ownerToken))).status).toBe(200);
+    await expect(requireAdmin(request('admin/store', 'GET', customerToken))).rejects.toMatchObject({ status: 403 });
+  });
+  it('saves catalog changes, rejects stale writes and invalid data', async () => {
+    const store = getDemoSnapshot(); store.products = structuredClone(store.products);
+    store.products[0]!.basePricePln = 777;
+    const response = await adminPut(request('admin/store', 'PUT', ownerToken, store));
+    expect(response.status).toBe(200); expect((await response.json()).store.revision).toBe(1);
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, store))).status).toBe(409);
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, { ...store, currencies: [] }))).status).toBe(400);
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, store, { Origin: 'https://attacker.example' }))).status).toBe(403);
+  });
+  it('uses the current database price, persists once on retry, and disables fake payment', async () => {
+    const req = () => request('orders', 'POST', customerToken, orderInput, { 'Idempotency-Key': key });
+    const first = await orderPost(req()); expect(first.status).toBe(201);
+    savedOrder = (await first.json()).order;
+    expect(savedOrder.baseTotalPln).toBe(1554);
+    const stored = await getStoreDb().doc(`orders/${savedOrder.id}`).get();
+    expect(stored.data()?.ownerUid).toBe('customer');
+    expect(stored.data()?.order).toMatchObject({ demoMode: false, paymentStatus: 'unpaid' });
+    const second = await orderPost(req()); expect((await second.json()).order.id).toBe(savedOrder.id);
+    expect((await getStoreDb().collection('orders').get()).size).toBe(1);
+    const fakePayment = { ...orderInput, orderMode: 'online_demo', customer: { ...orderInput.customer,
+      country: 'PL', city: 'Warsaw', postalCode: '00-000', address: 'Test street 1' } };
+    expect((await orderPost(request('orders', 'POST', customerToken, fakePayment, { 'Idempotency-Key': randomUUID() }))).status).toBe(400);
+  });
+  it('requires an exact contact to look up an order and does not return private customer data', async () => {
+    expect((await trackingPost(request('orders/track', 'POST', undefined, { number: savedOrder.orderNumber, contact: 'customer' }))).status).toBe(404);
+    const response = await trackingPost(request('orders/track', 'POST', undefined, { number: savedOrder.orderNumber, contact: orderInput.customer.email }));
+    expect(response.status).toBe(200); expect(await response.json()).not.toHaveProperty('customer');
+  });
+  it('persists inquiries and exposes submissions and status changes only to the owner', async () => {
+    const response = await inquiryPost(request('inquiries', 'POST', undefined, { kind: 'workshop', locale: 'pl', email: 'hello@example.com', preferredFormat: 'video' }));
+    expect(response.status).toBe(201);
+    expect((await submissionsGet(request('admin/submissions', 'GET', customerToken))).status).toBe(403);
+    const data = await (await submissionsGet(request('admin/submissions', 'GET', ownerToken))).json();
+    expect(data.inquiries).toHaveLength(1); expect(data.orders).toHaveLength(1);
+    expect((await submissionsPatch(request('admin/submissions', 'PATCH', customerToken, { id: savedOrder.id, status: 'demo_completed' }))).status).toBe(403);
+    expect((await submissionsPatch(request('admin/submissions', 'PATCH', ownerToken, { id: savedOrder.id, status: 'demo_in_review' }))).status).toBe(200);
+  });
+  it('keeps customer profiles and order histories isolated', async () => {
+    const profile = { fullName: 'Test', email: 'customer@example.com', phone: '', country: '', city: '', postalCode: '', address: '' };
+    expect((await accountPut(request('account', 'PUT', customerToken, profile))).status).toBe(200);
+    const customer = await (await accountGet(request('account', 'GET', customerToken))).json();
+    expect(customer.profile).toEqual(profile); expect(customer.orders).toHaveLength(1);
+    const owner = await (await accountGet(request('account', 'GET', ownerToken))).json();
+    expect(owner.profile).toBeNull(); expect(owner.orders).toHaveLength(0);
+  });
+});

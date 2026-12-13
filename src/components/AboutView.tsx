@@ -5,6 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowDown, ArrowRight, CheckCircle2, MoreVertical } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
+import { submitInquiry } from '@/lib/submit-inquiry';
+import { SERVER_COPY } from '@/i18n/server-copy';
 import type { Locale } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { InstagramSection } from '@/components/InstagramSection';
@@ -26,21 +28,30 @@ interface AboutViewProps {
  * 6. Dark split bespoke consultation form separated by architectural hairlines
  */
 export function AboutView({ locale, dict }: AboutViewProps) {
-  const { storeSettings } = useStore();
+  const { backend, storeSettings } = useStore();
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [comment, setComment] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
-  function handleConsultSubmit(e: React.FormEvent) {
+  const [pending, setPending] = useState(false);
+  const copy = SERVER_COPY[locale];
+
+  async function handleConsultSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (name.trim().length < 2 || contact.trim().length < 4) {
       setError(dict.checkout.validationHeading);
       return;
     }
     setError('');
-    setSent(true);
+    setPending(true);
+    try {
+      await submitInquiry({ kind: 'consultation', locale, name, contact, message: comment });
+      setSent(true);
+    } catch { setError(copy.error); }
+    finally { setPending(false); }
   }
 
   return (
@@ -404,7 +415,7 @@ export function AboutView({ locale, dict }: AboutViewProps) {
               {sent ? (
                 <div className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-[#1C1C1C] border border-white/25 text-sm font-semibold text-white">
                   <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
-                  <span>{dict.about.consultSuccess}</span>
+                  <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
                 </div>
               ) : (
                 <form
@@ -454,6 +465,7 @@ export function AboutView({ locale, dict }: AboutViewProps) {
                   <div className="pt-2">
                     <button
                       type="submit"
+                  disabled={pending}
                       className="inline-flex items-center gap-3 px-8 py-4 rounded-full border border-white text-white hover:bg-white hover:text-[#111111] text-sm font-medium transition-colors duration-250"
                     >
                       <span>{dict.about.consultSubmit}</span>

@@ -28,6 +28,6 @@ export default async function WorkshopsPage({
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
-  return <WorkshopsView dict={dict} />;
+  return <WorkshopsView dict={dict} locale={locale} />;
 }
 

@@ -2,6 +2,14 @@
 
 Interactive custom e-commerce DEMO storefront and owner Admin CMS preview built for **TAWIOS** (author handmade non-leather textile bags) according to Technical Specification v1.2 and client visual materials.
 
+## Firebase integration
+
+The active backend option is Firebase Authentication + Cloud Firestore, with Netlify
+Free planned for Next.js hosting. See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) for
+setup, owner UID authorization, environment variables, tests and remaining demo features.
+`STORE_BACKEND=demo` keeps the original browser demo; `STORE_BACKEND=firebase` uses
+the shared database and protected server APIs. Payments and carrier APIs are not connected.
+
 ## Implemented Architecture & Stack
 
 - **Framework**: Next.js 15 (App Router), React 19, TypeScript (`strict: true`)
@@ -9,7 +17,7 @@ Interactive custom e-commerce DEMO storefront and owner Admin CMS preview built 
 - **Typography**: `Bona Nova` (display) & `Manrope` (body/UI with `tabular-nums`) supporting Ukrainian (`uk`), English (`en`), Polish (`pl`), and German (`de`)
 - **Validation**: `zod` schemas on client & `/api/v1/*` route handlers
 - **Testing**: `vitest` unit/integration tests covering currency separation, variant photo integrity, i18n fallbacks, and server-side PLN pricing
-- **MVP Phase 2 Blueprint**:
+- **Earlier self-hosting blueprint (unused by the Firebase application)**:
   - `prisma/schema.prisma` — target PostgreSQL relational schema
   - `infrastructure/` — `Dockerfile`, `docker-compose.yml`, and `Caddyfile` for self-hosted VPS deployment
 
@@ -33,9 +41,9 @@ npm run build
 npm run start
 ```
 
-## Environment Variables (Production MVP Phase 2)
+## Earlier PostgreSQL blueprint
 
-For future production deployment (none required for DEMO mode):
+These variables apply only to the unused PostgreSQL/VPS blueprint. For the active Firebase path use `.env.example` and `FIREBASE_SETUP.md`:
 
 - `DATABASE_URL` — PostgreSQL connection string for Prisma
 - `NEXT_PUBLIC_SITE_URL` — Canonical site origin for `sitemap.xml` and `robots.txt`

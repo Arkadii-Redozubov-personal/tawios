@@ -40,11 +40,11 @@ describe('Multilingual SEO and demo indexing policy', () => {
     expect(meta.robots).toMatchObject({ index: true, follow: true });
   });
 
-  it('keeps preview pages out of search until explicit launch', () => {
+  it('keeps preview pages out of search until explicit launch', async () => {
     vi.stubEnv('SITE_INDEXABLE', '');
     expect(pageMetadata({ locale: 'pl', title: 'TAWIOS', description: 'Bags' }).robots)
       .toMatchObject({ index: false });
-    expect(sitemap()).toEqual([]);
+    expect(await sitemap()).toEqual([]);
     // Do not block HTML crawling: bots must be able to read noindex.
     expect(robots()).toEqual({ rules: { userAgent: '*', allow: '/', disallow: '/api/' } });
   });
@@ -57,9 +57,9 @@ describe('Multilingual SEO and demo indexing policy', () => {
     expect(meta.alternates?.canonical).toBe(absoluteUrl('/en/checkout'));
   });
 
-  it('includes only public pages, reciprocal translations and absolute product images in the sitemap', () => {
+  it('includes only public pages, reciprocal translations and absolute product images in the sitemap', async () => {
     vi.stubEnv('SITE_INDEXABLE', 'true');
-    const entries = sitemap();
+    const entries = await sitemap();
     expect(entries).toHaveLength(LOCALES.length * (5 + getPublishedProducts().length));
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const entry of entries) {

@@ -5,6 +5,9 @@ import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { ShopCatalogView } from '@/components/ShopCatalogView';
 
+// These pages read searchParams and must never use on-demand static rendering.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {

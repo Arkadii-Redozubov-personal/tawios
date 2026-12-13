@@ -14,6 +14,7 @@ import {
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { formatCurrencyAmount, formatDisplayPrice } from '@/lib/currency';
 import type { DemoOrder, Locale } from '@/lib/types';
+import { CloudOrderTracking } from './CloudOrderTracking';
 import { useStore } from '@/components/StoreProvider';
 
 interface TrackOrderViewProps {
@@ -54,7 +55,12 @@ function mapStatusToStepIndex(status: DemoOrder['fulfillmentStatus']): number {
   }
 }
 
-export function TrackOrderView({ locale, dict }: TrackOrderViewProps) {
+export function TrackOrderView(props: TrackOrderViewProps) {
+  const { backend } = useStore();
+  return backend === 'firebase' ? <CloudOrderTracking {...props} /> : <DemoTrackOrderView {...props} />;
+}
+
+function DemoTrackOrderView({ locale, dict }: TrackOrderViewProps) {
   const {
     orders,
     products,

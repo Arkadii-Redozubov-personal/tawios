@@ -150,13 +150,35 @@ export interface DemoOrder {
   settlementCurrency: 'PLN';
   displayCurrency: string;
   displayTotal: number;
-  paymentStatus: 'demo_unpaid' | 'demo_simulated_authorized';
+  paymentStatus: 'demo_unpaid' | 'demo_simulated_authorized' | 'unpaid';
   fulfillmentStatus:
     | 'demo_new'
     | 'demo_in_review'
     | 'demo_in_progress'
     | 'demo_completed';
-  demoMode: true;
+  demoMode: boolean;
+}
+
+export type StoreBackend = 'demo' | 'firebase';
+
+export interface StoreSnapshot {
+  products: Product[];
+  currencies: CurrencyConfig[];
+  storeSettings: StoreSettings;
+  revision: number;
+}
+
+export interface StoreInquiry {
+  id: string;
+  kind: 'contact' | 'consultation' | 'custom_order' | 'workshop';
+  locale: Locale;
+  name?: string;
+  email?: string;
+  contact?: string;
+  message?: string;
+  model?: string;
+  preferredFormat?: 'video' | 'pdf' | 'live';
+  createdAt: string;
 }
 
 export interface StoreSettings {

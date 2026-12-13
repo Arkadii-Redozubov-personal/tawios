@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Grid2X2, Instagram, LayoutGrid } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
+import { submitInquiry } from '@/lib/submit-inquiry';
+import { SERVER_COPY } from '@/i18n/server-copy';
 import type { Locale, ProductCategory } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { ProductCard } from '@/components/ProductCard';
@@ -41,7 +43,7 @@ export function ShopCatalogView({
   initialCategory?: string;
 }) {
   const router = useRouter();
-  const { products, storeSettings } = useStore();
+  const { backend, products, storeSettings } = useStore();
   const [category, setCategory] = useState<'all' | ProductCategory>(
     isValidCategory(initialCategory) ? initialCategory : 'all'
   );
@@ -59,14 +61,23 @@ export function ShopCatalogView({
   const customFormReady =
     customName.trim().length >= 2 && customContact.trim().length >= 4;
 
-  function handleCustomOrderSubmit(e: React.FormEvent) {
+  const [pending, setPending] = useState(false);
+  const copy = SERVER_COPY[locale];
+
+  async function handleCustomOrderSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (!customFormReady) {
       setCustomError(dict.checkout.validationHeading);
       return;
     }
     setCustomError('');
-    setCustomSent(true);
+    setPending(true);
+    try {
+      await submitInquiry({ kind: 'custom_order', locale, name: customName, contact: customContact, model: customModel, message: customComment });
+      setCustomSent(true);
+    } catch { setCustomError(copy.error); }
+    finally { setPending(false); }
   }
 
   useEffect(() => {
@@ -315,7 +326,7 @@ export function ShopCatalogView({
               <div className="pt-2">
                 <div className="inline-flex items-center gap-3 px-6 py-4 rounded-[18px] bg-[#F5F5F5] border border-[#111111] text-sm font-medium text-[#111111]">
                   <CheckCircle2 className="w-5 h-5 text-[#111111] shrink-0" />
-                  <span>{dict.shop.customOrder.success}</span>
+                  <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
                 </div>
               </div>
             ) : (
@@ -380,6 +391,7 @@ export function ShopCatalogView({
                 <div className="pt-1">
                   <button
                     type="submit"
+                  disabled={pending}
                     className={`w-full sm:w-[340px] h-[54px] px-7 rounded-full inline-flex items-center justify-center gap-2.5 text-sm font-medium border transition-colors duration-250 ${
                       customFormReady
                         ? 'bg-[#111111] border-[#111111] text-white hover:bg-white hover:text-[#111111]'

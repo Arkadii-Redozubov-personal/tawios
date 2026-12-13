@@ -12,6 +12,8 @@ import {
   Scissors,
 } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
+import { submitInquiry } from '@/lib/submit-inquiry';
+import { SERVER_COPY } from '@/i18n/server-copy';
 import type { Locale, ProductCategory } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { ProductCard } from '@/components/ProductCard';
@@ -88,7 +90,7 @@ export function HomeView({
   locale: Locale;
   dict: Dictionary;
 }) {
-  const { products } = useStore();
+  const { backend, products } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
   const [instantSlide, setInstantSlide] = useState(false);
   const [timerCycle, setTimerCycle] = useState(0);
@@ -124,14 +126,23 @@ export function HomeView({
 
   const pillarIcons = [Leaf, Scissors, Globe];
 
-  function handleConsultSubmit(e: React.FormEvent) {
+  const [pending, setPending] = useState(false);
+  const copy = SERVER_COPY[locale];
+
+  async function handleConsultSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (consultName.trim().length < 2 || consultContact.trim().length < 4) {
       setConsultError(dict.checkout.validationHeading);
       return;
     }
     setConsultError('');
-    setConsultSent(true);
+    setPending(true);
+    try {
+      await submitInquiry({ kind: 'consultation', locale, name: consultName, contact: consultContact, message: consultNote });
+      setConsultSent(true);
+    } catch { setConsultError(copy.error); }
+    finally { setPending(false); }
   }
 
   return (
@@ -538,7 +549,7 @@ export function HomeView({
             {consultSent ? (
               <div className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-[#1C1C1C] border border-white/25 text-sm font-semibold text-white">
                 <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
-                <span>{dict.home.consultSuccess}</span>
+                <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
               </div>
             ) : (
               <form onSubmit={handleConsultSubmit} noValidate className="space-y-3">
@@ -584,6 +595,7 @@ export function HomeView({
                   />
                   <button
                     type="submit"
+                  disabled={pending}
                     className="px-8 py-3 rounded-full bg-white hover:bg-[#E5E5E5] text-[#111111] text-xs font-bold uppercase tracking-[0.16em] transition-colors shrink-0"
                   >
                     {dict.home.consultSubmit}

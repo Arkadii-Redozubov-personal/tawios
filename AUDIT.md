@@ -189,3 +189,29 @@ npm run audit:site -- http://127.0.0.1:3100 --preview
 7. Проверить опубликованный HTML/robots/sitemap, подтвердить домен в Search Console, отправить sitemap, выполнить проверки реального оформления заказа и мониторинга.
 
 Домен, Search Console, платёжные сервисы, почта и production-сервер в рамках локального аудита не подключались. SEO в коде подготовлено, демо-функции перечислены, коммерческие интеграции остаются открытыми задачами.
+
+
+## Firebase integration follow-up
+
+Shared catalog persistence, owner Google authentication, protected admin APIs,
+order requests, inquiries, profiles and account order history are now implemented
+in the Firebase backend. See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) for activation
+and the precise remaining demo features. Earlier findings describe the original
+demo; payments, notifications, uploads, legal documents and carrier integration
+still require work. The original browser demo remains available explicitly.
+
+Validation of the Firebase follow-up: production build; 31 unit tests; 7 Auth /
+Firestore emulator integration tests; read-only HTTP audit of all 92 localized
+pages, 80 internal links and 44 source images. Runtime search-parameter pages
+explicitly use dynamic rendering to avoid Next.js static-to-dynamic errors.
+`npm audit --omit=dev` reports 0 vulnerabilities. The full audit still reports
+14 findings (13 moderate, 1 high) in Firebase CLI development dependencies;
+resolving them needs upstream CLI updates / separate compatibility review.
+No automatic major dependency downgrade was applied. The CLI is used for local
+emulator verification, not by the application's request handlers.
+
+Live project `tawios`: initial catalog created (create-only seed), Firestore deny-all
+client rules published, server connection verified. Owner UID allowlist is empty
+until the user supplies the intended account UID. A real Google sign-in and owner
+UI save still need verification after that step. No test orders were inserted into
+the live database by the production HTTP audit. Netlify publication remains pending.

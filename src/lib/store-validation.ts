@@ -1,0 +1,73 @@
+import { z } from 'zod';
+import { LOCALES } from '@/lib/types';
+
+const id = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
+const localized = z.object({ uk: z.string().max(12000).optional(), en: z.string().max(12000).optional(),
+  pl: z.string().max(12000).optional(), de: z.string().max(12000).optional() }).strict()
+  .refine((value) => Object.values(value).some((text) => text?.trim()), 'At least one translation is required');
+const media = z.object({ id, url: z.string().regex(/^\/images\/[A-Za-z0-9_/-]+\.(webp|png|jpe?g|avif)$/),
+  alt: localized, angleLabel: localized.optional(), role: z.enum(['studio', 'editorial']).optional(),
+  width: z.number().int().positive().max(20000), height: z.number().int().positive().max(20000) }).strict();
+const carry = z.enum(['shoulder', 'crossbody', 'hand', 'back']);
+export const ProductSchema = z.object({
+  id, slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
+  category: z.enum(['flap-shoulder', 'sling-belt', 'backpacks', 'crossbody', 'wallets']),
+  basePricePln: z.number().int().min(1).max(100000), isDemoPrice: z.boolean(),
+  status: z.enum(['published', 'draft']), featuredOrder: z.number().int().min(0).optional(),
+  name: localized, shortDescription: localized, description: localized,
+  seoTitle: localized.optional(), seoDescription: localized.optional(),
+  silhouetteSpec: z.object({ bagType: z.enum(['flap', 'sling', 'backpack', 'round', 'crescent', 'wallet']),
+    widthRatio: z.number().positive().max(2), heightRatio: z.number().positive().max(2),
+    defaultCarry: carry, availableCarries: z.array(carry).min(1).max(4) }).strict(),
+  characteristics: z.array(z.object({ id, label: localized, value: localized, editable: z.boolean() }).strict()).max(50),
+  variants: z.array(z.object({ id, sku: z.string().trim().min(1).max(100),
+    colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/), colorName: localized, available: z.boolean(),
+    madeToOrder: z.boolean().optional(), images: z.array(media).max(30) }).strict()).min(1).max(50),
+}).strict();
+const currency = z.object({ code: z.string().regex(/^[A-Z]{3}$/), name: localized,
+  symbol: z.string().min(1).max(6), rateFromPln: z.number().positive().max(10000),
+  rounding: z.enum(['whole', 'nearest5', 'exact']), symbolPosition: z.enum(['prefix', 'suffix']),
+  decimals: z.number().int().min(0).max(2), isBase: z.boolean(), isSettlement: z.boolean(), active: z.boolean() }).strict();
+export const StoreSnapshotSchema = z.object({
+  products: z.array(ProductSchema).min(1).max(100), currencies: z.array(currency).min(1).max(30),
+  storeSettings: z.object({ instagramUrl: z.string().url().refine((value) => {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ['instagram.com', 'www.instagram.com'].includes(url.hostname) && !url.username && !url.password;
+  }, 'Use an HTTPS Instagram URL'), instagramHandle: z.string().min(1).max(100),
+  instagramFeedMode: z.literal('curated_demo') }).strict(),
+  revision: z.number().int().min(0),
+}).strict().superRefine((value, ctx) => {
+  const unique = (values: string[], label: string) => {
+    if (new Set(values).size !== values.length) ctx.addIssue({ code: 'custom', message: `${label} must be unique` });
+  };
+  unique(value.products.map((p) => p.id), 'Product IDs');
+  unique(value.products.map((p) => p.slug), 'Product slugs');
+  unique(value.products.flatMap((p) => p.variants.map((v) => v.sku)), 'SKUs');
+  value.products.forEach((p) => unique(p.variants.map((v) => v.id), 'Variant IDs'));
+  unique(value.currencies.map((c) => c.code), 'Currency codes');
+  const pln = value.currencies.find((c) => c.code === 'PLN');
+  if (!pln || !pln.active || !pln.isBase || !pln.isSettlement || pln.rateFromPln !== 1 ||
+      value.currencies.some((c) => c.code !== 'PLN' && (c.isBase || c.isSettlement))) {
+    ctx.addIssue({ code: 'custom', message: 'PLN must remain the only active base and settlement currency, with rate 1' });
+  }
+});
+
+export const InquirySchema = z.object({
+  kind: z.enum(['contact', 'consultation', 'custom_order', 'workshop']), locale: z.enum(LOCALES),
+  name: z.string().trim().max(120).optional(), email: z.string().trim().email().max(180).optional(),
+  contact: z.string().trim().max(180).optional(), message: z.string().trim().max(1000).optional(),
+  model: z.string().trim().max(180).optional(), preferredFormat: z.enum(['video', 'pdf', 'live']).optional(),
+}).strict().superRefine((value, ctx) => {
+  if ((value.kind === 'contact' || value.kind === 'workshop') && !value.email) {
+    ctx.addIssue({ code: 'custom', path: ['email'], message: 'Email is required' });
+  }
+  if (value.kind !== 'workshop' && (!value.name || value.name.length < 2)) {
+    ctx.addIssue({ code: 'custom', path: ['name'], message: 'Name is required' });
+  }
+  if (['consultation', 'custom_order'].includes(value.kind) && (!value.contact || value.contact.length < 4)) {
+    ctx.addIssue({ code: 'custom', path: ['contact'], message: 'Contact is required' });
+  }
+  if (value.kind === 'contact' && (!value.message || value.message.length < 5)) {
+    ctx.addIssue({ code: 'custom', path: ['message'], message: 'Message is required' });
+  }
+});

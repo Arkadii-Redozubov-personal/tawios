@@ -3,19 +3,26 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Instagram, MapPin, Scissors } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
+import type { Locale } from '@/lib/types';
+import { submitInquiry } from '@/lib/submit-inquiry';
+import { SERVER_COPY } from '@/i18n/server-copy';
 import { useStore } from '@/components/StoreProvider';
 import { RevealCard } from '@/components/RevealCard';
 
-export function ContactView({ dict }: { dict: Dictionary }) {
-  const { storeSettings } = useStore();
+export function ContactView({ dict, locale }: { dict: Dictionary; locale: Locale }) {
+  const { backend, storeSettings } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  const [pending, setPending] = useState(false);
+  const copy = SERVER_COPY[locale];
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (pending) return;
     if (name.trim().length < 2) {
       setError(dict.checkout.errors.fullName);
       return;
@@ -29,7 +36,12 @@ export function ContactView({ dict }: { dict: Dictionary }) {
       return;
     }
     setError('');
-    setSent(true);
+    setPending(true);
+    try {
+      await submitInquiry({ kind: 'contact', locale, name, email, message });
+      setSent(true);
+    } catch { setError(copy.error); }
+    finally { setPending(false); }
   }
 
   return (
@@ -104,7 +116,7 @@ export function ContactView({ dict }: { dict: Dictionary }) {
             {sent ? (
               <div className="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-white border border-[#111111] text-sm font-semibold text-[#111111]">
                 <CheckCircle2 className="w-5 h-5 text-[#111111]" />
-                <span>{dict.contact.formSuccess}</span>
+                <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -168,6 +180,7 @@ export function ContactView({ dict }: { dict: Dictionary }) {
 
                 <button
                   type="submit"
+                  disabled={pending}
                   className="px-8 py-3.5 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
                 >
                   {dict.contact.formSubmit}
