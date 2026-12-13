@@ -895,7 +895,7 @@ export function AdminDemoView({
                   value={newCurrSymbol}
                   onChange={(e) => setNewCurrSymbol(e.target.value)}
                   placeholder={dict.admin.currencySymbolPlaceholder}
-                  className="sm:col-span-3 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
+                  className="sm:col-span-2 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
                 />
                 <input
                   type="number"
