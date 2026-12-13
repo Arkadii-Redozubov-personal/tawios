@@ -17,7 +17,7 @@ Interactive custom e-commerce DEMO storefront and owner Admin CMS preview built 
 
 1. **4 Confirmed Languages (`UK`, `EN`, `PL`, `DE`)**: Prominent Globe switcher in the header on both desktop and mobile (`/[locale]/...`), preserving equivalent sub-routes and saving locale preference.
 2. **Base Currency `PLN` + Extensible Conversion**: `PLN` is locked as base and checkout settlement currency. Users can switch display currencies (`EUR`, `USD`, `UAH`, or new currencies added in Admin) with explicit separation between indicative display totals and actual PLN settlement totals at checkout.
-3. **Color-Linked Photo Galleries + Lightbox + 2D Silhouette Concept**: Selecting a color switches strictly to that variant's multi-angle photos (with `2×` lightbox zoom), renders a safe neutral fallback if photos are pending, and provides a 2D proportion preview on a 168 cm reference silhouette.
+3. **Color-Linked Photo Galleries + Lightbox**: Selecting a color switches strictly to that variant's photos (with `2×` lightbox zoom) and renders a safe neutral fallback if photos are pending. A 2D silhouette prototype exists in the source but is not connected to the current storefront.
 4. **Verified Product Characteristics + Owner Admin Demo (`/[locale]/admin`)**: Only source-verified attributes are displayed. The interactive Admin Demo lets the owner edit names/descriptions across all 4 languages, add/edit/delete characteristics, add color variants, adjust currency rates/rounding, and inspect demo order snapshots.
 5. **Short Guest Checkout Simulation (`/[locale]/checkout`)**: Demonstrates both Scenario A (quick Order Request without address/card) and Scenario B (compact guest Online Checkout preview) with server-side PLN calculation.
 6. **Instagram Integration**: Direct brand links and gallery strip linking to `https://www.instagram.com/_tawios_/`.
@@ -40,3 +40,42 @@ For future production deployment (none required for DEMO mode):
 - `DATABASE_URL` — PostgreSQL connection string for Prisma
 - `NEXT_PUBLIC_SITE_URL` — Canonical site origin for `sitemap.xml` and `robots.txt`
 - Payment PSP / SMTP secrets — configured on VPS outside source control
+
+## SEO configuration
+
+The planned primary origin is **https://tawios.pl** (the domain is not yet registered).
+Copy `.env.example` to `.env.local` for local configuration. Canonicals, language
+alternates, social previews and structured data share this single origin.
+
+- `NEXT_PUBLIC_SITE_URL=https://tawios.pl` — use an HTTP(S) origin without a path.
+- `SITE_INDEXABLE=false` — default for the current demo. Pages emit `noindex` and
+  the sitemap is empty. Crawling HTML remains allowed so bots can read `noindex`.
+- `SITE_INDEXABLE=true` — enable **only for the intended public launch**, then rebuild.
+  The sitemap contains published products and the five public page types in all
+  four languages, with reciprocal language alternates and product image URLs.
+- `GOOGLE_SITE_VERIFICATION` — optional Search Console HTML verification token.
+
+Account, wishlist, cart, checkout, tracking, admin and unfinished legal pages remain
+`noindex` even after launch. Product schema intentionally omits `Offer` data while
+prices, stock and checkout are simulated. No prices or reviews are invented for SEO.
+
+The locale layout renders the actual `<html lang>` on the server. Separate root
+layouts for entry redirects and localized routes preserve static rendering; changing
+language crosses root layouts and reloads the document, while browser storage keeps
+the demo cart and preferences.
+
+For Docker builds, pass SEO settings as build arguments **and** runtime environment
+variables (already wired in `infrastructure/docker-compose.yml`). From the repository:
+
+```bash
+docker compose --env-file .env.local -f infrastructure/docker-compose.yml up --build -d
+```
+
+Set `DOMAIN=tawios.pl` in the deployment environment after DNS points to the server.
+The current PostgreSQL container/schema are a blueprint: the application does not
+yet persist its catalog or orders there. Domain/DNS provisioning, Search Console
+verification, sitemap submission and real payment/email integrations are separate
+launch steps; none are performed by local SEO configuration.
+
+See [AUDIT.md](./AUDIT.md) for the page-by-page audit, remaining demo functions,
+architecture findings, and launch priorities.

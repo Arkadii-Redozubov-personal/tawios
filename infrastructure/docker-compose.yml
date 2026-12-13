@@ -3,10 +3,17 @@ services:
     build:
       context: ..
       dockerfile: infrastructure/Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://tawios.pl}
+        SITE_INDEXABLE: ${SITE_INDEXABLE:-false}
+        GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
     restart: unless-stopped
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://${POSTGRES_USER:-tawios}:${POSTGRES_PASSWORD:-changeme}@db:5432/${POSTGRES_DB:-tawios}
+      - NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://tawios.pl}
+      - SITE_INDEXABLE=${SITE_INDEXABLE:-false}
+      - GOOGLE_SITE_VERIFICATION=${GOOGLE_SITE_VERIFICATION:-}
     depends_on:
       db:
         condition: service_healthy
@@ -29,6 +36,8 @@ services:
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "80:80"
       - "443:443"

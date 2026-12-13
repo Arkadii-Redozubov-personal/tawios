@@ -34,7 +34,8 @@ export function RevealCard({
   className = '',
 }: RevealCardProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  // Server-rendered content stays visible without JavaScript or before hydration.
+  const [visible, setVisible] = useState(true);
   const [activeDelayMs, setActiveDelayMs] = useState(0);
   const resolvedStaggerMs = staggerMs ?? (speed === 'fast' ? 50 : 110);
 
@@ -54,11 +55,16 @@ export function RevealCard({
       return (index % Math.max(1, effectiveColumns)) * resolvedStaggerMs;
     };
 
-    if (typeof IntersectionObserver === 'undefined') {
+    if (typeof IntersectionObserver === 'undefined' ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setActiveDelayMs(0);
       setVisible(true);
       return;
     }
+
+    // Animate only content below the first viewport, after enhancement is available.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    setVisible(false);
 
     const observer = new IntersectionObserver(
       (entries) => {

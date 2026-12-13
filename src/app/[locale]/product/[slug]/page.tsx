@@ -2,13 +2,13 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
-import { getDictionary, resolveTranslation } from '@/i18n';
-import { CATALOG_SEED } from '@/server/data/catalog-seed';
-import { getLocalizedProductCopy, getProductBySlug } from '@/server/services/catalog-service';
+import { getDictionary } from '@/i18n';
+import { absoluteUrl, pageMetadata, productStructuredData, serializeJsonLd } from '@/lib/seo';
+import { getLocalizedProductCopy, getProductBySlug, getPublishedProducts } from '@/server/services/catalog-service';
 import { ProductDetailView } from '@/components/ProductDetailView';
 
 export async function generateStaticParams() {
-  return CATALOG_SEED.map((p) => ({ slug: p.slug }));
+  return getPublishedProducts().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -22,22 +22,14 @@ export async function generateMetadata({
   if (!product) return {};
 
   const copy = getLocalizedProductCopy(product, locale);
-  const pageTitle = copy.seoTitle.includes('TAWIOS')
-    ? copy.seoTitle
-    : `${copy.seoTitle} — TAWIOS`;
-  return {
-    title: pageTitle,
+  const firstImage = product.variants.flatMap((v) => v.images)[0];
+  return pageMetadata({
+    locale, path: `/product/${slug}`,
+    title: copy.seoTitle.includes('TAWIOS') ? copy.seoTitle : `${copy.seoTitle} — TAWIOS`,
     description: copy.seoDescription,
-    alternates: {
-      canonical: `/${locale}/product/${slug}`,
-      languages: {
-        uk: `/uk/product/${slug}`,
-        en: `/en/product/${slug}`,
-        pl: `/pl/product/${slug}`,
-        de: `/de/product/${slug}`,
-      },
-    },
-  };
+    image: firstImage ? { url: firstImage.url, alt: copy.name,
+      width: firstImage.width, height: firstImage.height } : undefined,
+  });
 }
 
 export default async function ProductPage({
@@ -58,25 +50,7 @@ export default async function ProductPage({
   }
 
   const copy = getLocalizedProductCopy(product, locale);
-  const firstImage = product.variants[0]?.images[0]?.url;
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: copy.name,
-    description: copy.shortDescription,
-    brand: {
-      '@type': 'Brand',
-      name: 'TAWIOS',
-    },
-    image: firstImage ? [firstImage] : undefined,
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'PLN',
-      price: String(product.basePricePln),
-      availability: 'https://schema.org/InStock',
-    },
-  };
+  const jsonLd = productStructuredData(product, locale);
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -85,19 +59,20 @@ export default async function ProductPage({
       {
         '@type': 'ListItem',
         position: 1,
-        name: resolveTranslation({ [locale]: dict.product.breadcrumbHome }, locale),
-        item: `/${locale}`,
+        name: dict.product.breadcrumbHome,
+        item: absoluteUrl(`/${locale}`),
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: resolveTranslation({ [locale]: dict.product.breadcrumbShop }, locale),
-        item: `/${locale}/shop`,
+        name: dict.product.breadcrumbShop,
+        item: absoluteUrl(`/${locale}/shop`),
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: copy.name,
+        item: absoluteUrl(`/${locale}/product/${slug}`),
       },
     ],
   };
@@ -106,7 +81,7 @@ export default async function ProductPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumbLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([jsonLd, breadcrumbLd]) }}
       />
       <ProductDetailView
         slug={slug}

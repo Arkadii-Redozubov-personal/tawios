@@ -1,30 +1,22 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { AboutView } from '@/components/AboutView';
 
-export async function generateMetadata({
-  params,
-}: {
+export async function generateMetadata({ params }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
+  if (!isValidLocale(raw)) return {};
+  const locale = raw;
   const dict = getDictionary(locale);
-  return {
-    title: `${dict.topBar.about} — ${dict.about.title}`,
+  return pageMetadata({
+    locale, path: '/about',
+    title: `${dict.topBar.about} — TAWIOS`,
     description: dict.about.subtitle,
-    alternates: {
-      canonical: `/${locale}/about`,
-      languages: {
-        uk: '/uk/about',
-        en: '/en/about',
-        pl: '/pl/about',
-        de: '/de/about',
-      },
-    },
-  };
+  });
 }
 
 export default async function AboutPage({

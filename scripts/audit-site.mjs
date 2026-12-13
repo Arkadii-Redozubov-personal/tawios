@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+
+// Run against a local production server. The order checks create demo snapshots only.
+const origin = process.argv[2] || 'http://127.0.0.1:3100';
+assert(['localhost', '127.0.0.1', '[::1]'].includes(new URL(origin).hostname), 'Use a loopback test server');
+const preview = process.argv.includes('--preview');
+const locales = ['uk', 'en', 'pl', 'de'];
+const failures = [];
+const pages = [];
+const internalPaths = new Set();
+const publicPaths = ['', '/shop', '/about', '/contact', '/workshops'];
+const privatePaths = ['/account', '/wishlist', '/cart', '/checkout', '/track-order', '/admin',
+  ...['privacy', 'cookies', 'terms', 'delivery-returns'].map((s) => `/legal/${s}`)];
+const canonicalOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://tawios.pl';
+const request = (pathname, options = {}) => fetch(new URL(pathname, origin), {
+  ...options, headers: { 'User-Agent': 'Googlebot', ...options.headers }, redirect: 'manual',
+});
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'g'))].map((m) => {
+  return Object.fromEntries([...m[0].matchAll(/([\w:-]+)="([^"]*)"/g)].map((a) => [a[1].toLowerCase(), a[2]]));
+});
+async function check(name, run) {
+  try { await run(); } catch (error) { failures.push(`${name}: ${error.message}`); }
+}
+const productsResponse = await request('/api/v1/products');
+assert.equal(productsResponse.status, 200);
+const { products } = await productsResponse.json();
+
+for (const locale of locales) {
+  for (const suffix of [...publicPaths, ...privatePaths, ...products.map((p) => `/product/${p.slug}`)]) {
+    const pathname = `/${locale}${suffix}`;
+    await check(pathname, async () => {
+      const response = await request(pathname);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.match(html, new RegExp(`<html[^>]+lang="${locale}"`));
+      assert.equal((html.match(/<h1\b/g) || []).length, 1, 'Expected exactly one h1');
+      const meta = tags(html, 'meta');
+      const links = tags(html, 'link');
+      const title = html.match(/<title>(.*?)<\/title>/s)?.[1];
+      assert(title && title.includes('TAWIOS'), 'Missing branded page title');
+      const robots = meta.find((m) => m.name === 'robots')?.content;
+      const noindex = preview || privatePaths.includes(suffix);
+      assert(robots?.split(/,\s*/).includes(noindex ? 'noindex' : 'index'), `Unexpected robots: ${robots}`);
+      if (suffix !== '/admin') {
+        assert(meta.some((m) => m.name === 'description' && m.content), 'Missing description');
+        assert.equal(links.find((l) => l.rel === 'canonical')?.href, `${canonicalOrigin}${pathname}`);
+        for (const language of [...locales, 'x-default']) {
+          assert(links.some((l) => l.hreflang === language &&
+            l.href === `${canonicalOrigin}/${language === 'x-default' ? 'uk' : language}${suffix}`),
+          `Missing hreflang ${language}`);
+        }
+        assert.equal(meta.find((m) => m.property === 'og:url')?.content, `${canonicalOrigin}${pathname}`);
+        assert.equal(meta.find((m) => m.name === 'twitter:card')?.content, 'summary_large_image');
+        assert.equal(meta.find((m) => m.property === 'og:title')?.content, title);
+      }
+      for (const script of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) {
+        const values = JSON.parse(script[1]);
+        for (const value of Array.isArray(values) ? values : [values]) {
+          if (value['@type'] === 'Product') assert(!value.offers, 'Demo must not advertise real offers');
+        }
+      }
+      for (const link of tags(html, 'a')) {
+        if (link.href?.startsWith('/')) internalPaths.add(link.href.split('?')[0].split('#')[0]);
+      }
+      pages.push({ pathname, title, robots });
+    });
+  }
+}
+for (const pathname of internalPaths) await check(`Link ${pathname}`, async () => {
+  const response = await request(pathname);
+  assert([200, 307, 308].includes(response.status), `Broken internal link: HTTP ${response.status}`);
+});
+for (const locale of locales) for (const slug of ['crescent-hobo-bag', 'structured-belt-bag', 'does-not-exist']) {
+  await check(`404 /${locale}/product/${slug}`, async () => {
+    assert.equal((await request(`/${locale}/product/${slug}`)).status, 404);
+  });
+}
+await check('Invalid locale', async () => assert.equal((await request('/fr/shop')).status, 404));
+await check('Root redirect', async () => {
+  const response = await request('/');
+  assert.equal(response.status, 308);
+  assert.equal(response.headers.get('location'), '/uk');
+});
+await check('Sitemap', async () => {
+  const response = await request('/sitemap.xml');
+  assert.equal(response.status, 200);
+  const xml = await response.text();
+  const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(urls.length, preview ? 0 : locales.length * (publicPaths.length + products.length));
+  assert(!urls.some((url) => /\/(admin|checkout|cart|wishlist|track-order|account|legal)(\/|$)/.test(url)));
+  assert(!xml.includes('tawios.example'));
+});
+await check('Query canonical', async () => {
+  for (const pathname of ['/pl/shop?category=backpacks', `/pl/product/${products[0].slug}?color=deep-plum`]) {
+    const html = await (await request(pathname)).text();
+    assert.equal(tags(html, 'link').find((l) => l.rel === 'canonical')?.href, `${canonicalOrigin}${pathname.split('?')[0]}`);
+  }
+});
+await check('Order API', async () => {
+  const input = { orderMode: 'request', locale: 'pl', displayCurrency: 'PLN',
+    customer: { fullName: 'Audit Test', email: 'audit@example.com', phone: '00000000' },
+    items: [{ productId: products[0].id, variantId: products[0].variants[0].id, quantity: 2, price: 1 }] };
+  const post = (body) => request('/api/v1/orders', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const response = await post(input);
+  assert.equal(response.status, 201);
+  assert.match(response.headers.get('x-robots-tag'), /noindex/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const data = await response.json();
+  assert.equal(data.order.baseTotalPln, products[0].basePricePln * 2);
+  assert.equal(data.order.demoMode, true);
+  assert.equal(data.order.paymentStatus, 'demo_unpaid');
+  assert.equal((await post({ ...input, items: [] })).status, 400);
+  assert.equal((await post({ ...input, orderMode: 'online_demo' })).status, 400);
+  assert.equal((await post({ ...input, items: [{ ...input.items[0], variantId: 'unknown' }] })).status, 400);
+});
+// Check every source-referenced local photograph, including pages outside the published catalog.
+const imagePaths = new Set();
+function walk(directory) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) walk(file);
+    else if (/\.tsx?$/.test(file)) {
+      for (const image of readFileSync(file, 'utf8').matchAll(/['"](\/images\/[^'"]+)['"]/g)) imagePaths.add(image[1]);
+    }
+  }
+}
+walk('src');
+for (const image of imagePaths) await check(`Image ${image}`, () => assert(existsSync(`public${image}`), 'Missing local image'));
+console.log(JSON.stringify({ mode: preview ? 'preview' : 'launch', pagesChecked: pages.length,
+  internalLinksChecked: internalPaths.size, imagesChecked: imagePaths.size,
+  publishedProducts: products.length, failures }, null, 2));
+if (failures.length) process.exitCode = 1;

@@ -128,8 +128,8 @@ export function TrackOrderView({ locale, dict }: TrackOrderViewProps) {
       };
     }
 
-    // 2. Built-in showcase sample codes or any TW-... demo format
-    if (normalizedCode === 'TW-2026-1042' || normalizedCode.startsWith('TW-')) {
+    // Only the two explicitly advertised samples may return a showcase result.
+    if ((SAMPLE_CODES as readonly string[]).includes(normalizedCode)) {
       const isShippedSample = normalizedCode === 'TW-2026-0988';
       const chosenProduct = isShippedSample ? showcaseProductB : showcaseProductA;
       const chosenVariant = chosenProduct?.variants[0];

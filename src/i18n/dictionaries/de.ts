@@ -5,7 +5,7 @@ export const de: Dictionary = {
     siteName: 'TAWIOS',
     homeTitle: 'TAWIOS — Handgefertigte Textiltaschen aus dem Atelier',
     homeDescription:
-      'Minimalistischer Online-Shop für handgenähte Textiltaschen ohne Leder: 4 Sprachen, PLN-Basiswährung, farbspezifische Bildergalerien und Workshops.',
+      'Entdecken Sie handgefertigte Textiltaschen von TAWIOS: gesteppte Schultertaschen, Rucksäcke, Slingtaschen und Geldbörsen ohne Leder. Modelle, Farben und Fotos.',
   },
   demo: {
     bannerText:

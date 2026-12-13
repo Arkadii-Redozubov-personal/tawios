@@ -1,4 +1,6 @@
 import React from 'react';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
@@ -7,6 +9,22 @@ const LEGAL_SLUGS = ['privacy', 'cookies', 'terms', 'delivery-returns'] as const
 
 export async function generateStaticParams() {
   return LEGAL_SLUGS.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  if (!isValidLocale(locale) || !(LEGAL_SLUGS as readonly string[]).includes(slug)) return {};
+  const dict = getDictionary(locale);
+  const titles: Record<string, string> = {
+    privacy: dict.footer.legalLinks.privacy,
+    cookies: dict.footer.legalLinks.cookies,
+    terms: dict.footer.legalLinks.terms,
+    'delivery-returns': dict.footer.legalLinks.delivery,
+  };
+  return pageMetadata({ locale, path: `/legal/${slug}`, title: `${titles[slug]} — TAWIOS`,
+    description: dict.legal.placeholderNotice, noIndex: true });
 }
 
 export default async function LegalPage({

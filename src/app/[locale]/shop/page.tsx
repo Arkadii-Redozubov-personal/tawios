@@ -1,31 +1,22 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { ShopCatalogView } from '@/components/ShopCatalogView';
 
-export async function generateMetadata({
-  params,
-}: {
+export async function generateMetadata({ params }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale: raw } = await params;
-  const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
+  if (!isValidLocale(raw)) return {};
+  const locale = raw;
   const dict = getDictionary(locale);
-
-  return {
+  return pageMetadata({
+    locale, path: '/shop',
     title: `${dict.shop.title} — TAWIOS`,
     description: dict.shop.subtitle,
-    alternates: {
-      canonical: `/${locale}/shop`,
-      languages: {
-        uk: '/uk/shop',
-        en: '/en/shop',
-        pl: '/pl/shop',
-        de: '/de/shop',
-      },
-    },
-  };
+  });
 }
 
 export default async function ShopPage({

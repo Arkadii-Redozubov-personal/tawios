@@ -5,7 +5,7 @@ export const pl: Dictionary = {
     siteName: 'TAWIOS',
     homeTitle: 'TAWIOS — Autorskie torebki tekstylne szyte ręcznie',
     homeDescription:
-      'Minimalistyczny sklep marki TAWIOS z ręcznie szytymi torebkami bez skóry naturalnej: 4 języki, ceny bazowe w PLN, galerie kolorów i warsztaty.',
+      'Odkryj ręcznie szyte torebki tekstylne TAWIOS: torebki pikowane, plecaki, nerki i portfele bez skóry naturalnej. Zobacz modele, kolory i zdjęcia.',
   },
   demo: {
     bannerText:

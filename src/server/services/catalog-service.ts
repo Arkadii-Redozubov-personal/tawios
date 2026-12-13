@@ -28,7 +28,7 @@ export function getProductBySlug(
   slug: string,
   source: Product[] = CATALOG_SEED
 ): Product | undefined {
-  return source.find((p) => p.slug === slug);
+  return source.find((p) => p.slug === slug && p.status === 'published');
 }
 
 /**

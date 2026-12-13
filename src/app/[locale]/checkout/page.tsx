@@ -1,7 +1,23 @@
 import React from 'react';
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { CheckoutView } from '@/components/CheckoutView';
+
+export async function generateMetadata({ params }: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  if (!isValidLocale(raw)) return {};
+  const locale = raw;
+  const dict = getDictionary(locale);
+  return pageMetadata({
+    locale, path: '/checkout',
+    title: `${dict.checkout.title} — TAWIOS`,
+    description: dict.checkout.demoNoticeBody, noIndex: true,
+  });
+}
 
 export default async function CheckoutPage({
   params,

@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audit:site": "node scripts/audit-site.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",

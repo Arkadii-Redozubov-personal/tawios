@@ -2,6 +2,7 @@ node_modules/
 .next/
 .next-verify/
 .next-live/
+.next-audit/
 out/
 coverage/
 .DS_Store

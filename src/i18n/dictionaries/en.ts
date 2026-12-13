@@ -5,7 +5,7 @@ export const en: Dictionary = {
     siteName: 'TAWIOS',
     homeTitle: 'TAWIOS — Handcrafted Textile Bags Atelier',
     homeDescription:
-      'Minimalist online storefront for TAWIOS handmade non-leather textile bags: 4 languages, PLN base pricing, color-linked galleries, and workshops.',
+      'Explore handmade textile bags by TAWIOS: quilted shoulder bags, backpacks, slings and wallets made without leather. Discover models, colours and photographs.',
   },
   demo: {
     bannerText:
