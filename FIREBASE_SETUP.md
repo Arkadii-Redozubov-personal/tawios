@@ -206,3 +206,30 @@ Production-сборка и HTTP-проверка 92 страниц, 80 ссыл�
 Владелица назначена локально по UID; реальный Google-вход и сохранение через
 интерфейс проверены. Тестовые изменения каталога полностью отменены.
 Проверка страниц не создаёт заявки в настоящей базе.
+
+
+## Netlify: ERR_REQUIRE_ESM в Firebase Admin
+
+В Netlify Functions (AWS Lambda) запрещён синхронный `require()` ES-модулей.
+`firebase-admin` 14 → `jwks-rsa` 4 загружает ESM-only `jose` 6 через `require()`.
+Это вызывает `ERR_REQUIRE_ESM` до выполнения обработчика и ломает динамические
+страницы и API, хотя заранее собранные страницы могут открываться.
+
+В `package.json` установлен точечный override `jwks-rsa → jose ^5.10.0`:
+используемые JWKS API совместимы и поддерживают CommonJS. Остальные потребители
+`jose` не меняются. Тест `tests/server-runtime.test.ts` запускает отдельный Node
+с `--no-experimental-require-module`, проверяет импорт Firebase Admin, извлечение
+JWKS-ключа, принятие корректной подписи и отклонение изменённого сообщения.
+Не удаляйте override, пока upstream не поддерживает ограничения Lambda.
+
+После получения исправления пересоберите Netlify из `main` с очисткой кеша.
+Чтобы подключить рабочую базу, импортируйте переменные из приватного локального
+`.secrets/netlify.env` в настройки Environment variables для сборки и функций.
+Файл содержит секреты и исключён из Git; в репозиторий его добавлять нельзя.
+Локальный путь `GOOGLE_APPLICATION_CREDENTIALS` на хостинг не переносится:
+используется серверная переменная `FIREBASE_SERVICE_ACCOUNT_JSON`.
+В Firebase Authentication добавьте `tawios.netlify.app` в Authorized domains.
+Индексацию preview пока оставьте выключенной.
+
+Основание: [ограничения AWS Lambda Node.js](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html),
+[ошибка jwks-rsa в Netlify](https://github.com/auth0/node-jwks-rsa/issues/507).

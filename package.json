@@ -45,6 +45,9 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
+    "jwks-rsa": {
+      "jose": "^5.10.0"
+    },
     "next": {
       "postcss": "^8.5.23"
     }
