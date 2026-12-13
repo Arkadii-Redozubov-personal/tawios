@@ -29,7 +29,24 @@ export async function readJson(request: Request, maxBytes = 32 * 1024): Promise<
 
 export function checkMutationOrigin(request: Request) {
   const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) throw new HttpError(403, 'ORIGIN_NOT_ALLOWED');
+  if (!origin) return;
+  const requestUrl = new URL(request.url);
+  // Next.js can construct request.url with its internal listening hostname
+  // (localhost), even when the browser actually requested 127.0.0.1 or a public
+  // domain. Host identifies the requested authority; the URL retains the
+  // protocol determined by the server. Do not trust X-Forwarded-Host here.
+  const host = request.headers.get('host');
+  let expectedOrigin = requestUrl.origin;
+  if (host) {
+    let external: URL;
+    try { external = new URL(`${requestUrl.protocol}//${host}`); }
+    catch { throw new HttpError(403, 'ORIGIN_NOT_ALLOWED'); }
+    if (external.username || external.password || external.pathname !== '/' || external.search || external.hash) {
+      throw new HttpError(403, 'ORIGIN_NOT_ALLOWED');
+    }
+    expectedOrigin = external.origin;
+  }
+  if (origin !== expectedOrigin) throw new HttpError(403, 'ORIGIN_NOT_ALLOWED');
 }
 
 export function apiError(error: unknown) {

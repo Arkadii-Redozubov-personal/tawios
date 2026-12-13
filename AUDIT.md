@@ -211,7 +211,37 @@ No automatic major dependency downgrade was applied. The CLI is used for local
 emulator verification, not by the application's request handlers.
 
 Live project `tawios`: initial catalog created (create-only seed), Firestore deny-all
-client rules published, server connection verified. Owner UID allowlist is empty
-until the user supplies the intended account UID. A real Google sign-in and owner
-UI save still need verification after that step. No test orders were inserted into
-the live database by the production HTTP audit. Netlify publication remains pending.
+client rules published, server connection verified. The owner's UID is configured
+locally. Real Google sign-in and UI saving were verified as described below. No
+test orders were inserted into the live database by the production HTTP audit.
+Netlify publication remains pending.
+
+
+## Реальная проверка админки — 13.12.2026
+
+При проверке через браузер обнаружен дефект: чтение каталога работало, но
+сохранение возвращало `403 ORIGIN_NOT_ALLOWED`. Next.js формирует внутренний URL
+с `localhost`, хотя браузер запрашивает `127.0.0.1`. Проверка ошибочно сравнивала
+Origin с этим внутренним адресом. Теперь она использует фактический заголовок
+Host и серверный протокол; чужие домены, порты, протоколы и поддельный
+X-Forwarded-Host по-прежнему отклоняются.
+
+Через реальный Google-вход владельца и кнопку «Зберегти зміни» проверены:
+
+- короткое описание и цена первой модели: 420 → 421 PLN;
+- сохранение значений после полной перезагрузки редактора;
+- отображение нового описания и цены на карточке товара и в публичном API;
+- редактирование характеристики, курса EUR и ссылки Instagram;
+- публикация черновика `crescent-hobo-bag`: карточка стала доступной на сайте;
+- возврат модели в черновик и восстановление всех тестовых полей через интерфейс.
+
+Независимое чтение Firestore подтвердило все шесть тестовых изменений. После
+отката весь документ каталога сравнён с локальной резервной копией: данные
+полностью совпадают, отличается только счётчик ревизии (0 → 3). Исходные
+420 PLN, курс EUR 0.232 и восемь опубликованных моделей восстановлены.
+
+Добавлены регрессионные проверки несовпадения внутреннего URL и Host. Интеграционные
+тесты теперь также отправляют реальные Origin/Host. Прошли 33 обычных теста и
+7 проверок эмулятора. Проверка не охватывает загрузку файлов и платежи — они
+по-прежнему не реализованы. Добавление новых цветовых вариантов и создание новых
+валют через браузер в этой проверке не выполнялись.

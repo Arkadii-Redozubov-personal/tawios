@@ -27,7 +27,8 @@ const orderInput = { orderMode: 'request', locale: 'pl', displayCurrency: 'EUR',
   items: [{ productId: getDemoSnapshot().products[0]!.id, variantId: getDemoSnapshot().products[0]!.variants[0]!.id, quantity: 2 }] };
 function request(path: string, method = 'GET', token?: string, data?: unknown, extra: Record<string, string> = {}) {
   return new Request(`http://localhost:3000/api/v1/${path}`, { method,
-    headers: { ...(data ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra },
+    headers: { Host: '127.0.0.1:3000', Origin: 'http://127.0.0.1:3000',
+      ...(data ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...extra },
     ...(data ? { body: JSON.stringify(data) } : {}) });
 }
 beforeAll(async () => {

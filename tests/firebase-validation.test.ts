@@ -44,4 +44,26 @@ describe('Firebase mutation boundaries', () => {
     expect(() => checkMutationOrigin(new Request('http://localhost/api', { headers: { Origin: 'https://attacker.example' } }))).toThrow();
     expect(() => checkMutationOrigin(new Request('http://localhost/api', { headers: { Origin: 'http://localhost' } }))).not.toThrow();
   });
+  it('uses the actual Host when Next.js exposes its internal hostname in request.url', () => {
+    const request = new Request('http://localhost:3000/api/v1/admin/store', {
+      headers: { Host: '127.0.0.1:3000', Origin: 'http://127.0.0.1:3000' },
+    });
+    expect(() => checkMutationOrigin(request)).not.toThrow();
+    expect(() => checkMutationOrigin(new Request(request, {
+      headers: { Host: '127.0.0.1:3000', Origin: 'http://localhost:3000' },
+    }))).toThrow();
+  });
+  it('rejects different ports, protocols, malformed hosts and spoofed forwarding headers', () => {
+    const cases: Record<string, string>[] = [
+      { Host: '127.0.0.1:3000', Origin: 'http://127.0.0.1:3001' },
+      { Host: '127.0.0.1:3000', Origin: 'https://127.0.0.1:3000' },
+      { Host: 'user:pass@127.0.0.1:3000', Origin: 'http://127.0.0.1:3000' },
+      { Host: '127.0.0.1:3000/path', Origin: 'http://127.0.0.1:3000' },
+      { Host: '127.0.0.1:3000', Origin: 'https://attacker.example', 'X-Forwarded-Host': 'attacker.example' },
+    ];
+    for (const headers of cases) expect(() => checkMutationOrigin(new Request('http://localhost:3000/api', { headers }))).toThrow();
+    expect(() => checkMutationOrigin(new Request('https://internal.example/api', {
+      headers: { Host: 'tawios.pl', Origin: 'https://tawios.pl' },
+    }))).not.toThrow();
+  });
 });
