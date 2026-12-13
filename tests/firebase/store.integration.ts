@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { getServerAuth, getStoreDb } from '@/server/firebase/admin';
-import { getDemoSnapshot } from '@/server/store-repository';
+import { getDemoSnapshot, getPublicStore, readFirebaseStore } from '@/server/store-repository';
 import { requireAdmin } from '@/server/firebase/auth';
 import { GET as adminGet, PUT as adminPut } from '@/app/api/v1/admin/store/route';
 import { POST as orderPost } from '@/app/api/v1/orders/route';
@@ -14,6 +14,7 @@ import { POST as trackingPost } from '@/app/api/v1/orders/track/route';
 import { GET as accountGet, PUT as accountPut } from '@/app/api/v1/account/route';
 import { GET as submissionsGet, PATCH as submissionsPatch } from '@/app/api/v1/admin/submissions/route';
 import { randomUUID } from 'node:crypto';
+import { POST as mediaSignPost } from '@/app/api/v1/admin/media/sign/route';
 
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 let rules: RulesTestEnvironment;
@@ -48,6 +49,20 @@ beforeAll(async () => {
 afterAll(async () => { await rules?.cleanup(); await deleteApp(client); await getStoreDb().terminate(); vi.unstubAllEnvs(); });
 
 describe('Firebase authorization and store persistence', () => {
+  it('allows only the owner to sign photo uploads and rejects arbitrary signing parameters', async () => {
+    expect((await mediaSignPost(request('admin/media/sign', 'POST', undefined, {}))).status).toBe(401);
+    expect((await mediaSignPost(request('admin/media/sign', 'POST', customerToken, {}))).status).toBe(403);
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', 'test-cloud');
+    vi.stubEnv('CLOUDINARY_API_KEY', 'test-key');
+    vi.stubEnv('CLOUDINARY_API_SECRET', 'test-secret');
+    const signed = await mediaSignPost(request('admin/media/sign', 'POST', ownerToken, {}));
+    expect(signed.status).toBe(200);
+    expect(await signed.json()).toMatchObject({ cloudName: 'test-cloud', params: { overwrite: false } });
+    expect((await mediaSignPost(request('admin/media/sign', 'POST', ownerToken, { public_id: 'other/path' }))).status).toBe(400);
+    expect((await mediaSignPost(request('admin/media/sign', 'POST', ownerToken, {}, { Origin: 'https://attacker.example' }))).status).toBe(403);
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', '');
+    expect((await mediaSignPost(request('admin/media/sign', 'POST', ownerToken, {}))).status).toBe(503);
+  });
   it('denies browser reads and writes even for an authenticated owner', async () => {
     for (const context of [rules.unauthenticatedContext(), rules.authenticatedContext('customer'), rules.authenticatedContext('owner')]) {
       await assertFails(getDoc(doc(context.firestore(), 'store/catalog')));
@@ -105,5 +120,19 @@ describe('Firebase authorization and store persistence', () => {
     expect(customer.profile).toEqual(profile); expect(customer.orders).toHaveLength(1);
     const owner = await (await accountGet(request('account', 'GET', ownerToken))).json();
     expect(owner.profile).toBeNull(); expect(owner.orders).toHaveLength(0);
+  });
+  it('persists color deletion, updates the storefront and refuses orders for a removed color', async () => {
+    const snapshot = await readFirebaseStore();
+    const product = snapshot.products[0]!;
+    const removed = product.variants[0]!;
+    product.variants = product.variants.slice(1);
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, snapshot))).status).toBe(200);
+    const storefront = await getPublicStore();
+    expect(storefront.products[0]!.variants.some((variant) => variant.id === removed.id)).toBe(false);
+    expect((await orderPost(request('orders', 'POST', customerToken, orderInput,
+      { 'Idempotency-Key': randomUUID() }))).status).toBe(400);
+    const current = await readFirebaseStore();
+    current.products[0]!.variants = [];
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, current))).status).toBe(400);
   });
 });

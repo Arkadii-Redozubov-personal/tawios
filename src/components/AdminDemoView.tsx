@@ -11,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   Trash2,
+  X,
 } from 'lucide-react';
 import { LOCALE_META, LOCALES } from '@/i18n/config';
 import { resolveTranslation, type Dictionary } from '@/i18n';
@@ -21,10 +22,14 @@ import type {
   DemoOrder,
   Locale,
   ProductCharacteristic,
+  ProductMedia,
+  ProductVariant,
   RoundingRule,
 } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { SERVER_COPY } from '@/i18n/server-copy';
+import { MEDIA_COPY } from '@/i18n/media-copy';
+import { AdminPhotoUpload } from '@/components/AdminPhotoUpload';
 
 type AdminTab = 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
 
@@ -52,6 +57,7 @@ export function AdminDemoView({
     updateCharacteristic,
     removeCharacteristic,
     addProductVariant,
+    removeProductVariant,
     updateProductVariant,
     upsertCurrency,
     updateOrderStatus,
@@ -60,6 +66,7 @@ export function AdminDemoView({
     backend, remoteDirty, remoteSaving, remoteError, saveRemoteStore,
   } = useStore();
   const copy = SERVER_COPY[locale];
+  const mediaCopy = MEDIA_COPY[locale];
 
   const validTabs: AdminTab[] = [
     'products',
@@ -87,7 +94,10 @@ export function AdminDemoView({
   const [newVarName, setNewVarName] = useState('');
   const [newVarHex, setNewVarHex] = useState('#7F7D5E');
   const [newVarSku, setNewVarSku] = useState('');
-  const [newVarImg, setNewVarImg] = useState('');
+  const [newVarPhotos, setNewVarPhotos] = useState<ProductMedia[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [variantError, setVariantError] = useState('');
+  const [deletedVariant, setDeletedVariant] = useState<{ productId: string; variant: ProductVariant; index: number } | null>(null);
 
   const [newCurrCode, setNewCurrCode] = useState('');
   const [newCurrSymbol, setNewCurrSymbol] = useState('');
@@ -123,40 +133,33 @@ export function AdminDemoView({
 
   function handleAddVariant(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedProduct || !newVarName.trim()) return;
+    if (!selectedProduct || !newVarName.trim() || mediaBusy) return;
+    if (newVarSku.trim() && products.some((product) => product.variants.some((variant) => variant.sku === newVarSku.trim()))) {
+      setVariantError(mediaCopy.sku); return;
+    }
+    setVariantError('');
     const slugified = newVarName
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
-    const id = `${slugified || 'color'}-${Date.now().toString().slice(-4)}`;
-    const imgUrl = newVarImg.trim();
+    const id = `${slugified.slice(0, 40) || 'color'}-${crypto.randomUUID()}`;
 
     addProductVariant(selectedProduct.id, {
       id,
-      sku: newVarSku.trim() || `TW-${Date.now().toString().slice(-5)}`,
+      sku: newVarSku.trim() || `TW-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
       colorHex: newVarHex,
       colorName: { [editLocale]: newVarName.trim() },
       available: true,
-      madeToOrder: imgUrl.length === 0,
-      images: imgUrl
-        ? [
-            {
-              id: `img-${Date.now()}`,
-              url: imgUrl,
-              alt: {
-                [editLocale]: `${resolveTranslation(selectedProduct.name, editLocale)} — ${newVarName.trim()}`,
-              },
-              width: 1200,
-              height: 1600,
-            },
-          ]
-        : [],
+      madeToOrder: newVarPhotos.length === 0,
+      images: newVarPhotos.map((photo) => ({ ...photo, alt: {
+        [editLocale]: `${resolveTranslation(selectedProduct.name, editLocale)} — ${newVarName.trim()}`,
+      } })),
     });
 
     setNewVarName('');
     setNewVarSku('');
-    setNewVarImg('');
+    setNewVarPhotos([]);
     flashSaved();
   }
 
@@ -227,9 +230,9 @@ export function AdminDemoView({
               </span>
             )}
             {backend === 'firebase' ? <div className="space-y-2">
-              <button type="button" disabled={!remoteDirty || remoteSaving} onClick={() => void saveRemoteStore()}
+              <button type="button" disabled={!remoteDirty || remoteSaving || mediaBusy} onClick={() => void saveRemoteStore()}
                 className="rounded-full px-6 py-3 bg-[#111111] text-white text-sm disabled:opacity-50">
-                {remoteSaving ? copy.saving : copy.save}
+                {mediaBusy ? mediaCopy.uploading : remoteSaving ? copy.saving : copy.save}
               </button>
               <p role="status" className="text-xs">{remoteDirty ? copy.unsaved : copy.saved}</p>
               {remoteError && <p role="alert" className="text-xs">{remoteError === 'STORE_CHANGED_RELOAD' ? copy.conflict : copy.error}</p>}
@@ -594,7 +597,8 @@ export function AdminDemoView({
                 <select
                   id="var-product-select"
                   value={selectedProduct.id}
-                  onChange={(e) => setSelectedProductId(e.target.value)}
+                  disabled={mediaBusy}
+                  onChange={(e) => { setSelectedProductId(e.target.value); setNewVarPhotos([]); setVariantError(''); }}
                   className="px-4 py-2 border border-[#111111] text-sm font-semibold bg-white"
                 >
                   {products.map((p) => (
@@ -615,8 +619,20 @@ export function AdminDemoView({
               </Link>
             </div>
 
+            {deletedVariant && <div role="status" className="flex flex-wrap items-center gap-3 border border-stone-300 bg-white p-4 text-sm">
+              <span>{mediaCopy.removed}</span>
+              <button type="button" disabled={mediaBusy} className="underline font-semibold" onClick={() => {
+                updateProduct(deletedVariant.productId, (product) => {
+                  if (product.variants.some((variant) => variant.id === deletedVariant.variant.id)) return product;
+                  const variants = [...product.variants];
+                  variants.splice(deletedVariant.index, 0, deletedVariant.variant);
+                  return { ...product, variants };
+                });
+                setDeletedVariant(null); flashSaved();
+              }}>{mediaCopy.undo}</button>
+            </div>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {selectedProduct.variants.map((variant) => (
+              {selectedProduct.variants.map((variant, variantIndex) => (
                 <div
                   key={variant.id}
                   className="bg-white border border-[#E5E5E5] p-5 space-y-4"
@@ -636,7 +652,16 @@ export function AdminDemoView({
                         </p>
                       </div>
                     </div>
+                    <button type="button" disabled={mediaBusy || selectedProduct.variants.length <= 1}
+                      aria-label={`${mediaCopy.removeColor}: ${resolveTranslation(variant.colorName, locale)}`}
+                      title={selectedProduct.variants.length <= 1 ? mediaCopy.last : mediaCopy.removeColor}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center border border-stone-200 hover:bg-stone-100 disabled:opacity-30"
+                      onClick={() => {
+                        setDeletedVariant({ productId: selectedProduct.id, variant, index: variantIndex });
+                        removeProductVariant(selectedProduct.id, variant.id); flashSaved();
+                      }}><X className="h-5 w-5" /></button>
                   </div>
+                  {selectedProduct.variants.length <= 1 && <p className="text-xs text-stone-500">{mediaCopy.last}</p>}
 
                   {variant.images.length === 0 ? (
                     <div className="p-4 bg-[#F7F7F7] border border-[#E5E5E5] flex items-center gap-2 text-xs text-[#666666]">
@@ -648,7 +673,7 @@ export function AdminDemoView({
                       {variant.images.map((img) => (
                         <div
                           key={img.id}
-                          className="relative w-16 h-20 overflow-hidden border border-[#E5E5E5] bg-[#F7F7F7] group"
+                          className="relative w-24 h-28 overflow-hidden border border-[#E5E5E5] bg-[#F7F7F7] group"
                         >
                           <Image
                             src={img.url}
@@ -659,7 +684,8 @@ export function AdminDemoView({
                           />
                           <button
                             type="button"
-                            aria-label="Remove image"
+                            aria-label={`${mediaCopy.removePhoto}: ${resolveTranslation(img.alt, locale) || variant.sku}`}
+                            disabled={mediaBusy}
                             onClick={() => {
                               updateProductVariant(
                                 selectedProduct.id,
@@ -673,7 +699,7 @@ export function AdminDemoView({
                               );
                               flashSaved();
                             }}
-                            className="absolute top-1 right-1 w-5 h-5 bg-white text-[#111111] text-[10px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            className="absolute top-0 right-0 w-9 h-9 bg-white/95 text-[#111111] text-lg font-bold flex items-center justify-center hover:bg-stone-100 disabled:opacity-50"
                           >
                             ×
                           </button>
@@ -681,6 +707,15 @@ export function AdminDemoView({
                       ))}
                     </div>
                   )}
+                  <AdminPhotoUpload key={`${selectedProduct.id}-${variant.id}`} locale={locale}
+                    count={variant.images.length} disabled={mediaBusy || remoteSaving} cloud={backend === 'firebase'}
+                    onBusyChange={setMediaBusy} onPhoto={(photo) => {
+                      updateProductVariant(selectedProduct.id, variant.id, (previous) => ({
+                        ...previous, madeToOrder: false, images: [...previous.images, { ...photo, alt: {
+                          [editLocale]: `${resolveTranslation(selectedProduct.name, editLocale)} — ${resolveTranslation(variant.colorName, editLocale)}`,
+                        } }],
+                      }));
+                    }} />
                 </div>
               ))}
             </div>
@@ -696,9 +731,11 @@ export function AdminDemoView({
                 <input
                   type="text"
                   value={newVarName}
+                  aria-label={dict.admin.variantNamePlaceholder}
+                  required maxLength={500} disabled={mediaBusy}
                   onChange={(e) => setNewVarName(e.target.value)}
                   placeholder={dict.admin.variantNamePlaceholder}
-                  className="sm:col-span-4 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
+                  className="sm:col-span-5 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
                 />
                 <input
                   type="color"
@@ -710,25 +747,33 @@ export function AdminDemoView({
                 <input
                   type="text"
                   value={newVarSku}
+                  aria-label={dict.admin.variantSkuPlaceholder} maxLength={100} disabled={mediaBusy}
                   onChange={(e) => setNewVarSku(e.target.value)}
                   placeholder={dict.admin.variantSkuPlaceholder}
-                  className="sm:col-span-2 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
-                />
-                <input
-                  type="text"
-                  value={newVarImg}
-                  onChange={(e) => setNewVarImg(e.target.value)}
-                  placeholder={dict.admin.variantImagePlaceholder}
                   className="sm:col-span-3 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
                 />
                 <button
                   type="submit"
-                  className="sm:col-span-2 inline-flex items-center justify-center gap-1 px-4 py-2.5 bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
+                  disabled={mediaBusy || remoteSaving || !newVarName.trim() || selectedProduct.variants.length >= 50}
+                  className="sm:col-span-3 inline-flex items-center justify-center gap-1 px-4 py-2.5 bg-[#111111] hover:bg-[#333333] disabled:opacity-50 text-white text-xs font-semibold uppercase tracking-[0.12em] transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{dict.admin.variantAddBtn}</span>
                 </button>
               </div>
+              {variantError && <p role="alert" className="text-sm text-red-700">{variantError}</p>}
+              <div className="flex flex-wrap gap-2">
+                {newVarPhotos.map((photo) => <div key={photo.id} className="relative h-28 w-24 border border-stone-200">
+                  <Image src={photo.url} alt={newVarName} fill sizes="96px" className="object-cover" />
+                  <button type="button" disabled={mediaBusy} aria-label={mediaCopy.removePhoto}
+                    className="absolute right-0 top-0 h-9 w-9 bg-white/95 text-lg"
+                    onClick={() => setNewVarPhotos((photos) => photos.filter((item) => item.id !== photo.id))}>×</button>
+                </div>)}
+              </div>
+              <AdminPhotoUpload key={selectedProduct.id} locale={locale} count={newVarPhotos.length}
+                disabled={mediaBusy || remoteSaving} cloud={backend === 'firebase'} onBusyChange={setMediaBusy}
+                onPhoto={(photo) => setNewVarPhotos((photos) => [...photos, photo])} />
+              <p className="text-xs text-stone-500">{mediaCopy.pending}</p>
             </form>
           </div>
         )}
@@ -850,7 +895,7 @@ export function AdminDemoView({
                   value={newCurrSymbol}
                   onChange={(e) => setNewCurrSymbol(e.target.value)}
                   placeholder={dict.admin.currencySymbolPlaceholder}
-                  className="sm:col-span-2 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
+                  className="sm:col-span-3 px-3.5 py-2.5 border border-[#E5E5E5] text-xs"
                 />
                 <input
                   type="number"

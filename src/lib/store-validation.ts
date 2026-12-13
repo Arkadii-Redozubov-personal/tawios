@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { LOCALES } from '@/lib/types';
+import { isProductMediaUrl } from '@/lib/product-media';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
 const localized = z.object({ uk: z.string().max(12000).optional(), en: z.string().max(12000).optional(),
   pl: z.string().max(12000).optional(), de: z.string().max(12000).optional() }).strict()
   .refine((value) => Object.values(value).some((text) => text?.trim()), 'At least one translation is required');
-const media = z.object({ id, url: z.string().regex(/^\/images\/[A-Za-z0-9_/-]+\.(webp|png|jpe?g|avif)$/),
+const media = z.object({ id, url: z.string().max(600).refine((value) => isProductMediaUrl(value, process.env.CLOUDINARY_CLOUD_NAME?.trim()), 'Unsupported product image URL'),
   alt: localized, angleLabel: localized.optional(), role: z.enum(['studio', 'editorial']).optional(),
   width: z.number().int().positive().max(20000), height: z.number().int().positive().max(20000) }).strict();
 const carry = z.enum(['shoulder', 'crossbody', 'hand', 'back']);

@@ -1,5 +1,7 @@
 'use client';
 
+import { serializeStoreContent } from '@/lib/store-content';
+
 import React, {
   createContext,
   useCallback,
@@ -105,6 +107,7 @@ interface StoreContextValue {
   ) => void;
   removeCharacteristic: (productId: string, charId: string) => void;
   addProductVariant: (productId: string, variant: ProductVariant) => void;
+  removeProductVariant: (productId: string, variantId: string) => void;
   updateProductVariant: (
     productId: string,
     variantId: string,
@@ -247,8 +250,8 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     setBaseSnapshot(initialSnapshot);
   }, [initialSnapshot, backend, adminMode]);
 
-  const remoteDirty = backend === 'firebase' && adminMode && JSON.stringify({ products, currencies, storeSettings }) !==
-    JSON.stringify({ products: baseSnapshot.products, currencies: baseSnapshot.currencies, storeSettings: baseSnapshot.storeSettings });
+  const remoteDirty = backend === 'firebase' && adminMode && serializeStoreContent({ products, currencies, storeSettings }) !==
+    serializeStoreContent({ products: baseSnapshot.products, currencies: baseSnapshot.currencies, storeSettings: baseSnapshot.storeSettings });
   useEffect(() => {
     if (!remoteDirty) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
@@ -502,6 +505,12 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     [updateProduct]
   );
 
+  const removeProductVariant = useCallback((productId: string, variantId: string) => {
+    updateProduct(productId, (product) => product.variants.length <= 1 ? product : {
+      ...product, variants: product.variants.filter((variant) => variant.id !== variantId),
+    });
+  }, [updateProduct]);
+
   const updateProductVariant = useCallback(
     (
       productId: string,
@@ -598,6 +607,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
       updateCharacteristic,
       removeCharacteristic,
       addProductVariant,
+      removeProductVariant,
       updateProductVariant,
       upsertCurrency,
       updateStoreSettings,
@@ -641,6 +651,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
       updateCharacteristic,
       removeCharacteristic,
       addProductVariant,
+      removeProductVariant,
       updateProductVariant,
       upsertCurrency,
       updateStoreSettings,
