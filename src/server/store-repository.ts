@@ -6,6 +6,7 @@ import { getStoreBackend, getStoreDb } from '@/server/firebase/admin';
 import { StoreSnapshotSchema } from '@/lib/store-validation';
 import type { StoreSnapshot } from '@/lib/types';
 import { HttpError } from '@/server/http';
+import { getProductCollections } from '@/lib/collections';
 
 export const STORE_CACHE_TAG = 'tawios-store';
 export function getDemoSnapshot(): StoreSnapshot {
@@ -24,7 +25,8 @@ export async function getServerStore(): Promise<StoreSnapshot> {
 }
 export async function getPublicStore(): Promise<StoreSnapshot> {
   const store = await getServerStore();
-  return { ...store, products: store.products.filter((p) => p.status === 'published') };
+  return { ...store, products: store.products.filter((p) => p.status === 'published')
+    .map((product) => ({ ...product, collections: getProductCollections(product) })) };
 }
 export async function saveFirebaseStore(input: StoreSnapshot): Promise<StoreSnapshot> {
   const next = StoreSnapshotSchema.parse(input);

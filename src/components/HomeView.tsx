@@ -19,6 +19,7 @@ import { useStore } from '@/components/StoreProvider';
 import { ProductCard } from '@/components/ProductCard';
 import { InstagramSection } from '@/components/InstagramSection';
 import { RevealCard } from '@/components/RevealCard';
+import { StyleCollections } from '@/components/StyleCollections';
 
 // Single full-bleed 16:9 editorial campaign photograph per slide with smooth auto-crossfade
 const HERO_CAMPAIGN_LOOKS = [
@@ -284,6 +285,8 @@ export function HomeView({
           </RevealCard>
         </div>
       </section>
+
+      <StyleCollections locale={locale} />
 
       {/* 3. Visual Category Cards Strip with Left-to-Right Scroll Reveal */}
       <section className="py-16 sm:py-20 bg-[#F7F7F7] border-y border-[#EAEAEA] overflow-x-clip">

@@ -12,6 +12,9 @@ export type ProductCategory =
 
 export type CarryStyle = 'shoulder' | 'crossbody' | 'hand' | 'back';
 
+export const COLLECTION_IDS = ['everyday', 'elegant', 'trendy'] as const;
+export type ProductCollection = typeof COLLECTION_IDS[number];
+
 export type BagSilhouetteShape =
   | 'flap'
   | 'sling'
@@ -60,6 +63,8 @@ export interface Product {
   id: string;
   slug: string;
   category: ProductCategory;
+  /** Omitted on older catalogs; an explicit empty array opts out of all collections. */
+  collections?: ProductCollection[];
   basePricePln: number;
   isDemoPrice: boolean;
   status: 'published' | 'draft';

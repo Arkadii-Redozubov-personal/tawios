@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { LOCALES } from '@/lib/types';
+import { COLLECTION_IDS, LOCALES } from '@/lib/types';
 import { isProductMediaUrl } from '@/lib/product-media';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
@@ -13,6 +13,8 @@ const carry = z.enum(['shoulder', 'crossbody', 'hand', 'back']);
 export const ProductSchema = z.object({
   id, slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
   category: z.enum(['flap-shoulder', 'sling-belt', 'backpacks', 'crossbody', 'wallets']),
+  collections: z.array(z.enum(COLLECTION_IDS)).max(COLLECTION_IDS.length)
+    .refine((values) => new Set(values).size === values.length, 'Collections must be unique').optional(),
   basePricePln: z.number().int().min(1).max(100000), isDemoPrice: z.boolean(),
   status: z.enum(['published', 'draft']), featuredOrder: z.number().int().min(0).optional(),
   name: localized, shortDescription: localized, description: localized,

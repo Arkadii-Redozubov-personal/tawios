@@ -30,6 +30,9 @@ import { useStore } from '@/components/StoreProvider';
 import { SERVER_COPY } from '@/i18n/server-copy';
 import { MEDIA_COPY } from '@/i18n/media-copy';
 import { AdminPhotoUpload } from '@/components/AdminPhotoUpload';
+import { COLLECTIONS_COPY } from '@/i18n/collections-copy';
+import { COLLECTION_IDS } from '@/lib/types';
+import { getProductCollections } from '@/lib/collections';
 
 type AdminTab = 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
 
@@ -63,10 +66,11 @@ export function AdminDemoView({
     updateOrderStatus,
     updateStoreSettings,
     resetDemoData,
-    backend, remoteDirty, remoteSaving, remoteError, saveRemoteStore,
+    backend, remoteDirty, remoteSaving, remoteError, saveRemoteStore, isHydrated,
   } = useStore();
   const copy = SERVER_COPY[locale];
   const mediaCopy = MEDIA_COPY[locale];
+  const collectionsCopy = COLLECTIONS_COPY[locale];
 
   const validTabs: AdminTab[] = [
     'products',
@@ -421,6 +425,23 @@ export function AdminDemoView({
                       <option value="draft">{dict.admin.statusDraft}</option>
                     </select>
                   </div>
+
+                  <fieldset disabled={!isHydrated} aria-busy={!isHydrated} className="sm:col-span-2 rounded-[8px] border border-[#E5E5E5] p-4">
+                    <legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em]">{collectionsCopy.label}</legend>
+                    <div className="flex flex-wrap gap-x-6 gap-y-3">
+                      {COLLECTION_IDS.map((collection) => <label key={collection} className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                        <input type="checkbox" checked={getProductCollections(selectedProduct).includes(collection)}
+                          className="h-4 w-4 accent-black" onChange={(event) => {
+                            const checked = event.target.checked;
+                            updateProduct(selectedProduct.id, (prev) => ({ ...prev, collections: COLLECTION_IDS.filter((id) =>
+                              id === collection ? checked : getProductCollections(prev).includes(id)) }));
+                            flashSaved();
+                          }} />
+                        <span>{collection.toUpperCase()}</span>
+                      </label>)}
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#666666]">{collectionsCopy.adminHint}</p>
+                  </fieldset>
 
                   {selectedProduct.status === 'draft' && (
                     <div className="sm:col-span-2 rounded-[8px] bg-[#F5F5F5] border border-[#333333] p-3 flex items-center gap-2 text-xs text-[#111111]">

@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getPublishedProducts } from '@/server/services/catalog-service';
-import { getServerStore } from '@/server/store-repository';
+import { getPublicStore } from '@/server/store-repository';
 import { getStoreBackend } from '@/server/firebase/admin';
 import { apiError } from '@/server/http';
 
 export async function GET() {
   try {
-  const products = getPublishedProducts((await getServerStore()).products);
+  const { products } = await getPublicStore();
   return NextResponse.json({
     demoMode: getStoreBackend() === 'demo',
     baseCurrency: 'PLN',

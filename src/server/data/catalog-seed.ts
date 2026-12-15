@@ -1,4 +1,5 @@
 import type { Product, StoreSettings } from '@/lib/types';
+import { getProductCollections } from '@/lib/collections';
 
 export const STORE_SETTINGS_SEED: StoreSettings = {
   instagramUrl: 'https://www.instagram.com/_tawios_/',
@@ -23,7 +24,7 @@ const CRAFT_CHAR = {
   editable: true,
 };
 
-export const CATALOG_SEED: Product[] = [
+const CATALOG_MODELS: Product[] = [
   {
     id: 'prod-quilted-flap',
     slug: 'quilted-flap-bag',
@@ -1729,4 +1730,8 @@ export const CATALOG_SEED: Product[] = [
     ],
   },
 ];
+
+export const CATALOG_SEED: Product[] = CATALOG_MODELS.map((product) => ({
+  ...product, collections: getProductCollections(product),
+}));
 

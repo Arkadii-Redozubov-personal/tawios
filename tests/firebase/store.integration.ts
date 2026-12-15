@@ -135,4 +135,19 @@ describe('Firebase authorization and store persistence', () => {
     current.products[0]!.variants = [];
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, current))).status).toBe(400);
   });
+  it('persists collection selections and explicit opt-outs through the owner API', async () => {
+    const snapshot = await readFirebaseStore();
+    delete snapshot.products[0]!.collections;
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, snapshot))).status).toBe(200);
+    expect((await getPublicStore()).products[0]!.collections).toEqual(['everyday', 'elegant']);
+    expect((await readFirebaseStore()).products[0]).not.toHaveProperty('collections');
+    const assigned = await readFirebaseStore();
+    assigned.products[0]!.collections = ['elegant', 'trendy'];
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, assigned))).status).toBe(200);
+    expect((await getPublicStore()).products[0]!.collections).toEqual(['elegant', 'trendy']);
+    const current = await readFirebaseStore();
+    current.products[0]!.collections = [];
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, current))).status).toBe(200);
+    expect((await getPublicStore()).products[0]!.collections).toEqual([]);
+  });
 });

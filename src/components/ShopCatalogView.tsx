@@ -7,7 +7,9 @@ import { ArrowRight, CheckCircle2, Grid2X2, Instagram, LayoutGrid } from 'lucide
 import type { Dictionary } from '@/i18n';
 import { submitInquiry } from '@/lib/submit-inquiry';
 import { SERVER_COPY } from '@/i18n/server-copy';
-import type { Locale, ProductCategory } from '@/lib/types';
+import { COLLECTIONS_COPY } from '@/i18n/collections-copy';
+import { COLLECTION_IDS, type Locale, type ProductCategory, type ProductCollection } from '@/lib/types';
+import { catalogHref, filterCollectionProducts, isProductCollection } from '@/lib/collections';
 import { useStore } from '@/components/StoreProvider';
 import { ProductCard } from '@/components/ProductCard';
 import { RevealCard } from '@/components/RevealCard';
@@ -37,16 +39,23 @@ export function ShopCatalogView({
   locale,
   dict,
   initialCategory,
+  initialCollection,
 }: {
   locale: Locale;
   dict: Dictionary;
   initialCategory?: string;
+  initialCollection?: string;
 }) {
   const router = useRouter();
   const { backend, products, storeSettings } = useStore();
   const [category, setCategory] = useState<'all' | ProductCategory>(
     isValidCategory(initialCategory) ? initialCategory : 'all'
   );
+  const [collection, setCollection] = useState<'all' | ProductCollection>(
+    isProductCollection(initialCollection) ? initialCollection : 'all'
+  );
+  const collectionsCopy = COLLECTIONS_COPY[locale];
+  const collectionIntro = collection === 'all' ? null : collectionsCopy.items[collection];
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [columns, setColumns] = useState<3 | 4>(4);
 
@@ -88,23 +97,27 @@ export function ShopCatalogView({
     }
   }, [initialCategory]);
 
+  useEffect(() => {
+    setCollection(isProductCollection(initialCollection) ? initialCollection : 'all');
+  }, [initialCollection]);
+
   function handleSelectCategory(next: 'all' | ProductCategory) {
     setCategory(next);
-    const nextUrl =
-      next === 'all' ? `/${locale}/shop` : `/${locale}/shop?category=${next}`;
-    router.replace(nextUrl, { scroll: false });
+    router.push(catalogHref(locale, { category: next, collection }), { scroll: false });
   }
 
-  const published = useMemo(
-    () => products.filter((p) => p.status === 'published'),
-    [products]
-  );
+  function handleSelectCollection(next: 'all' | ProductCollection) {
+    setCollection(next);
+    router.push(catalogHref(locale, { category, collection: next }), { scroll: false });
+  }
+
+  function resetFilters() {
+    setCategory('all'); setCollection('all');
+    router.push(catalogHref(locale), { scroll: false });
+  }
 
   const filtered = useMemo(() => {
-    const list =
-      category === 'all'
-        ? [...published]
-        : published.filter((p) => p.category === category);
+    const list = filterCollectionProducts(products, { category, collection });
 
     if (sortBy === 'price-asc') {
       list.sort((a, b) => a.basePricePln - b.basePricePln);
@@ -116,7 +129,7 @@ export function ShopCatalogView({
       );
     }
     return list;
-  }, [published, category, sortBy]);
+  }, [products, category, collection, sortBy]);
 
   return (
     <div className="bg-white overflow-x-clip">
@@ -124,14 +137,15 @@ export function ShopCatalogView({
       <div className="bg-white border-b border-[#EAEAEA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6 sm:pt-11 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-2">
+            {collectionIntro && <p className="text-[11px] uppercase tracking-[0.18em] text-[#666666]">{collection.toUpperCase()}</p>}
             <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#111111]">
-              {dict.shop.title}
+              {collectionIntro?.title ?? dict.shop.title}
             </h1>
             <p className="text-sm sm:text-base text-[#555555]">
-              {dict.shop.subtitle}
+              {collectionIntro?.description ?? dict.shop.subtitle}
             </p>
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#555555] tabular-nums shrink-0">
+          <p aria-live="polite" aria-atomic="true" className="text-xs font-semibold uppercase tracking-[0.14em] text-[#555555] tabular-nums shrink-0">
             {filtered.length}{' '}
             {(() => {
               const mod10 = filtered.length % 10;
@@ -147,7 +161,20 @@ export function ShopCatalogView({
       </div>
 
       {/* Category Filter Bar + 3/4-Col Switcher & Sort */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-7">
+        <div role="group" aria-label={collectionsCopy.label} className="flex flex-wrap items-center gap-2">
+          <span className="mr-2 text-[11px] uppercase tracking-[0.12em] font-semibold text-[#666666]">{collectionsCopy.filter}</span>
+          {(['all', ...COLLECTION_IDS] as const).map((id) => {
+            const count = filterCollectionProducts(products, { category, collection: id }).length;
+            return <button key={id} type="button" aria-pressed={collection === id}
+              onClick={() => handleSelectCollection(id)}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-[11px] font-semibold tracking-[0.06em] transition-colors ${collection === id
+                ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white border-[#E0E0E0] hover:border-[#111111]'}`}>
+              {id === 'all' ? collectionsCopy.all : id.toUpperCase()}
+              <span className="tabular-nums opacity-60">{count}</span>
+            </button>;
+          })}
+        </div>
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#EAEAEA] pb-3.5">
           <div
             className="flex flex-wrap gap-x-4 xl:gap-x-5 gap-y-2"
@@ -237,10 +264,10 @@ export function ShopCatalogView({
             </p>
             <button
               type="button"
-              onClick={() => handleSelectCategory('all')}
+              onClick={resetFilters}
               className="px-7 py-3 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
             >
-              {dict.shop.emptyReset}
+              {collectionsCopy.reset}
             </button>
           </div>
         ) : (

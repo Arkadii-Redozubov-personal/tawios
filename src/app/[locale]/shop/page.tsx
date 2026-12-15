@@ -27,10 +27,10 @@ export default async function ShopPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; collection?: string }>;
 }) {
   const { locale: raw } = await params;
-  const { category } = await searchParams;
+  const { category, collection } = await searchParams;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
@@ -39,6 +39,7 @@ export default async function ShopPage({
       locale={locale}
       dict={dict}
       initialCategory={category}
+      initialCollection={collection}
     />
   );
 }
