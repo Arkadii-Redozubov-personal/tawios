@@ -322,6 +322,7 @@ export function ProductDetailView({
               <div className="flex items-center justify-between gap-4 pt-1">
                 <PriceDisplay
                   basePricePln={product.basePricePln}
+                  estimated={product.estimatedPrice}
                   previousPricePln={product.previousPricePln}
                   locale={locale}
                   dict={dict}

@@ -5,6 +5,7 @@ export type LocalizedText = Partial<Record<Locale, string>>;
 
 export type ProductCategory =
   | 'flap-shoulder'
+  | 'shoulder'
   | 'sling-belt'
   | 'backpacks'
   | 'crossbody'
@@ -74,6 +75,8 @@ export interface Product {
   previousPricePln?: number;
   previewOnly?: boolean;
   basePricePln: number;
+  /** An indicative archive-model price, pending confirmation by the atelier. */
+  estimatedPrice?: boolean;
   isDemoPrice: boolean;
   status: 'published' | 'draft';
   featuredOrder?: number;

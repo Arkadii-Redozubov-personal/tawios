@@ -145,6 +145,7 @@ export const uk = {
   categories: {
     all: 'Усі моделі',
     'flap-shoulder': 'З клапаном та ланцюжком',
+    shoulder: 'Сумки на плече',
     'sling-belt': 'Бананки та слінги',
     backpacks: 'Рюкзаки',
     crossbody: 'Кросбоді',

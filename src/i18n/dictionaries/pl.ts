@@ -147,6 +147,7 @@ export const pl: Dictionary = {
   categories: {
     all: 'Wszystkie modele',
     'flap-shoulder': 'Z klapką i łańcuszkiem',
+    shoulder: 'Torebki na ramię',
     'sling-belt': 'Nerki i slingi',
     backpacks: 'Plecaki',
     crossbody: 'Listonoszki',

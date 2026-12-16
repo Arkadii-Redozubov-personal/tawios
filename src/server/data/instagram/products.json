@@ -1,0 +1,938 @@
+[
+  {
+    "id": "prod-gathered-chain-bag",
+    "slug": "gathered-chain-bag",
+    "category": "shoulder",
+    "collection": "everyday",
+    "collections": [
+      "everyday"
+    ],
+    "catalogSection": "bags",
+    "basePricePln": 380,
+    "isDemoPrice": true,
+    "estimatedPrice": true,
+    "status": "published",
+    "name": {
+      "uk": "Сумка з м’яким верхом і ланцюжком",
+      "pl": "Torebka z marszczonym brzegiem i łańcuszkiem",
+      "en": "Gathered chain shoulder bag",
+      "de": "Schultertasche mit gerafftem Rand und Kette"
+    },
+    "shortDescription": {
+      "uk": "М’який об’ємний силует, ланцюжок і магнітна застібка.",
+      "pl": "Miękki, pojemny fason, łańcuszek i zapięcie magnetyczne.",
+      "en": "A soft, roomy silhouette with a chain strap and magnetic fastening.",
+      "de": "Weiche, geräumige Form mit Kettenriemen und Magnetverschluss."
+    },
+    "description": {
+      "uk": "М’яка сумка з присбореним верхом і ланцюжком із текстильною вставкою. Сиренева версія має темну підкладку та внутрішню кишеню; у галереї показані застібка, дно та відділення. Модель з архіву TAWIOS. Можливість повторення, тканину та остаточну ціну погоджуємо з майстернею перед оплатою.",
+      "pl": "Miękka torebka z marszczoną górą i łańcuszkiem z tekstylną wstawką. Liliowa wersja ma ciemną podszewkę i kieszeń wewnętrzną; galeria przedstawia zapięcie, dno i wnętrze. Model z archiwum TAWIOS. Możliwość ponownego uszycia, tkaninę i ostateczną cenę ustalamy z pracownią przed płatnością.",
+      "en": "A soft bag with a gathered opening and a textile-threaded chain strap. The lilac version has a dark lining and an interior pocket; its gallery shows the fastening, base and inside. A model from the TAWIOS archive. The atelier confirms whether it can be made again, the fabric and the final price before payment.",
+      "de": "Weiche Tasche mit geraffter Öffnung und textildurchzogener Kette. Die fliederfarbene Version hat dunkles Futter und eine Innentasche; die Galerie zeigt Verschluss, Boden und Innenraum. Ein Modell aus dem TAWIOS-Archiv. Das Atelier bestätigt vor der Zahlung die erneute Anfertigung, den Stoff und den endgültigen Preis."
+    },
+    "silhouetteSpec": {
+      "bagType": "crescent",
+      "widthRatio": 0.26,
+      "heightRatio": 0.22,
+      "defaultCarry": "shoulder",
+      "availableCarries": [
+        "shoulder",
+        "hand"
+      ]
+    },
+    "characteristics": [
+      {
+        "id": "dimensions",
+        "label": {
+          "uk": "Розміри сиреневої версії",
+          "pl": "Wymiary wersji liliowej",
+          "en": "Lilac version dimensions",
+          "de": "Maße der fliederfarbenen Version"
+        },
+        "value": {
+          "uk": "39 × 42 × 8 cm",
+          "pl": "39 × 42 × 8 cm",
+          "en": "39 × 42 × 8 cm",
+          "de": "39 × 42 × 8 cm"
+        },
+        "editable": true
+      },
+      {
+        "id": "closure",
+        "label": {
+          "uk": "Застібка сиреневої версії",
+          "pl": "Zapięcie wersji liliowej",
+          "en": "Lilac version fastening",
+          "de": "Verschluss der fliederfarbenen Version"
+        },
+        "value": {
+          "uk": "Магнітна кнопка",
+          "pl": "Zatrzask magnetyczny",
+          "en": "Magnetic snap",
+          "de": "Magnetknopf"
+        },
+        "editable": true
+      }
+    ],
+    "variants": [
+      {
+        "id": "gathered-lilac",
+        "sku": "TW-IG-GATHERED-LILAC",
+        "colorHex": "#94617E",
+        "colorName": {
+          "uk": "Сиреневий",
+          "pl": "Liliowy",
+          "en": "Lilac",
+          "de": "Flieder"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-gathered-lilac-front",
+            "url": "/images/instagram/gathered-lilac-front.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Загальний вигляд",
+              "pl": "Liliowa torebka TAWIOS — Widok ogólny",
+              "en": "Lilac TAWIOS bag — Full view",
+              "de": "Fliederfarbene TAWIOS-Tasche — Gesamtansicht"
+            },
+            "role": "studio",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Загальний вигляд",
+              "pl": "Widok ogólny",
+              "en": "Full view",
+              "de": "Gesamtansicht"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-chain",
+            "url": "/images/instagram/gathered-lilac-chain.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Ланцюжок",
+              "pl": "Liliowa torebka TAWIOS — Łańcuszek",
+              "en": "Lilac TAWIOS bag — Chain strap",
+              "de": "Fliederfarbene TAWIOS-Tasche — Kettenriemen"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Ланцюжок",
+              "pl": "Łańcuszek",
+              "en": "Chain strap",
+              "de": "Kettenriemen"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-opening",
+            "url": "/images/instagram/gathered-lilac-opening.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Відкрита сумка",
+              "pl": "Liliowa torebka TAWIOS — Otwarta torebka",
+              "en": "Lilac TAWIOS bag — Open bag",
+              "de": "Fliederfarbene TAWIOS-Tasche — Geöffnete Tasche"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Відкрита сумка",
+              "pl": "Otwarta torebka",
+              "en": "Open bag",
+              "de": "Geöffnete Tasche"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-magnet",
+            "url": "/images/instagram/gathered-lilac-magnet.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Магнітна застібка",
+              "pl": "Liliowa torebka TAWIOS — Zapięcie magnetyczne",
+              "en": "Lilac TAWIOS bag — Magnetic fastening",
+              "de": "Fliederfarbene TAWIOS-Tasche — Magnetverschluss"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Магнітна застібка",
+              "pl": "Zapięcie magnetyczne",
+              "en": "Magnetic fastening",
+              "de": "Magnetverschluss"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-lining",
+            "url": "/images/instagram/gathered-lilac-lining.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Підкладка та кишеня",
+              "pl": "Liliowa torebka TAWIOS — Podszewka i kieszeń",
+              "en": "Lilac TAWIOS bag — Lining and pocket",
+              "de": "Fliederfarbene TAWIOS-Tasche — Futter und Innentasche"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Підкладка та кишеня",
+              "pl": "Podszewka i kieszeń",
+              "en": "Lining and pocket",
+              "de": "Futter und Innentasche"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-side",
+            "url": "/images/instagram/gathered-lilac-side.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Бічний ракурс",
+              "pl": "Liliowa torebka TAWIOS — Widok z boku",
+              "en": "Lilac TAWIOS bag — Side view",
+              "de": "Fliederfarbene TAWIOS-Tasche — Seitenansicht"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Бічний ракурс",
+              "pl": "Widok z boku",
+              "en": "Side view",
+              "de": "Seitenansicht"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-interior",
+            "url": "/images/instagram/gathered-lilac-interior.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Внутрішнє відділення",
+              "pl": "Liliowa torebka TAWIOS — Wnętrze",
+              "en": "Lilac TAWIOS bag — Interior",
+              "de": "Fliederfarbene TAWIOS-Tasche — Innenraum"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Внутрішнє відділення",
+              "pl": "Wnętrze",
+              "en": "Interior",
+              "de": "Innenraum"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-base",
+            "url": "/images/instagram/gathered-lilac-base.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Дно сумки",
+              "pl": "Liliowa torebka TAWIOS — Dno torebki",
+              "en": "Lilac TAWIOS bag — Bag base",
+              "de": "Fliederfarbene TAWIOS-Tasche — Taschenboden"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Дно сумки",
+              "pl": "Dno torebki",
+              "en": "Bag base",
+              "de": "Taschenboden"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-handle",
+            "url": "/images/instagram/gathered-lilac-handle.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Ручка та фурнітура",
+              "pl": "Liliowa torebka TAWIOS — Uchwyt i okucia",
+              "en": "Lilac TAWIOS bag — Handle and hardware",
+              "de": "Fliederfarbene TAWIOS-Tasche — Griff und Beschläge"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Ручка та фурнітура",
+              "pl": "Uchwyt i okucia",
+              "en": "Handle and hardware",
+              "de": "Griff und Beschläge"
+            }
+          },
+          {
+            "id": "ig-gathered-lilac-top",
+            "url": "/images/instagram/gathered-lilac-top.webp",
+            "alt": {
+              "uk": "Сиренева сумка TAWIOS — Вигляд зверху",
+              "pl": "Liliowa torebka TAWIOS — Widok z góry",
+              "en": "Lilac TAWIOS bag — Top view",
+              "de": "Fliederfarbene TAWIOS-Tasche — Ansicht von oben"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Вигляд зверху",
+              "pl": "Widok z góry",
+              "en": "Top view",
+              "de": "Ansicht von oben"
+            }
+          }
+        ]
+      },
+      {
+        "id": "gathered-ivory",
+        "sku": "TW-IG-GATHERED-IVORY",
+        "colorHex": "#DAD5CB",
+        "colorName": {
+          "uk": "Світлий",
+          "pl": "Jasny",
+          "en": "Ivory",
+          "de": "Hell"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-gathered-ivory-studio",
+            "url": "/images/instagram/gathered-ivory-studio.webp",
+            "alt": {
+              "uk": "Світла сумка TAWIOS із м’яким верхом та ланцюжком",
+              "pl": "Jasna torebka TAWIOS z marszczonym brzegiem i łańcuszkiem",
+              "en": "Ivory TAWIOS gathered bag with chain strap",
+              "de": "Helle TAWIOS-Tasche mit gerafftem Rand und Kettenriemen"
+            },
+            "role": "studio",
+            "width": 1013,
+            "height": 1800
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prod-ruffled-quilted-hobo",
+    "slug": "ruffled-quilted-hobo",
+    "category": "shoulder",
+    "collection": "elegant",
+    "collections": [
+      "elegant"
+    ],
+    "basePricePln": 300,
+    "isDemoPrice": true,
+    "estimatedPrice": true,
+    "status": "published",
+    "name": {
+      "uk": "Стьобана сумка з оборкою",
+      "pl": "Pikowana torebka z falbaną",
+      "en": "Ruffled quilted shoulder bag",
+      "de": "Gesteppte Schultertasche mit Rüsche"
+    },
+    "shortDescription": {
+      "uk": "Ромбовидна стежка та м’яка декоративна оборка.",
+      "pl": "Pikowanie w romby i miękka ozdobna falbana.",
+      "en": "Diamond quilting with a soft decorative ruffle.",
+      "de": "Rautensteppung mit einer weichen dekorativen Rüsche."
+    },
+    "description": {
+      "uk": "Наплічна модель із ромбовидною стежкою та оборкою вздовж передньої частини. Представлена у рожевому, кремовому та сірому виконанні. Для рожевої моделі в публікації зазначено дві внутрішні кишені та перегородку на блискавці. Модель з архіву TAWIOS. Можливість повторення, тканину та остаточну ціну погоджуємо з майстернею перед оплатою.",
+      "pl": "Model na ramię z pikowaniem w romby i falbaną z przodu. Pokazany w różowej, kremowej i szarej wersji. W opisie różowej torebki podano dwie kieszenie wewnętrzne oraz przegrodę zamykaną na zamek. Model z archiwum TAWIOS. Możliwość ponownego uszycia, tkaninę i ostateczną cenę ustalamy z pracownią przed płatnością.",
+      "en": "A shoulder bag with diamond quilting and a ruffle across the front, shown in pink, ivory and grey. The pink model’s published description specifies two interior pockets and a zipped divider. A model from the TAWIOS archive. The atelier confirms whether it can be made again, the fabric and the final price before payment.",
+      "de": "Schultertasche mit Rautensteppung und Rüsche an der Vorderseite, gezeigt in Rosa, Creme und Grau. Für das rosa Modell nennt die Veröffentlichung zwei Innentaschen und eine Reißverschluss-Trennwand. Ein Modell aus dem TAWIOS-Archiv. Das Atelier bestätigt vor der Zahlung die erneute Anfertigung, den Stoff und den endgültigen Preis."
+    },
+    "silhouetteSpec": {
+      "bagType": "crescent",
+      "widthRatio": 0.26,
+      "heightRatio": 0.22,
+      "defaultCarry": "shoulder",
+      "availableCarries": [
+        "shoulder",
+        "hand"
+      ]
+    },
+    "characteristics": [
+      {
+        "id": "dimensions",
+        "label": {
+          "uk": "Розміри рожевої версії",
+          "pl": "Wymiary wersji różowej",
+          "en": "Pink version dimensions",
+          "de": "Maße der rosa Version"
+        },
+        "value": {
+          "uk": "35 × 24 × 12 cm",
+          "pl": "35 × 24 × 12 cm",
+          "en": "35 × 24 × 12 cm",
+          "de": "35 × 24 × 12 cm"
+        },
+        "editable": true
+      }
+    ],
+    "variants": [
+      {
+        "id": "ruffled-pink",
+        "sku": "TW-IG-RUFFLED-PINK",
+        "colorHex": "#C68F9C",
+        "colorName": {
+          "uk": "Пудровий рожевий",
+          "pl": "Pudrowy róż",
+          "en": "Powder pink",
+          "de": "Puderrosa"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-ruffled-pink-studio",
+            "url": "/images/instagram/ruffled-pink-studio.webp",
+            "alt": {
+              "uk": "Рожева стьобана сумка TAWIOS із декоративною оборкою",
+              "pl": "Różowa pikowana torebka TAWIOS z falbaną",
+              "en": "Pink TAWIOS quilted bag with ruffle trim",
+              "de": "Rosa gesteppte TAWIOS-Tasche mit Rüsche"
+            },
+            "role": "studio",
+            "width": 1014,
+            "height": 1800
+          }
+        ]
+      },
+      {
+        "id": "ruffled-ivory",
+        "sku": "TW-IG-RUFFLED-IVORY",
+        "colorHex": "#E5DCD0",
+        "colorName": {
+          "uk": "Кремовий",
+          "pl": "Kremowy",
+          "en": "Ivory",
+          "de": "Creme"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-ruffled-ivory-studio",
+            "url": "/images/instagram/ruffled-ivory-studio.webp",
+            "alt": {
+              "uk": "Кремова стьобана сумка TAWIOS із оборкою за гобеленовим гаманцем",
+              "pl": "Kremowa pikowana torebka TAWIOS z falbaną za gobelinowym portfelem",
+              "en": "Ivory TAWIOS ruffled quilted bag behind a tapestry wallet",
+              "de": "Cremefarbene TAWIOS-Rüschentasche hinter einem Gobelin-Portemonnaie"
+            },
+            "role": "studio",
+            "width": 1013,
+            "height": 1800
+          },
+          {
+            "id": "ig-ruffled-ivory-detail",
+            "url": "/images/instagram/ruffled-ivory-detail.webp",
+            "alt": {
+              "uk": "Деталі кремової стьобаної сумки TAWIOS з оборкою",
+              "pl": "Detal kremowej pikowanej torebki TAWIOS z falbaną",
+              "en": "Detail of the ivory TAWIOS ruffled quilted bag",
+              "de": "Detail der cremefarbenen gesteppten TAWIOS-Rüschentasche"
+            },
+            "role": "editorial",
+            "width": 1012,
+            "height": 1800
+          }
+        ]
+      },
+      {
+        "id": "ruffled-grey",
+        "sku": "TW-IG-RUFFLED-GREY",
+        "colorHex": "#A39A8B",
+        "colorName": {
+          "uk": "Теплий сірий",
+          "pl": "Ciepły szary",
+          "en": "Warm grey",
+          "de": "Warmes Grau"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-ruffled-grey-studio",
+            "url": "/images/instagram/ruffled-grey-studio.webp",
+            "alt": {
+              "uk": "Сіра сумка TAWIOS з оборкою в руках моделі",
+              "pl": "Szara torebka TAWIOS z falbaną w dłoniach modelki",
+              "en": "Grey TAWIOS ruffled bag held by a model",
+              "de": "Graue TAWIOS-Rüschentasche in den Händen eines Models"
+            },
+            "role": "studio",
+            "width": 1012,
+            "height": 1800
+          },
+          {
+            "id": "ig-ruffled-grey-strap",
+            "url": "/images/instagram/ruffled-grey-strap.webp",
+            "alt": {
+              "uk": "Сіра сумка TAWIOS з оборкою та фактурним ремінцем на плечі",
+              "pl": "Szara torebka TAWIOS z falbaną i marszczonym paskiem na ramieniu",
+              "en": "Grey TAWIOS ruffled bag and gathered shoulder strap",
+              "de": "Graue TAWIOS-Rüschentasche mit gerafftem Schulterriemen"
+            },
+            "role": "editorial",
+            "width": 1013,
+            "height": 1800
+          },
+          {
+            "id": "ig-ruffled-grey-worn",
+            "url": "/images/instagram/ruffled-grey-worn.webp",
+            "alt": {
+              "uk": "Сіра сумка TAWIOS з оборкою в повсякденному образі",
+              "pl": "Szara torebka TAWIOS z falbaną w codziennej stylizacji",
+              "en": "Grey TAWIOS ruffled bag in an everyday outfit",
+              "de": "Graue TAWIOS-Rüschentasche im Alltagslook"
+            },
+            "role": "editorial",
+            "width": 1012,
+            "height": 1800
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prod-fringed-belt-bag",
+    "slug": "fringed-belt-bag",
+    "category": "sling-belt",
+    "collection": "trendy",
+    "collections": [
+      "trendy"
+    ],
+    "catalogSection": "bags",
+    "basePricePln": 340,
+    "isDemoPrice": true,
+    "estimatedPrice": true,
+    "status": "published",
+    "name": {
+      "uk": "Поясна сумка з бахромою",
+      "pl": "Nerka z frędzlami",
+      "en": "Fringed belt bag",
+      "de": "Gürteltasche mit Fransen"
+    },
+    "shortDescription": {
+      "uk": "Компактна модель із блискавкою та виразною бахромою.",
+      "pl": "Kompaktowy fason z zamkiem i wyrazistymi frędzlami.",
+      "en": "A compact zipped bag with statement fringe.",
+      "de": "Kompakte Reißverschlusstasche mit ausdrucksstarken Fransen."
+    },
+    "description": {
+      "uk": "Сумка на ремінці з верхньою блискавкою та бахромою по нижньому краю. Чорний варіант показаний на нейтральному фоні; варіант у гусячу лапку — у повсякденному образі. Модель з архіву TAWIOS. Можливість повторення, тканину та остаточну ціну погоджуємо з майстернею перед оплатою.",
+      "pl": "Torebka na pasku z górnym zamkiem i frędzlami wzdłuż dolnej krawędzi. Czarna wersja została pokazana na neutralnym tle, a wersja w pepitkę w codziennej stylizacji. Model z archiwum TAWIOS. Możliwość ponownego uszycia, tkaninę i ostateczną cenę ustalamy z pracownią przed płatnością.",
+      "en": "A strap bag with a top zipper and fringe along the lower edge. The black version is shown on a neutral backdrop and the houndstooth version in an everyday outfit. A model from the TAWIOS archive. The atelier confirms whether it can be made again, the fabric and the final price before payment.",
+      "de": "Tasche mit Riemen, oberem Reißverschluss und Fransen am unteren Rand. Die schwarze Version ist vor neutralem Hintergrund und die Hahnentritt-Version im Alltagslook zu sehen. Ein Modell aus dem TAWIOS-Archiv. Das Atelier bestätigt vor der Zahlung die erneute Anfertigung, den Stoff und den endgültigen Preis."
+    },
+    "silhouetteSpec": {
+      "bagType": "sling",
+      "widthRatio": 0.26,
+      "heightRatio": 0.22,
+      "defaultCarry": "shoulder",
+      "availableCarries": [
+        "crossbody",
+        "shoulder"
+      ]
+    },
+    "characteristics": [],
+    "variants": [
+      {
+        "id": "fringed-black",
+        "sku": "TW-IG-FRINGED-BLACK",
+        "colorHex": "#242424",
+        "colorName": {
+          "uk": "Чорний",
+          "pl": "Czarny",
+          "en": "Black",
+          "de": "Schwarz"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-fringed-black-studio",
+            "url": "/images/instagram/fringed-black-studio.webp",
+            "alt": {
+              "uk": "Чорна поясна сумка TAWIOS з блискавкою та бахромою",
+              "pl": "Czarna nerka TAWIOS z zamkiem i frędzlami",
+              "en": "Black TAWIOS belt bag with zipper and fringe",
+              "de": "Schwarze TAWIOS-Gürteltasche mit Reißverschluss und Fransen"
+            },
+            "role": "studio",
+            "width": 1013,
+            "height": 1800
+          }
+        ]
+      },
+      {
+        "id": "fringed-houndstooth",
+        "sku": "TW-IG-FRINGED-HOUNDSTOOTH",
+        "colorHex": "#77746E",
+        "colorName": {
+          "uk": "Гусяча лапка",
+          "pl": "Pepitka",
+          "en": "Houndstooth",
+          "de": "Hahnentritt"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-fringed-houndstooth-worn",
+            "url": "/images/instagram/fringed-houndstooth-worn.webp",
+            "alt": {
+              "uk": "Поясна сумка TAWIOS у гусячу лапку з бахромою на моделі",
+              "pl": "Nerka TAWIOS w pepitkę z frędzlami na modelce",
+              "en": "TAWIOS houndstooth fringed belt bag worn by a model",
+              "de": "TAWIOS-Gürteltasche mit Hahnentritt und Fransen am Model"
+            },
+            "role": "editorial",
+            "width": 1013,
+            "height": 1800
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prod-floral-saddle-bag",
+    "slug": "floral-saddle-bag",
+    "category": "crossbody",
+    "collection": "trendy",
+    "collections": [
+      "trendy"
+    ],
+    "catalogSection": "shoulder-bags",
+    "basePricePln": 200,
+    "isDemoPrice": true,
+    "estimatedPrice": true,
+    "status": "published",
+    "name": {
+      "uk": "Сідлова сумка з квітковим клапаном",
+      "pl": "Listonoszka z kwiatową klapką",
+      "en": "Floral flap saddle bag",
+      "de": "Satteltasche mit floralem Überschlag"
+    },
+    "shortDescription": {
+      "uk": "Квітковий клапан, стьобана основа та контрастний кант.",
+      "pl": "Kwiatowa klapka, pikowany korpus i kontrastowa lamówka.",
+      "en": "A floral flap, quilted body and contrasting piping.",
+      "de": "Floraler Überschlag, gesteppter Korpus und kontrastierende Paspel."
+    },
+    "description": {
+      "uk": "Сідловий силует із заокругленим клапаном та довгим ремінцем. Варіант із трояндами поєднує квіткову передню частину, світлу стьобану основу, зелений бік і червоний кант. Окремо показане різнокольорове квіткове виконання. Модель з архіву TAWIOS. Можливість повторення, тканину та остаточну ціну погоджуємо з майстернею перед оплатою.",
+      "pl": "Zaokrąglona listonoszka z klapką i długim paskiem. Wersja w róże łączy kwiatowy przód, jasny pikowany korpus, zielony bok i czerwoną lamówkę. Osobno pokazano wersję w wielokolorowe kwiaty. Model z archiwum TAWIOS. Możliwość ponownego uszycia, tkaninę i ostateczną cenę ustalamy z pracownią przed płatnością.",
+      "en": "A rounded saddle silhouette with a flap and long strap. The rose version combines a floral front, light quilted body, green side panel and red piping. A separate colourway features multicoloured flowers. A model from the TAWIOS archive. The atelier confirms whether it can be made again, the fabric and the final price before payment.",
+      "de": "Abgerundete Satteltasche mit Überschlag und langem Riemen. Die Rosenversion verbindet eine florale Front, einen hellen gesteppten Korpus, grüne Seiten und rote Paspel. Eine weitere Variante zeigt bunte Blumen. Ein Modell aus dem TAWIOS-Archiv. Das Atelier bestätigt vor der Zahlung die erneute Anfertigung, den Stoff und den endgültigen Preis."
+    },
+    "silhouetteSpec": {
+      "bagType": "flap",
+      "widthRatio": 0.26,
+      "heightRatio": 0.22,
+      "defaultCarry": "shoulder",
+      "availableCarries": [
+        "shoulder",
+        "hand"
+      ]
+    },
+    "characteristics": [],
+    "variants": [
+      {
+        "id": "saddle-roses",
+        "sku": "TW-IG-SADDLE-ROSES",
+        "colorHex": "#61735D",
+        "colorName": {
+          "uk": "Троянди та зелений",
+          "pl": "Róże i zieleń",
+          "en": "Roses and green",
+          "de": "Rosen und Grün"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-floral-saddle-rose-studio",
+            "url": "/images/instagram/floral-saddle-rose-studio.webp",
+            "alt": {
+              "uk": "Відкрита сідлова сумка TAWIOS із трояндами та червоним кантом",
+              "pl": "Otwarta torebka listonoszka TAWIOS w róże z czerwoną lamówką",
+              "en": "Open TAWIOS rose-pattern saddle bag with red piping",
+              "de": "Geöffnete TAWIOS-Satteltasche mit Rosen und roter Paspel"
+            },
+            "role": "studio",
+            "width": 1440,
+            "height": 1419
+          },
+          {
+            "id": "ig-floral-saddle-rose-side",
+            "url": "/images/instagram/floral-saddle-rose-side.webp",
+            "alt": {
+              "uk": "Бічний ракурс сідлової сумки TAWIOS із трояндами",
+              "pl": "Bok torebki listonoszki TAWIOS w róże",
+              "en": "Side view of the TAWIOS rose saddle bag",
+              "de": "Seitenansicht der TAWIOS-Satteltasche mit Rosen"
+            },
+            "role": "editorial",
+            "width": 1012,
+            "height": 1800
+          }
+        ]
+      },
+      {
+        "id": "saddle-garden",
+        "sku": "TW-IG-SADDLE-GARDEN",
+        "colorHex": "#AF3A62",
+        "colorName": {
+          "uk": "Квітковий сад",
+          "pl": "Kwiatowy ogród",
+          "en": "Flower garden",
+          "de": "Blumengarten"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-floral-saddle-garden-studio",
+            "url": "/images/instagram/floral-saddle-garden-studio.webp",
+            "alt": {
+              "uk": "Сідлова сумка TAWIOS із різнокольоровими квітами",
+              "pl": "Torebka listonoszka TAWIOS w kolorowe kwiaty",
+              "en": "TAWIOS saddle bag with colourful flowers",
+              "de": "TAWIOS-Satteltasche mit bunten Blumen"
+            },
+            "role": "studio",
+            "width": 1013,
+            "height": 1800
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "prod-boucle-shoulder-bag",
+    "slug": "boucle-shoulder-bag",
+    "category": "shoulder",
+    "collection": "everyday",
+    "collections": [
+      "everyday"
+    ],
+    "catalogSection": "bags",
+    "basePricePln": 200,
+    "isDemoPrice": true,
+    "estimatedPrice": true,
+    "status": "published",
+    "name": {
+      "uk": "Наплічна сумка з фактурою букле",
+      "pl": "Torebka na ramię z tkaniną bouclé",
+      "en": "Bouclé shoulder bag",
+      "de": "Schultertasche mit Bouclé-Struktur"
+    },
+    "shortDescription": {
+      "uk": "Вертикальний силует із фактурною передньою частиною та зовнішніми кишенями.",
+      "pl": "Pionowy fason z fakturowanym przodem i kieszeniami zewnętrznymi.",
+      "en": "An upright silhouette with a textured front and exterior pockets.",
+      "de": "Aufrechte Form mit strukturierter Vorderseite und Außentaschen."
+    },
+    "description": {
+      "uk": "Окрема наплічна модель із м’якою фактурною передньою частиною, гладкою спинкою та золотистою фурнітурою. У публікації зазначено оббивну тканину, дві внутрішні та три зовнішні кишені. Галерея показує передню частину, спинку, дно та кишені. Модель з архіву TAWIOS. Можливість повторення, тканину та остаточну ціну погоджуємо з майстернею перед оплатою.",
+      "pl": "Osobny model na ramię z miękkim, fakturowanym przodem, gładkim tyłem i złotymi okuciami. W publikacji podano tkaninę tapicerską, dwie kieszenie wewnętrzne i trzy zewnętrzne. Galeria pokazuje przód, tył, dno i kieszenie. Model z archiwum TAWIOS. Możliwość ponownego uszycia, tkaninę i ostateczną cenę ustalamy z pracownią przed płatnością.",
+      "en": "A distinct shoulder model with a soft textured front, smooth back and gold-tone hardware. The post specifies upholstery fabric, two interior and three exterior pockets. The gallery shows the front, back, base and pockets. A model from the TAWIOS archive. The atelier confirms whether it can be made again, the fabric and the final price before payment.",
+      "de": "Eigenständiges Schultermodell mit weich strukturierter Vorderseite, glatter Rückseite und goldfarbenen Beschlägen. Die Veröffentlichung nennt Polsterstoff, zwei Innen- und drei Außentaschen. Die Galerie zeigt Vorderseite, Rückseite, Boden und Taschen. Ein Modell aus dem TAWIOS-Archiv. Das Atelier bestätigt vor der Zahlung die erneute Anfertigung, den Stoff und den endgültigen Preis."
+    },
+    "silhouetteSpec": {
+      "bagType": "crescent",
+      "widthRatio": 0.26,
+      "heightRatio": 0.22,
+      "defaultCarry": "shoulder",
+      "availableCarries": [
+        "shoulder",
+        "hand"
+      ]
+    },
+    "characteristics": [
+      {
+        "id": "dimensions",
+        "label": {
+          "uk": "Розміри",
+          "pl": "Wymiary",
+          "en": "Dimensions",
+          "de": "Maße"
+        },
+        "value": {
+          "uk": "27 × 27 см; дно 27 × 11 см",
+          "pl": "27 × 27 cm; dno 27 × 11 cm",
+          "en": "27 × 27 cm; base 27 × 11 cm",
+          "de": "27 × 27 cm; Boden 27 × 11 cm"
+        },
+        "editable": true
+      },
+      {
+        "id": "pockets",
+        "label": {
+          "uk": "Кишені",
+          "pl": "Kieszenie",
+          "en": "Pockets",
+          "de": "Taschen"
+        },
+        "value": {
+          "uk": "2 внутрішні, 3 зовнішні",
+          "pl": "2 wewnętrzne, 3 zewnętrzne",
+          "en": "2 interior, 3 exterior",
+          "de": "2 innen, 3 außen"
+        },
+        "editable": true
+      }
+    ],
+    "variants": [
+      {
+        "id": "boucle-shoulder-black",
+        "sku": "TW-IG-BOUCLE-SHOULDER-BLACK",
+        "colorHex": "#242323",
+        "colorName": {
+          "uk": "Чорний із золотистою фурнітурою",
+          "pl": "Czerń ze złotymi okuciami",
+          "en": "Black with gold-tone hardware",
+          "de": "Schwarz mit goldfarbenen Beschlägen"
+        },
+        "available": true,
+        "madeToOrder": true,
+        "images": [
+          {
+            "id": "ig-boucle-shoulder-worn-front",
+            "url": "/images/instagram/boucle-shoulder-worn-front.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Сумка на плечі",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Torebka na ramieniu",
+              "en": "Black TAWIOS bouclé shoulder bag — Worn over the shoulder",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Über der Schulter getragen"
+            },
+            "role": "studio",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Сумка на плечі",
+              "pl": "Torebka na ramieniu",
+              "en": "Worn over the shoulder",
+              "de": "Über der Schulter getragen"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-back-pocket",
+            "url": "/images/instagram/boucle-shoulder-back-pocket.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Задня кишеня",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Tylna kieszeń",
+              "en": "Black TAWIOS bouclé shoulder bag — Rear pocket",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Rückseitige Tasche"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Задня кишеня",
+              "pl": "Tylna kieszeń",
+              "en": "Rear pocket",
+              "de": "Rückseitige Tasche"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-worn-full",
+            "url": "/images/instagram/boucle-shoulder-worn-full.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — У повсякденному образі",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Codzienna stylizacja",
+              "en": "Black TAWIOS bouclé shoulder bag — Everyday styling",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Alltagslook"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "У повсякденному образі",
+              "pl": "Codzienna stylizacja",
+              "en": "Everyday styling",
+              "de": "Alltagslook"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-base",
+            "url": "/images/instagram/boucle-shoulder-base.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Дно сумки",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Dno torebki",
+              "en": "Black TAWIOS bouclé shoulder bag — Bag base",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Taschenboden"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Дно сумки",
+              "pl": "Dno torebki",
+              "en": "Bag base",
+              "de": "Taschenboden"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-strap",
+            "url": "/images/instagram/boucle-shoulder-strap.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Кріплення ремінця",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Mocowanie paska",
+              "en": "Black TAWIOS bouclé shoulder bag — Strap attachment",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Riemenbefestigung"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Кріплення ремінця",
+              "pl": "Mocowanie paska",
+              "en": "Strap attachment",
+              "de": "Riemenbefestigung"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-outer-pocket",
+            "url": "/images/instagram/boucle-shoulder-outer-pocket.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Зовнішня кишеня",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Zewnętrzna kieszeń",
+              "en": "Black TAWIOS bouclé shoulder bag — Exterior pocket",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Außentasche"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1440,
+            "angleLabel": {
+              "uk": "Зовнішня кишеня",
+              "pl": "Zewnętrzna kieszeń",
+              "en": "Exterior pocket",
+              "de": "Außentasche"
+            }
+          },
+          {
+            "id": "ig-boucle-shoulder-interior",
+            "url": "/images/instagram/boucle-shoulder-interior.webp",
+            "alt": {
+              "uk": "Чорна наплічна сумка TAWIOS букле — Внутрішнє відділення",
+              "pl": "Czarna torebka TAWIOS z tkaniną bouclé — Wnętrze",
+              "en": "Black TAWIOS bouclé shoulder bag — Interior",
+              "de": "Schwarze TAWIOS-Bouclé-Schultertasche — Innenraum"
+            },
+            "role": "editorial",
+            "width": 1440,
+            "height": 1438,
+            "angleLabel": {
+              "uk": "Внутрішнє відділення",
+              "pl": "Wnętrze",
+              "en": "Interior",
+              "de": "Innenraum"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -147,6 +147,7 @@ export const en: Dictionary = {
   categories: {
     all: 'All Models',
     'flap-shoulder': 'Flap & Chain',
+    shoulder: 'Shoulder bags',
     'sling-belt': 'Sling & Belt',
     backpacks: 'Backpacks',
     crossbody: 'Crossbody',

@@ -12,10 +12,10 @@ describe('Catalog variants, gallery integrity, and i18n fallbacks (TC-02..04, TC
     const plum = resolveProductVariant(bag, 'deep-plum');
     const floral = resolveProductVariant(bag, 'lilac-floral');
 
-    expect(plum.images).toHaveLength(1);
+    expect(plum.images).toHaveLength(2);
     expect(plum.images[0]?.url).toContain('plum');
 
-    expect(floral.images).toHaveLength(2);
+    expect(floral.images).toHaveLength(3);
     expect(floral.images.every((img) => img.url.includes('floral'))).toBe(true);
   });
 

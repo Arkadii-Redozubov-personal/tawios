@@ -1,0 +1,153 @@
+[
+  {
+    "productId": "prod-quilted-flap",
+    "variantId": "lilac-floral",
+    "images": [
+      {
+        "id": "ig-quilted-floral-studio",
+        "url": "/images/instagram/quilted-floral-studio.webp",
+        "alt": {
+          "uk": "Квіткова стьобана сумка TAWIOS із ланцюжком на світлому фоні",
+          "pl": "Kwiatowa pikowana torebka TAWIOS z łańcuszkiem na jasnym tle",
+          "en": "TAWIOS floral quilted chain bag on a light background",
+          "de": "Florale gesteppte TAWIOS-Kettentasche vor hellem Hintergrund"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800
+      }
+    ]
+  },
+  {
+    "productId": "prod-quilted-flap",
+    "variantId": "deep-plum",
+    "images": [
+      {
+        "id": "ig-quilted-plum-worn",
+        "url": "/images/instagram/quilted-plum-worn.webp",
+        "alt": {
+          "uk": "Сливова стьобана сумка TAWIOS у руках моделі",
+          "pl": "Śliwkowa pikowana torebka TAWIOS w dłoniach modelki",
+          "en": "Plum TAWIOS quilted bag held by a model",
+          "de": "Pflaumenfarbene gesteppte TAWIOS-Tasche am Model"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800
+      }
+    ]
+  },
+  {
+    "productId": "prod-quilted-flap",
+    "variantId": "navy-houndstooth",
+    "images": [
+      {
+        "id": "ig-quilted-houndstooth-open",
+        "url": "/images/instagram/quilted-houndstooth-open.webp",
+        "alt": {
+          "uk": "Сумка TAWIOS у гусячу лапку — Відкрита сумка",
+          "pl": "Torebka TAWIOS w pepitkę — Otwarta torebka",
+          "en": "TAWIOS houndstooth bag — Open bag",
+          "de": "TAWIOS-Hahnentritttasche — Geöffnete Tasche"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800,
+        "angleLabel": {
+          "uk": "Відкрита сумка",
+          "pl": "Otwarta torebka",
+          "en": "Open bag",
+          "de": "Geöffnete Tasche"
+        }
+      }
+    ]
+  },
+  {
+    "productId": "prod-quilted-flap",
+    "variantId": "navy-houndstooth",
+    "images": [
+      {
+        "id": "ig-quilted-houndstooth-clasp",
+        "url": "/images/instagram/quilted-houndstooth-clasp.webp",
+        "alt": {
+          "uk": "Сумка TAWIOS у гусячу лапку — Деталь замка",
+          "pl": "Torebka TAWIOS w pepitkę — Detal zapięcia",
+          "en": "TAWIOS houndstooth bag — Clasp detail",
+          "de": "TAWIOS-Hahnentritttasche — Verschlussdetail"
+        },
+        "role": "editorial",
+        "width": 1014,
+        "height": 1800,
+        "angleLabel": {
+          "uk": "Деталь замка",
+          "pl": "Detal zapięcia",
+          "en": "Clasp detail",
+          "de": "Verschlussdetail"
+        }
+      }
+    ]
+  },
+  {
+    "productId": "prod-quilted-flap",
+    "variantId": "navy-houndstooth",
+    "images": [
+      {
+        "id": "ig-quilted-houndstooth-front",
+        "url": "/images/instagram/quilted-houndstooth-front.webp",
+        "alt": {
+          "uk": "Сумка TAWIOS у гусячу лапку — Загальний вигляд",
+          "pl": "Torebka TAWIOS w pepitkę — Widok ogólny",
+          "en": "TAWIOS houndstooth bag — Full view",
+          "de": "TAWIOS-Hahnentritttasche — Gesamtansicht"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800,
+        "angleLabel": {
+          "uk": "Загальний вигляд",
+          "pl": "Widok ogólny",
+          "en": "Full view",
+          "de": "Gesamtansicht"
+        }
+      }
+    ]
+  },
+  {
+    "productId": "prod-ring-backpack",
+    "variantId": "navy-velvet",
+    "images": [
+      {
+        "id": "ig-ring-backpack-navy-detail",
+        "url": "/images/instagram/ring-backpack-navy-detail.webp",
+        "alt": {
+          "uk": "Металеве кільце та візерунок рюкзака TAWIOS у гусячу лапку",
+          "pl": "Metalowe kółko i pepitka plecaka TAWIOS",
+          "en": "Ring hardware and houndstooth detail on a TAWIOS backpack",
+          "de": "Metallring und Hahnentrittmuster am TAWIOS-Rucksack"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800
+      }
+    ]
+  },
+  {
+    "productId": "prod-dome-backpack",
+    "variantId": "botanical-peony",
+    "images": [
+      {
+        "id": "ig-dome-backpack-peony-worn",
+        "url": "/images/instagram/dome-backpack-peony-worn.webp",
+        "alt": {
+          "uk": "Квітковий рюкзак TAWIOS із півоніями в руці моделі",
+          "pl": "Kwiatowy plecak TAWIOS w piwonie w dłoni modelki",
+          "en": "TAWIOS peony-print backpack carried by hand",
+          "de": "TAWIOS-Rucksack mit Pfingstrosen in der Hand getragen"
+        },
+        "role": "editorial",
+        "width": 1013,
+        "height": 1800
+      }
+    ]
+  }
+]

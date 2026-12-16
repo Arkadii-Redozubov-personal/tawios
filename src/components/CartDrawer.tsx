@@ -8,6 +8,7 @@ import { resolveTranslation, type Dictionary } from '@/i18n';
 import { buildCheckoutTotals, formatDisplayPrice } from '@/lib/currency';
 import { useStore } from '@/components/StoreProvider';
 import { PaymentBadges } from './PaymentBadges';
+import { ARCHIVE_PRICE_COPY } from '@/i18n/archive-price-copy';
 import type { Locale } from '@/lib/types';
 
 interface CartDrawerProps {
@@ -180,6 +181,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                       <span className="truncate">{colorName}</span>
                     </div>
 
+                    {row.product.estimatedPrice && <p className="mt-1 text-[11px] text-[#666]">{ARCHIVE_PRICE_COPY[locale].label}</p>}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="inline-flex items-center rounded-full border border-[#E0E0E0] bg-white">
                         <button

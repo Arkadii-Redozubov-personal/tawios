@@ -5,10 +5,12 @@ import { formatCurrencyAmount, formatDisplayPrice } from '@/lib/currency';
 import { useStore } from '@/components/StoreProvider';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/lib/types';
+import { ARCHIVE_PRICE_COPY } from '@/i18n/archive-price-copy';
 
 interface PriceDisplayProps {
   basePricePln: number;
   previousPricePln?: number;
+  estimated?: boolean;
   locale: Locale;
   dict: Dictionary;
   size?: 'sm' | 'md' | 'lg';
@@ -18,6 +20,7 @@ interface PriceDisplayProps {
 export function PriceDisplay({
   basePricePln,
   previousPricePln,
+  estimated = false,
   locale,
   dict,
   size = 'md',
@@ -42,6 +45,7 @@ export function PriceDisplay({
   return (
     <div className="tabular-nums">
       <span className={`${sizeClass} text-[#111111]`}>{display.formatted}</span>
+      {estimated && <span className="block text-[11px] font-normal text-[#666] mt-1">{ARCHIVE_PRICE_COPY[locale].label}</span>}
       {previousPricePln !== undefined && previousPricePln > basePricePln && <del className="ml-2 inline-block text-xs font-normal text-[#888]">
         {formatDisplayPrice(previousPricePln, activeCurrency, locale, dict.currency.approxPrefix).formatted}
       </del>}

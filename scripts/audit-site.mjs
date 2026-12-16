@@ -165,6 +165,10 @@ if (!demoMode) await check('Protected Firebase APIs', async () => {
 });
 // Check every source-referenced local photograph, including pages outside the published catalog.
 const imagePaths = new Set();
+// Catalog media can be imported from JSON, rather than written as TS string literals.
+for (const product of products) for (const variant of product.variants) for (const image of variant.images) {
+  if (image.url.startsWith('/images/')) imagePaths.add(image.url);
+}
 function walk(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
@@ -175,7 +179,12 @@ function walk(directory) {
   }
 }
 walk('src');
-for (const image of imagePaths) await check(`Image ${image}`, () => assert(existsSync(`public${image}`), 'Missing local image'));
+for (const image of imagePaths) await check(`Image ${image}`, async () => {
+  assert(existsSync(`public${image}`), 'Missing local image');
+  const response = await request(image);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type') || '', /^image\//);
+});
 console.log(JSON.stringify({ mode: preview ? 'preview' : 'launch', pagesChecked: pages.length,
   internalLinksChecked: internalPaths.size, imagesChecked: imagePaths.size,
   publishedProducts: products.length, failures }, null, 2));

@@ -3,6 +3,7 @@
 import { migrateProductCatalog } from '@/lib/collections';
 import { serializeStoreContent } from '@/lib/store-content';
 import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
+import { mergeInstagramCatalog } from '@/server/data/instagram-catalog';
 
 import React, {
   createContext,
@@ -45,6 +46,7 @@ const EMPTY_PROFILE: DemoProfile = {
 };
 
 interface PersistedState {
+  instagramCatalogImported?: boolean;
   products?: Product[];
   currencies?: CurrencyConfig[];
   activeCurrencyCode?: string;
@@ -163,9 +165,10 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
         const parsed = JSON.parse(raw) as PersistedState;
         if (backend === 'demo' && Array.isArray(parsed.products) && parsed.products.length > 0) {
           // Refresh bundled non-orderable references after photo/copy edits; preserve customer state.
-          setProducts(parsed.products.map((product) => migrateProductCatalog(
+          const restored = parsed.products.map((product) => migrateProductCatalog(
             product.previewOnly && bundledReferences.current.has(product.id) ? bundledReferences.current.get(product.id)! :
-              product.previewOnly && previewNames.current.has(product.id) ? { ...product, name: previewNames.current.get(product.id)! } : product)));
+              product.previewOnly && previewNames.current.has(product.id) ? { ...product, name: previewNames.current.get(product.id)! } : product));
+          setProducts(parsed.instagramCatalogImported ? restored : mergeInstagramCatalog(restored));
         }
         if (backend === 'demo' && Array.isArray(parsed.currencies) && parsed.currencies.length > 0) {
           setCurrencies(parsed.currencies);
@@ -224,7 +227,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     if (!isHydrated || adminMode) return;
     try {
       const payload: PersistedState = {
-        ...(backend === 'demo' ? { products, currencies, demoProfile, orders, storeSettings } : {}),
+        ...(backend === 'demo' ? { products, currencies, demoProfile, orders, storeSettings, instagramCatalogImported: true } : {}),
         activeCurrencyCode,
         cart,
         wishlist,

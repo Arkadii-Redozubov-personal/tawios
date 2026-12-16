@@ -212,6 +212,7 @@ export function ProductCard({
         <div className="mt-auto pt-2.5 flex flex-col items-start gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-2">
           <PriceDisplay
             basePricePln={product.basePricePln}
+            estimated={product.estimatedPrice}
             previousPricePln={product.previousPricePln}
             locale={locale}
             dict={dict}

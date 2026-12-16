@@ -1,5 +1,6 @@
 import type { Product, StoreSettings } from '@/lib/types';
 import { migrateProductCatalog } from '@/lib/collections';
+import { mergeInstagramCatalog } from './instagram-catalog';
 
 export const STORE_SETTINGS_SEED: StoreSettings = {
   instagramUrl: 'https://www.instagram.com/_tawios_/',
@@ -1731,5 +1732,5 @@ const CATALOG_MODELS: Product[] = [
   },
 ];
 
-export const CATALOG_SEED: Product[] = CATALOG_MODELS.map(migrateProductCatalog);
+export const CATALOG_SEED: Product[] = mergeInstagramCatalog(CATALOG_MODELS.map(migrateProductCatalog));
 

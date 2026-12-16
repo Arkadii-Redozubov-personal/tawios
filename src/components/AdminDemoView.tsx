@@ -29,6 +29,7 @@ import type {
 import { useStore } from '@/components/StoreProvider';
 import { SERVER_COPY } from '@/i18n/server-copy';
 import { MEDIA_COPY } from '@/i18n/media-copy';
+import { ARCHIVE_PRICE_COPY } from '@/i18n/archive-price-copy';
 import { AdminPhotoUpload } from '@/components/AdminPhotoUpload';
 import { CATALOG_COPY } from '@/i18n/catalog-copy';
 import { COLLECTION_IDS } from '@/lib/types';
@@ -399,6 +400,12 @@ export function AdminDemoView({
                       }}
                       className="w-full px-4 py-2.5 rounded-[8px] border border-[#E5E5E5] text-sm tabular-nums"
                     />
+                    <label className="mt-3 flex items-start gap-2 text-xs text-[#666]">
+                      <input type="checkbox" checked={Boolean(selectedProduct.estimatedPrice)}
+                        onChange={(event) => { updateProduct(selectedProduct.id, (prev) => ({ ...prev, estimatedPrice: event.target.checked })); flashSaved(); }}
+                        className="mt-0.5 accent-black" />
+                      {ARCHIVE_PRICE_COPY[locale].admin}
+                    </label>
                   </div>
 
                   <div>

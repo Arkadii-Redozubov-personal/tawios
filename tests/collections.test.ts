@@ -21,8 +21,8 @@ describe('Collection-first catalog', () => {
   it('keeps the three primary collections disjoint and hides drafts', () => {
     const grouped = ['everyday', 'elegant', 'trendy'].flatMap((collection) =>
       filterCollectionProducts(CATALOG_SEED, { collection: collection as 'everyday' | 'elegant' | 'trendy' }));
-    expect(grouped).toHaveLength(8);
-    expect(new Set(grouped.map((p) => p.id)).size).toBe(8);
+    expect(grouped).toHaveLength(13);
+    expect(new Set(grouped.map((p) => p.id)).size).toBe(13);
     expect(grouped.every((p) => p.status === 'published')).toBe(true);
     expect(getProductCollections(CATALOG_SEED[0]!)).toEqual(['elegant']);
   });
@@ -85,7 +85,7 @@ describe('Collection-first catalog', () => {
     const preview = getPreviewCatalog(source);
     expect(source).toEqual(before);
     expect(preview.find((p) => p.id === sling.id)).toMatchObject({ name: sling.name, basePricePln: 320, previousPricePln: 450 });
-    expect(preview.filter((p) => p.status === 'published')).toHaveLength(11);
+    expect(preview.filter((p) => p.status === 'published')).toHaveLength(16);
     expect(preview.every((p) => ProductSchema.safeParse(p).success)).toBe(true);
     expect(preview.filter((p) => p.previewOnly).every((p) => p.previousPricePln === undefined)).toBe(true);
     expect(getPreviewCatalog(preview)).toEqual(preview);
