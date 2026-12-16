@@ -528,6 +528,9 @@ export function AccountView({
                             </div>
                           ))}
                         </div>
+                        {order.paymentMethod && <p className="text-xs text-[#666666]">
+                          {dict.checkout.paymentMethodLabel}: {order.paymentMethod === 'card' ? dict.checkout.paymentCard : order.paymentMethod === 'blik' ? dict.checkout.paymentBlik : dict.checkout.paymentWallet}
+                        </p>}
                         <div className="pt-2 border-t border-[#EAEAEA] flex items-center justify-between text-sm font-bold text-[#111111] tabular-nums">
                           <span>{dict.currency.exactPlnLabel}</span>
                           <span>

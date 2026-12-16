@@ -7,6 +7,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { buildCheckoutTotals, formatDisplayPrice } from '@/lib/currency';
 import { useStore } from '@/components/StoreProvider';
+import { PaymentBadges } from './PaymentBadges';
 import type { Locale } from '@/lib/types';
 
 interface CartDrawerProps {
@@ -33,6 +34,13 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
   }, [isCartOpen, setCartOpen]);
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [isCartOpen]);
 
   if (!isCartOpen) return null;
 
@@ -70,7 +78,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
         onClick={() => setCartOpen(false)}
       />
       <div className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-[#EAEAEA] flex flex-col">
-        <div className="px-6 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+        <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-[#EAEAEA] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#111111]" strokeWidth={1.6} />
             <h2 className="font-display text-xl font-bold text-[#111111]">
@@ -81,13 +89,13 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
             type="button"
             onClick={() => setCartOpen(false)}
             aria-label={dict.nav.menuClose}
-            className="p-2 rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-full text-[#111111] hover:bg-[#F4F4F4] transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.6} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5 space-y-5">
           {resolvedItems.length === 0 ? (
             <div className="py-16 text-center space-y-4">
               <div className="w-16 h-16 mx-auto rounded-full bg-[#F4F4F4] flex items-center justify-center">
@@ -125,9 +133,9 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
               return (
                 <div
                   key={`${row.productId}-${row.variantId}`}
-                  className="flex gap-4 pb-5 border-b border-[#F0F0F0]"
+                  className="flex gap-3 sm:gap-4 pb-5 border-b border-[#F0F0F0]"
                 >
-                  <div className="w-20 h-24 rounded-[10px] bg-[#F5F5F5] overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-[10px] bg-[#F5F5F5] overflow-hidden shrink-0 flex items-center justify-center">
                     {primaryImage ? (
                       <Image
                         src={primaryImage.url}
@@ -158,7 +166,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                         type="button"
                         onClick={() => removeFromCart(row.productId, row.variantId)}
                         aria-label={dict.cart.remove}
-                        className="p-1.5 rounded-full text-[#666666] hover:text-[#111111] hover:bg-[#F4F4F4] transition-colors"
+                        className="w-10 h-11 shrink-0 flex items-center justify-center rounded-full text-[#666666] hover:text-[#111111] hover:bg-[#F4F4F4] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" strokeWidth={1.6} />
                       </button>
@@ -172,7 +180,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                       <span className="truncate">{colorName}</span>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="inline-flex items-center rounded-full border border-[#E0E0E0] bg-white">
                         <button
                           type="button"
@@ -185,7 +193,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                           }
                           disabled={row.quantity <= 1}
                           aria-label="Decrease quantity"
-                          className="p-1.5 text-[#111111] disabled:opacity-35"
+                          className="w-10 h-11 flex items-center justify-center text-[#111111] disabled:opacity-35"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -203,7 +211,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                           }
                           disabled={row.quantity >= 10}
                           aria-label="Increase quantity"
-                          className="p-1.5 text-[#111111] disabled:opacity-35"
+                          className="w-10 h-11 flex items-center justify-center text-[#111111] disabled:opacity-35"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -220,7 +228,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
         </div>
 
         {resolvedItems.length > 0 && (
-          <div className="p-6 border-t border-[#EAEAEA] bg-[#FAFAFA] space-y-4">
+          <div className="shrink-0 p-4 sm:p-6 border-t border-[#EAEAEA] bg-[#FAFAFA] space-y-4">
             <p className="text-xs text-[#666666]">{dict.cart.demoNote}</p>
             <div className="space-y-1.5 tabular-nums">
               <div className="flex items-center justify-between text-sm">
@@ -247,16 +255,12 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
               >
                 {dict.cart.checkoutBtn}
               </Link>
-              <Link
-                href={`/${locale}/cart`}
-                onClick={() => setCartOpen(false)}
-                className="w-full py-3 rounded-full border border-[#111111] bg-white hover:bg-[#F4F4F4] text-[#111111] text-xs font-semibold uppercase tracking-[0.14em] text-center transition-colors"
-              >
-                {dict.cart.title}
-              </Link>
             </div>
           </div>
         )}
+        <div className="shrink-0 px-4 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#EAEAEA] bg-white">
+          <PaymentBadges compact />
+        </div>
       </div>
     </div>
   );

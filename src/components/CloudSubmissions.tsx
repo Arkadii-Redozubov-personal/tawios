@@ -41,6 +41,8 @@ export function CloudSubmissions({ locale, dict }: { locale: Locale; dict: Dicti
       <div className="space-y-3">{data.orders.map((order) => <article key={order.id} className="border p-4 space-y-2">
         <p className="font-semibold">{order.orderNumber} · {order.baseTotalPln} PLN</p>
         <p>{order.customer.fullName} · {order.customer.email} · {order.customer.phone}</p>
+        {order.customer.address && <p>{[order.customer.country, order.customer.postalCode, order.customer.city, order.customer.address].filter(Boolean).join(', ')}</p>}
+        {order.paymentMethod && <p>{dict.checkout.paymentMethodLabel}: {order.paymentMethod === 'card' ? dict.checkout.paymentCard : order.paymentMethod === 'blik' ? dict.checkout.paymentBlik : dict.checkout.paymentWallet}</p>}
         <p>{new Date(order.createdAt).toLocaleString(locale)}</p>
         {order.items.map((item, index) => <p key={index}>{item.sku} · {item.productName} · {item.colorName} × {item.quantity}</p>)}
         {order.customer.comment && <p className="whitespace-pre-wrap">{order.customer.comment}</p>}

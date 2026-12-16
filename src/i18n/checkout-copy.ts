@@ -1,0 +1,38 @@
+export const CHECKOUT_COPY = {
+  pl: {
+    intro: 'Uzupełnij dane kontaktowe i adres dostawy, a następnie wybierz preferowaną metodę płatności.',
+    contact: 'Kontakt', delivery: 'Dostawa', searchCountry: 'Szukaj kraju', noCountries: 'Nie znaleziono kraju.',
+    paymentNote: 'Zapiszemy wybraną metodę w zamówieniu. Na tym etapie nie pobieramy płatności.',
+    submit: 'Potwierdź zamówienie', saved: 'Zamówienie zapisane',
+    success: 'Zapisaliśmy Twoje zamówienie, adres dostawy i wybraną metodę płatności. Nie pobrano żadnych środków. Właścicielka potwierdzi dostępność, dostawę i dalsze kroki płatności.',
+    demoSuccess: 'Podgląd: zamówienie zapisano tylko na tym urządzeniu. Nie wysłano go do sklepu ani nie pobrano płatności.',
+    deliveryNote: 'Koszt i termin dostawy zostaną potwierdzone przez pracownię.',
+  },
+  uk: {
+    intro: 'Вкажіть контактні дані та адресу доставки, а потім оберіть бажаний спосіб оплати.',
+    contact: 'Контактні дані', delivery: 'Доставка', searchCountry: 'Пошук країни', noCountries: 'Країну не знайдено.',
+    paymentNote: 'Збережемо обраний спосіб у замовленні. На цьому етапі кошти не списуються.',
+    submit: 'Підтвердити замовлення', saved: 'Замовлення збережено',
+    success: 'Ми зберегли замовлення, адресу доставки та обраний спосіб оплати. Кошти не списано. Власниця підтвердить наявність, доставку та подальші кроки оплати.',
+    demoSuccess: 'Перегляд: замовлення збережено лише на цьому пристрої. Його не надіслано до магазину, кошти не списано.',
+    deliveryNote: 'Вартість і термін доставки підтвердить майстерня.',
+  },
+  en: {
+    intro: 'Enter your contact details and delivery address, then choose your preferred payment method.',
+    contact: 'Contact', delivery: 'Delivery', searchCountry: 'Search countries', noCountries: 'No countries found.',
+    paymentNote: 'Your selected method will be saved with the order. No payment is taken at this stage.',
+    submit: 'Confirm order', saved: 'Order saved',
+    success: 'Your order, delivery address and preferred payment method have been saved. No payment was taken. The owner will confirm availability, delivery and the next payment steps.',
+    demoSuccess: 'Preview: this order was saved only on this device. It was not sent to the store and no payment was taken.',
+    deliveryNote: 'The atelier will confirm the delivery cost and timing.',
+  },
+  de: {
+    intro: 'Gib deine Kontaktdaten und Lieferadresse ein und wähle anschließend deine bevorzugte Zahlungsart.',
+    contact: 'Kontakt', delivery: 'Lieferung', searchCountry: 'Land suchen', noCountries: 'Kein Land gefunden.',
+    paymentNote: 'Die gewählte Zahlungsart wird mit der Bestellung gespeichert. In diesem Schritt wird kein Geld abgebucht.',
+    submit: 'Bestellung bestätigen', saved: 'Bestellung gespeichert',
+    success: 'Deine Bestellung, Lieferadresse und bevorzugte Zahlungsart wurden gespeichert. Es wurde kein Geld abgebucht. Die Inhaberin bestätigt Verfügbarkeit, Lieferung und die nächsten Zahlungsschritte.',
+    demoSuccess: 'Vorschau: Die Bestellung wurde nur auf diesem Gerät gespeichert. Sie wurde nicht an den Shop gesendet und es wurde kein Geld abgebucht.',
+    deliveryNote: 'Das Atelier bestätigt Versandkosten und Lieferzeit.',
+  },
+} as const;

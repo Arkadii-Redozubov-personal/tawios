@@ -8,12 +8,12 @@ import { useStore } from '@/components/StoreProvider';
 import { RevealCard } from '@/components/RevealCard';
 
 const INSTAGRAM_PREVIEW_IMAGES = [
-  '/images/products/quilted-flap-black-studio.webp',
-  '/images/products/suede-sling-terracotta-studio.webp',
-  '/images/products/dome-backpack-sand-seated.webp',
-  '/images/products/crescent-hobo-steps.webp',
-  '/images/products/belt-bag-cobalt-detail.webp',
-  '/images/editorial/beaded-craft.webp',
+  '/images/products/quilted-flap-floral-model.webp',
+  '/images/products/suede-sling-terracotta-worn.webp',
+  '/images/products/dome-backpack-sand-walk.webp',
+  '/images/products/crescent-hobo-railing.webp',
+  '/images/products/belt-bag-cobalt-cafe.webp',
+  '/images/products/ring-backpack-espresso-back.webp',
 ];
 
 /**

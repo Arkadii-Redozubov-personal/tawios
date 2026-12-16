@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Instagram, Mail, Sparkles } from 'lucide-react';
+import { Instagram, Mail } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
@@ -22,7 +22,6 @@ export function DemoBanner({ locale, dict }: DemoBannerProps) {
 
   const rightLinks = [
     { href: `/${locale}/about`, label: dict.topBar.about },
-    { href: `/${locale}/workshops`, label: dict.topBar.workshops },
     { href: `/${locale}/legal/delivery-returns`, label: dict.topBar.delivery },
     { href: `/${locale}/legal/terms`, label: dict.topBar.returns },
     { href: `/${locale}/contact`, label: dict.topBar.contact },
@@ -56,14 +55,7 @@ export function DemoBanner({ locale, dict }: DemoBannerProps) {
             >
               <Mail className="w-[17px] h-[17px]" strokeWidth={1.7} />
             </Link>
-            <Link
-              href={`/${locale}/workshops`}
-              aria-label={dict.topBar.workshops}
-              title={dict.topBar.workshops}
-              className="text-white hover:text-[#BDBDBD] transition-colors duration-200"
-            >
-              <Sparkles className="w-[16px] h-[16px]" strokeWidth={1.7} />
-            </Link>
+
           </div>
         </div>
 

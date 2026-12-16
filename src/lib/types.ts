@@ -14,6 +14,8 @@ export type CarryStyle = 'shoulder' | 'crossbody' | 'hand' | 'back';
 
 export const COLLECTION_IDS = ['everyday', 'elegant', 'trendy'] as const;
 export type ProductCollection = typeof COLLECTION_IDS[number];
+export type CatalogCollection = ProductCollection | 'sale';
+export type CatalogSection = 'backpacks' | 'bags' | 'small-bags' | 'shoulder-bags';
 
 export type BagSilhouetteShape =
   | 'flap'
@@ -65,6 +67,12 @@ export interface Product {
   category: ProductCategory;
   /** Omitted on older catalogs; an explicit empty array opts out of all collections. */
   collections?: ProductCollection[];
+  /** One primary collection. Legacy multi-selection is read only for migration. */
+  collection?: ProductCollection;
+  catalogSection?: CatalogSection;
+  /** basePricePln remains the current, authoritative selling price. */
+  previousPricePln?: number;
+  previewOnly?: boolean;
   basePricePln: number;
   isDemoPrice: boolean;
   status: 'published' | 'draft';
@@ -117,7 +125,8 @@ export interface DemoProfile {
   address: string;
 }
 
-export type OrderMode = 'request' | 'online_demo';
+export type OrderMode = 'standard' | 'request' | 'online_demo';
+export type PaymentMethod = 'card' | 'blik' | 'wallet';
 
 export interface OrderItemSnapshot {
   productId: string;
@@ -138,6 +147,7 @@ export interface DemoOrder {
   orderNumber: string;
   createdAt: string;
   orderMode: OrderMode;
+  paymentMethod?: PaymentMethod;
   paymentMethodDemo?: 'card' | 'blik' | 'wallet';
   locale: Locale;
   customer: {

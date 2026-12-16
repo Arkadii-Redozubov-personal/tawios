@@ -8,6 +8,7 @@ import type { Locale } from '@/lib/types';
 
 interface PriceDisplayProps {
   basePricePln: number;
+  previousPricePln?: number;
   locale: Locale;
   dict: Dictionary;
   size?: 'sm' | 'md' | 'lg';
@@ -16,6 +17,7 @@ interface PriceDisplayProps {
 
 export function PriceDisplay({
   basePricePln,
+  previousPricePln,
   locale,
   dict,
   size = 'md',
@@ -40,6 +42,9 @@ export function PriceDisplay({
   return (
     <div className="tabular-nums">
       <span className={`${sizeClass} text-[#111111]`}>{display.formatted}</span>
+      {previousPricePln !== undefined && previousPricePln > basePricePln && <del className="ml-2 inline-block text-xs font-normal text-[#888]">
+        {formatDisplayPrice(previousPricePln, activeCurrency, locale, dict.currency.approxPrefix).formatted}
+      </del>}
       {showBaseClarification && display.isConvertedEstimate && (
         <span className="block text-xs text-[#666666] mt-0.5">
           {dict.currency.baseCaption}:{' '}

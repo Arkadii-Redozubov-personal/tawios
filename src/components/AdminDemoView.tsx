@@ -30,9 +30,10 @@ import { useStore } from '@/components/StoreProvider';
 import { SERVER_COPY } from '@/i18n/server-copy';
 import { MEDIA_COPY } from '@/i18n/media-copy';
 import { AdminPhotoUpload } from '@/components/AdminPhotoUpload';
-import { COLLECTIONS_COPY } from '@/i18n/collections-copy';
+import { CATALOG_COPY } from '@/i18n/catalog-copy';
 import { COLLECTION_IDS } from '@/lib/types';
-import { getProductCollections } from '@/lib/collections';
+import { COLLECTION_SECTIONS, getProductCollection, getProductSection, isProductCollection } from '@/lib/collections';
+import type { CatalogSection } from '@/lib/types';
 
 type AdminTab = 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
 
@@ -70,7 +71,7 @@ export function AdminDemoView({
   } = useStore();
   const copy = SERVER_COPY[locale];
   const mediaCopy = MEDIA_COPY[locale];
-  const collectionsCopy = COLLECTIONS_COPY[locale];
+  const catalogCopy = CATALOG_COPY[locale];
 
   const validTabs: AdminTab[] = [
     'products',
@@ -426,22 +427,54 @@ export function AdminDemoView({
                     </select>
                   </div>
 
-                  <fieldset disabled={!isHydrated} aria-busy={!isHydrated} className="sm:col-span-2 rounded-[8px] border border-[#E5E5E5] p-4">
-                    <legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em]">{collectionsCopy.label}</legend>
-                    <div className="flex flex-wrap gap-x-6 gap-y-3">
-                      {COLLECTION_IDS.map((collection) => <label key={collection} className="inline-flex items-center gap-2 text-sm cursor-pointer">
-                        <input type="checkbox" checked={getProductCollections(selectedProduct).includes(collection)}
-                          className="h-4 w-4 accent-black" onChange={(event) => {
-                            const checked = event.target.checked;
-                            updateProduct(selectedProduct.id, (prev) => ({ ...prev, collections: COLLECTION_IDS.filter((id) =>
-                              id === collection ? checked : getProductCollections(prev).includes(id)) }));
-                            flashSaved();
-                          }} />
-                        <span>{collection.toUpperCase()}</span>
-                      </label>)}
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-[#666666]">{collectionsCopy.adminHint}</p>
+                  <fieldset disabled={!isHydrated} aria-busy={!isHydrated} className="sm:col-span-2 rounded-[8px] border border-[#E5E5E5] p-4 space-y-4">
+                    <legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em]">{catalogCopy.collectionLabel}</legend>
+                    <label className="block text-sm" htmlFor="admin-collection">{catalogCopy.collectionLabel}</label>
+                    <select id="admin-collection" className="w-full rounded-lg border border-[#ddd] bg-white p-2.5 text-sm"
+                      value={getProductCollection(selectedProduct) ?? ''} onChange={(event) => {
+                        const value = event.target.value;
+                        if (!isProductCollection(value)) return;
+                        updateProduct(selectedProduct.id, (prev) => {
+                          const next = { ...prev, collection: value, collections: [value] };
+                          delete next.catalogSection;
+                          const section = getProductSection(next);
+                          return section ? { ...next, catalogSection: section } : next;
+                        });
+                        flashSaved();
+                      }}>
+                      <option value="" disabled>{catalogCopy.unassigned}</option>
+                      {COLLECTION_IDS.map((id) => <option key={id} value={id}>{id.toUpperCase()}</option>)}
+                    </select>
+                    {getProductCollection(selectedProduct) && COLLECTION_SECTIONS[getProductCollection(selectedProduct)!].length > 0 && <>
+                      <label className="block text-sm" htmlFor="admin-section">{catalogCopy.sectionLabel}</label>
+                      <select id="admin-section" className="w-full rounded-lg border border-[#ddd] bg-white p-2.5 text-sm"
+                        value={getProductSection(selectedProduct)} onChange={(event) => {
+                          const value = event.target.value as CatalogSection;
+                          const collection = getProductCollection(selectedProduct)!;
+                          if (!COLLECTION_SECTIONS[collection].includes(value)) return;
+                          updateProduct(selectedProduct.id, (prev) => ({ ...prev, collection, collections: [collection], catalogSection: value })); flashSaved();
+                        }}>
+                        {COLLECTION_SECTIONS[getProductCollection(selectedProduct)!].map((id) => <option key={id} value={id}>{catalogCopy.sections[id]}</option>)}
+                      </select>
+                    </>}
+                    <p className="text-xs leading-relaxed text-[#666]">{catalogCopy.adminHint}</p>
                   </fieldset>
+                  <div className="sm:col-span-2 space-y-2">
+                    <label htmlFor="admin-previous-price" className="block text-xs font-semibold uppercase tracking-wider">{catalogCopy.previousPrice}</label>
+                    <input id="admin-previous-price" type="number" min={selectedProduct.basePricePln + 1} max={100000} step={1}
+                      value={selectedProduct.previousPricePln ?? ''} className="w-full rounded-lg border border-[#ddd] p-2.5 text-sm"
+                      aria-describedby="admin-sale-hint" aria-invalid={selectedProduct.previousPricePln !== undefined && selectedProduct.previousPricePln <= selectedProduct.basePricePln}
+                      onChange={(event) => {
+                        const value = event.target.value;
+                        updateProduct(selectedProduct.id, (prev) => {
+                          const next = { ...prev };
+                          if (value) next.previousPricePln = Math.round(Number(value)); else delete next.previousPricePln;
+                          return next;
+                        }); flashSaved();
+                      }} />
+                    <p id="admin-sale-hint" className="text-xs text-[#666]">{catalogCopy.saleHint}</p>
+                    {selectedProduct.previousPricePln !== undefined && selectedProduct.previousPricePln <= selectedProduct.basePricePln && <p role="alert" className="text-xs text-red-700">{catalogCopy.saleHint}</p>}
+                  </div>
 
                   {selectedProduct.status === 'draft' && (
                     <div className="sm:col-span-2 rounded-[8px] bg-[#F5F5F5] border border-[#333333] p-3 flex items-center gap-2 text-xs text-[#111111]">
@@ -1000,6 +1033,9 @@ export function AdminDemoView({
                         <span className="px-3 py-1 bg-white border border-[#E5E5E5] text-xs font-semibold text-[#111111]">
                           Payment: {ord.paymentStatus}
                         </span>
+                        {ord.paymentMethod && <span className="px-3 py-1 bg-white border border-[#E5E5E5] text-xs text-[#111111]">
+                          {dict.checkout.paymentMethodLabel}: {ord.paymentMethod === 'card' ? dict.checkout.paymentCard : ord.paymentMethod === 'blik' ? dict.checkout.paymentBlik : dict.checkout.paymentWallet}
+                        </span>}
                         <select
                           aria-label="Fulfillment status"
                           value={ord.fulfillmentStatus}

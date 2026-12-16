@@ -14,7 +14,8 @@
     "firebase:seed": "node --import tsx scripts/firebase-seed.ts",
     "firebase:check": "node --import tsx scripts/firebase-seed.ts --check",
     "test:firebase": "firebase emulators:exec --project demo-tawios --only auth,firestore \"vitest run --config vitest.firebase.config.ts\"",
-    "firebase:rules": "node --import tsx scripts/firebase-rules.ts"
+    "firebase:rules": "node --import tsx scripts/firebase-rules.ts",
+    "dev:preview": "STORE_BACKEND=demo CATALOG_PREVIEW=true next dev"
   },
   "dependencies": {
     "cloudinary": "^2.11.0",

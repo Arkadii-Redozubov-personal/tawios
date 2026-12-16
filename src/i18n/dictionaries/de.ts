@@ -28,7 +28,7 @@ export const de: Dictionary = {
   },
   nav: {
     home: 'Start',
-    shop: 'Katalog',
+    shop: 'Kollektionen',
     workshops: 'Workshops',
     about: 'Über die Marke',
     trackOrder: 'Tracking',
@@ -40,7 +40,7 @@ export const de: Dictionary = {
     search: 'Suche',
     searchPlaceholder: 'Nach Modell, Stoff oder Farbe suchen...',
     searchEmpty: 'Keine passenden Modelle gefunden.',
-    searchViewAll: 'Gesamten Katalog ansehen',
+    searchViewAll: 'Alle Kollektionen ansehen',
     searchResultsHint: 'Passende Modelle',
     languageLabel: 'Seitensprache',
     currencyLabel: 'Währung',
@@ -61,7 +61,7 @@ export const de: Dictionary = {
     heroTitle: 'Handgenähte Textiltaschen ohne Leder',
     heroSubtitle:
       'Kleinserien-Handwerk aus gestepptem Samt, feiner Wildlederoptik, Bouclé und gewebtem Jacquard.',
-    ctaShop: 'Kollektion ansehen',
+    ctaShop: 'Kollektionen entdecken',
     ctaWorkshops: 'Workshops',
     heroLookLabels: ['Gesteppte Klassik', 'Weiche Slings', 'Gewebte Rucksäcke'],
     heroShowcaseLabel: 'Atelier-Kollektion',
@@ -80,7 +80,7 @@ export const de: Dictionary = {
       },
     ],
     categoriesTitle: 'Nach Silhouette entdecken',
-    categoriesAction: 'Alle Modelle',
+    categoriesAction: 'Alle Kollektionen',
     featuredTitle: 'Bestseller',
     featuredAction: 'Alle ansehen',
     atelierTitle: 'Textur und Form statt Kompromisse',
@@ -103,7 +103,7 @@ export const de: Dictionary = {
     workshopsBandCta: 'Mehr zu Workshops',
     faqTitle: 'Fragen und Antworten',
     faqSubtitle:
-      'Antworten zu unseren lederfreien Textilien, PLN-Abrechnung, Sonderwünschen und künftigen Workshops.',
+      'Antworten zu unseren lederfreien Textilien, PLN-Abrechnung, Sonderwünschen und Bestellungen.',
     faqCta: 'Frage stellen',
     faqItems: [
       {
@@ -119,8 +119,8 @@ export const de: Dictionary = {
         a: 'Ja, für ausgewählte Modelle bieten wir Anfertigung auf Bestellung an. Nutzen Sie das Anfrageformular unten oder 1-Klick-Anfrage auf der Produktseite.',
       },
       {
-        q: 'Wann starten die Näh-Workshops?',
-        a: 'Der Bildungsbereich befindet sich derzeit in Vorbereitung. Hinterlassen Sie auf der Workshop-Seite Ihre E-Mail für eine frühzeitige Information.',
+        q: 'Wie kann ich eine Bestellung aufgeben?',
+        a: 'Wählen Sie Modell und Farbe im Katalog, legen Sie die Tasche in den Warenkorb und senden Sie Ihre Bestellung ab. Bei Fragen nutzen Sie das Formular unten oder die Seite Bestellung anfragen.',
       },
     ],
     instagramTitle: 'Unser Instagram',
@@ -128,12 +128,12 @@ export const de: Dictionary = {
       'Einblicke aus dem Atelier, neue Stoffkombinationen und Entstehungsprozesse auf @_tawios_.',
     instagramCta: 'Zu @_tawios_',
     instagramTileAlts: [
-      'Schwarze gesteppte TAWIOS-Tasche mit Goldbeschlägen',
-      'Terrakottafarbene Sling-Tasche von TAWIOS mit Seidentuch',
-      'Sandfarbener TAWIOS-Rucksack im Freien',
-      'Halbmond-Tasche von TAWIOS mit Raffhenkel',
-      'Kobaltblaue Tasche von TAWIOS auf einem Café-Tisch',
-      'Handgefertigtes Perlen-Blütendetail von TAWIOS',
+      'Model mit floraler TAWIOS-Tasche in den Händen',
+      'Terrakottafarbene TAWIOS-Slingtasche quer über der Schulter',
+      'Sandfarbener TAWIOS-Rucksack beim Spaziergang',
+      'Gemusterte TAWIOS-Hobotasche in einem Stadtoutfit',
+      'Kobaltblaue TAWIOS-Gürteltasche am Cafétisch',
+      'Brauner TAWIOS-Rucksack mit Metallring auf dem Rücken',
     ],
     consultTitle: 'Suchen Sie einen bestimmten Farbton?',
     consultSubtitle:
@@ -193,10 +193,10 @@ export const de: Dictionary = {
   },
   product: {
     breadcrumbHome: 'Startseite',
-    breadcrumbShop: 'Katalog',
+    breadcrumbShop: 'Kollektionen',
     prevModel: 'Vorheriges Modell',
     nextModel: 'Nächstes Modell',
-    backToCatalog: 'Zurück zum Katalog',
+    backToCatalog: 'Zurück zu den Kollektionen',
     tabPhotos: 'Fotos',
     tabSilhouette: 'Proportion',
     silhouetteShowHint: 'Proportion',
@@ -276,7 +276,7 @@ export const de: Dictionary = {
     emptyTitle: 'Ihr Warenkorb ist leer',
     emptySubtitle:
       'Wählen Sie ein Taschenmodell und eine Farbe im Katalog, um zu bestellen.',
-    goToShop: 'Zum Katalog',
+    goToShop: 'Zu den Kollektionen',
     quantity: 'Menge',
     remove: 'Entfernen',
     colorLabel: 'Farbe:',
@@ -326,7 +326,7 @@ export const de: Dictionary = {
     successDetails:
       'Modell, gewählte Farbe, Menge und PLN-Betrag wurden gespeichert und sind auch in Ihrem Kundenprofil einsehbar.',
     viewInAdmin: 'Im Profil ansehen',
-    backToShop: 'Zurück zum Katalog',
+    backToShop: 'Zurück zu den Kollektionen',
   },
   workshops: {
     title: 'Workshops für Textiltaschen',
@@ -376,7 +376,7 @@ export const de: Dictionary = {
       'Wenn eine Kundin meine Tasche trägt und mir voller Freude schreibt, fühle ich mich glücklich und inspiriert, weiter für euch zu nähen. Jedes Detail liegt mir am Herzen.',
     bannerTitle: 'Deine einzigartige Tasche ist näher, als du denkst',
     bannerSubtitle: 'von gesteppten Klassikern bis zu weichen Slings und Rucksäcken',
-    bannerCta: 'Zum Katalog',
+    bannerCta: 'Kollektionen entdecken',
     storyEyebrow: 'Geschichte & Materialien —',
     storyHeading: 'Handgenäht mit Liebe zu besonderen Stoffen',
     storyBody1:
@@ -409,7 +409,7 @@ export const de: Dictionary = {
   contact: {
     title: 'Kontakt',
     subtitle:
-      'Direkter Kontakt für Fragen zu verfügbaren Stoffen, Modellen oder künftigen Workshops.',
+      'Direkter Kontakt für Fragen zu verfügbaren Stoffen, Modellen oder individuellen Bestellungen.',
     instagramCardTitle: 'Offizielles Instagram-Profil TAWIOS',
     instagramCardBody:
       'Entdecken Sie aktuelle Atelierbeiträge und schreiben Sie per Direct an @_tawios_.',

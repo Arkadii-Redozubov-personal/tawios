@@ -63,7 +63,12 @@ export function RevealCard({
     }
 
     // Animate only content below the first viewport, after enhancement is available.
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    if (el.getBoundingClientRect().top < window.innerHeight) {
+      // Sorting can move a previously hidden card into the first viewport.
+      setActiveDelayMs(0);
+      setVisible(true);
+      return;
+    }
     setVisible(false);
 
     const observer = new IntersectionObserver(

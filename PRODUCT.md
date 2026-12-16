@@ -63,3 +63,9 @@ Author-crafted, small-batch **non-leather textile bags** designed and sewn by ha
 - Full keyboard navigation, visible focus states, screen-reader labels, and color swatches always paired with explicit text names.
 - Respect `prefers-reduced-motion`.
 
+
+## Catalog revision — 16 December 2026
+
+The collection-first customer flow supersedes the earlier mixed catalog and Workshops preview requirements: Catalog opens EVERYDAY directly, with EVERYDAY / ELEGANT / TRENDY / SALE tabs and applicable subcategories on the same page. A product belongs to one primary style collection; SALE is an additional view based on a validated previous price. The two primary homepage actions are Collections and Order. Order opens the cart drawer when empty and checkout when it contains products. Desktop header navigation is Home, Collections and Tracking. The separate inquiry page is removed; legacy `/order` links redirect to checkout. Workshops are removed from the public experience. A short collection heading precedes the tabs; the full description follows the products, then the custom-order section.
+
+The current storage implementation uses Firebase Authentication and server-side Firestore APIs with owner-only catalog edits. Additional reference products and illustrative promotions are restricted to `dev:preview`; they are not real TAWIOS offers. Production data remains unchanged while this revision is reviewed locally.

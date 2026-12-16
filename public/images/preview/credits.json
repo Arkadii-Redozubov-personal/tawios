@@ -1,0 +1,34 @@
+[
+  {
+    "productSlug": "preview-clutch-silk",
+    "file": "clutch-embellished.webp",
+    "title": "Elegant Woman Holding a Sparkling Clutch Handbag",
+    "source": "https://www.pexels.com/photo/elegant-woman-holding-a-sparkling-clutch-handbag-33198025/",
+    "original": "https://images.pexels.com/photos/33198025/pexels-photo-33198025.jpeg?cs=srgb&dl=pexels-zulfugarkarimov-33198025.jpg&fm=jpg",
+    "credit": "Zulfugar Karimov / Pexels",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "checkedAt": "2026-12-16",
+    "width": 1400,
+    "height": 933,
+    "objectPosition": "70% center",
+    "changes": "Resized and converted to WebP. Original framing and colours preserved; card uses CSS object-position.",
+    "usage": "Temporary reference for local catalog approval, not a TAWIOS product. Unavailable to order; excluded from the production seed."
+  },
+  {
+    "productSlug": "preview-evening-bag",
+    "file": "evening-frame-bag.webp",
+    "title": "Elegant Red Door with Hanging Clutch Purse",
+    "source": "https://www.pexels.com/photo/elegant-red-door-with-hanging-clutch-purse-35697360/",
+    "original": "https://images.pexels.com/photos/35697360/pexels-photo-35697360.jpeg?cs=srgb&dl=pexels-yelenaodintsova-35697360.jpg&fm=jpg",
+    "credit": "Yelena from Pexels / Pexels",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "checkedAt": "2026-12-16",
+    "width": 1200,
+    "height": 1600,
+    "objectPosition": "center bottom",
+    "changes": "Resized and converted to WebP. Original framing and colours preserved.",
+    "usage": "Temporary reference for local catalog approval, not a TAWIOS product. Unavailable to order; excluded from the production seed."
+  }
+]

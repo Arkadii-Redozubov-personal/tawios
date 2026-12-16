@@ -10,7 +10,7 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { SiteDocument } from '@/components/SiteDocument';
 import { getSiteUrl, isSiteIndexable } from '@/lib/seo';
 import { BackToTop } from '@/components/BackToTop';
-import { getPublicStore } from '@/server/store-repository';
+import { getDemoSnapshot, getPublicStore } from '@/server/store-repository';
 import { getStoreBackend } from '@/server/firebase/admin';
 
 export async function generateStaticParams() {
@@ -38,7 +38,7 @@ export default async function LocaleLayout({
   }
 
   const dict = getDictionary(locale);
-  const store = await getPublicStore();
+  const store = getStoreBackend() === 'demo' ? getDemoSnapshot() : await getPublicStore();
 
   return (
     <SiteDocument locale={locale} store={store} backend={getStoreBackend()}>

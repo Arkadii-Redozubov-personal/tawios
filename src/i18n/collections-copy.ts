@@ -14,7 +14,6 @@ interface CollectionsCopy {
   all: string;
   filter: string;
   reset: string;
-  adminHint: string;
   items: Record<ProductCollection, CollectionText>;
 }
 
@@ -23,7 +22,6 @@ export const COLLECTIONS_COPY: Record<Locale, CollectionsCopy> = {
     label: 'Kolekcje według stylu', heading: 'Znajdź swój styl',
     intro: 'Na co dzień, na wyjątkowe wyjście lub jako wyrazisty akcent. Wybierz torebkę dla siebie.',
     view: 'Zobacz kolekcję', all: 'Wszystkie kolekcje', filter: 'Kolekcja', reset: 'Wyczyść filtry',
-    adminHint: 'Wybierz jedną lub kilka kolekcji. Bez zaznaczenia model pozostanie wyłącznie w pełnym katalogu i swojej kategorii fasonu.',
     items: {
       everyday: {
         tagline: 'Na każdy dzień', title: 'Styl na każdy dzień',
@@ -46,7 +44,6 @@ export const COLLECTIONS_COPY: Record<Locale, CollectionsCopy> = {
     label: 'Колекції за стилем', heading: 'Знайдіть свій стиль',
     intro: 'На щодень, для особливого виходу або як виразний акцент. Оберіть сумку для себе.',
     view: 'Переглянути колекцію', all: 'Усі колекції', filter: 'Колекція', reset: 'Скинути фільтри',
-    adminHint: 'Оберіть одну або кілька колекцій. Без позначок модель залишиться лише в повному каталозі та своїй категорії за формою.',
     items: {
       everyday: {
         tagline: 'На кожен день', title: 'Стиль на кожен день',
@@ -69,7 +66,6 @@ export const COLLECTIONS_COPY: Record<Locale, CollectionsCopy> = {
     label: 'Collections by style', heading: 'Find your style',
     intro: 'For everyday plans, special occasions or a bold finishing touch. Find the bag that suits you.',
     view: 'Explore the collection', all: 'All collections', filter: 'Collection', reset: 'Clear filters',
-    adminHint: 'Choose one or more collections. With none selected, the model will appear only in the full catalog and its silhouette category.',
     items: {
       everyday: {
         tagline: 'For every day', title: 'Style for every day',
@@ -92,7 +88,6 @@ export const COLLECTIONS_COPY: Record<Locale, CollectionsCopy> = {
     label: 'Kollektionen nach Stil', heading: 'Finden Sie Ihren Stil',
     intro: 'Für den Alltag, besondere Anlässe oder einen ausdrucksstarken Akzent. Finden Sie Ihre Tasche.',
     view: 'Kollektion entdecken', all: 'Alle Kollektionen', filter: 'Kollektion', reset: 'Filter zurücksetzen',
-    adminHint: 'Wählen Sie eine oder mehrere Kollektionen. Ohne Auswahl erscheint das Modell nur im gesamten Katalog und in seiner Formkategorie.',
     items: {
       everyday: {
         tagline: 'Für jeden Tag', title: 'Stil für jeden Tag',

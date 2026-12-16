@@ -9,10 +9,11 @@ export const CheckoutOrderItemSchema = z.object({
 
 export const CheckoutOrderSchema = z
   .object({
-    orderMode: z.enum(['request', 'online_demo']),
+    orderMode: z.enum(['standard', 'request', 'online_demo']),
     locale: z.enum(LOCALES),
     displayCurrency: z.string().trim().min(3).max(5),
     paymentMethodDemo: z.enum(['card', 'blik', 'wallet']).optional(),
+    paymentMethod: z.enum(['card', 'blik', 'wallet']).optional(),
     customer: z.object({
       fullName: z.string().trim().min(2).max(120),
       email: z.string().trim().email().max(180),
@@ -28,7 +29,10 @@ export const CheckoutOrderSchema = z
     displayRateHint: z.number().positive().max(1000).optional(),
   })
   .superRefine((data, ctx) => {
-    if (data.orderMode === 'online_demo') {
+    if (data.orderMode === 'standard' && !data.paymentMethod) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['paymentMethod'], message: 'payment_method_required' });
+    }
+    if (data.orderMode === 'online_demo' || data.orderMode === 'standard') {
       if (!data.customer.country || data.customer.country.trim().length < 2) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

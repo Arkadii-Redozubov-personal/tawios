@@ -24,7 +24,7 @@ export async function limitSubmission(request: Request, scope: string) {
 }
 
 export async function saveOrderRequest(input: CheckoutOrderInput, idempotencyKey: string, ownerUid: string | null = null): Promise<DemoOrder> {
-  if (input.orderMode !== 'request') throw new HttpError(400, 'ONLINE_PAYMENT_NOT_AVAILABLE');
+  if (input.orderMode !== 'request' && input.orderMode !== 'standard') throw new HttpError(400, 'ONLINE_PAYMENT_NOT_AVAILABLE');
   const db = getStoreDb();
   const fingerprint = createHash('sha256').update(JSON.stringify({ input, ownerUid })).digest('hex');
   const id = createHash('sha256').update(idempotencyKey).digest('hex');

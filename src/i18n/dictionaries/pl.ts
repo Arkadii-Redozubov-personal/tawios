@@ -28,7 +28,7 @@ export const pl: Dictionary = {
   },
   nav: {
     home: 'Główna',
-    shop: 'Katalog',
+    shop: 'Kolekcje',
     workshops: 'Warsztaty',
     about: 'O marce',
     trackOrder: 'Śledzenie',
@@ -40,7 +40,7 @@ export const pl: Dictionary = {
     search: 'Szukaj',
     searchPlaceholder: 'Szukaj modelu, tkaniny lub koloru...',
     searchEmpty: 'Nie znaleziono pasujących modeli.',
-    searchViewAll: 'Przejdź do całego katalogu',
+    searchViewAll: 'Zobacz wszystkie kolekcje',
     searchResultsHint: 'Znalezione modele',
     languageLabel: 'Język strony',
     currencyLabel: 'Waluta',
@@ -61,7 +61,7 @@ export const pl: Dictionary = {
     heroTitle: 'Autorskie torebki tekstylne szyte ręcznie',
     heroSubtitle:
       'Świadome rzemiosło bez skóry naturalnej: pikowany welur, miękki mikrozamsz, bouclé i żakardy w krótkich seriach.',
-    ctaShop: 'Zobacz kolekcję',
+    ctaShop: 'Zobacz kolekcje',
     ctaWorkshops: 'Warsztaty szycia',
     heroLookLabels: ['Pikowana klasyka', 'Miękkie slingi', 'Tkane plecaki'],
     heroShowcaseLabel: 'Kolekcja pracowni',
@@ -80,7 +80,7 @@ export const pl: Dictionary = {
       },
     ],
     categoriesTitle: 'Kolekcje według fasonu',
-    categoriesAction: 'Cały katalog',
+    categoriesAction: 'Wszystkie kolekcje',
     featuredTitle: 'Bestsellery',
     featuredAction: 'Zobacz wszystko',
     atelierTitle: 'Faktury zamiast kompromisów',
@@ -103,7 +103,7 @@ export const pl: Dictionary = {
     workshopsBandCta: 'Więcej o warsztatach',
     faqTitle: 'Pytania i odpowiedzi',
     faqSubtitle:
-      'Najważniejsze informacje o tkaninach, walucie PLN, szyciu na zamówienie oraz nadchodzących warsztatach.',
+      'Najważniejsze informacje o tkaninach, walucie PLN, szyciu na zamówienie i składaniu zamówień.',
     faqCta: 'Zadaj pytanie',
     faqItems: [
       {
@@ -116,11 +116,11 @@ export const pl: Dictionary = {
       },
       {
         q: 'Czy można zamówić model w wybranym kolorze tkaniny?',
-        a: 'Tak, dla wybranych modeli oferujemy szycie na zamówienie. Zostaw wiadomość w formularzu poniżej lub wybierz Kup w 1 kliknięcie na karcie produktu.',
+        a: 'Tak, dla wybranych modeli oferujemy szycie na zamówienie. Przejdź do strony Złóż zamówienie lub wybierz Kup w 1 kliknięcie na karcie produktu.',
       },
       {
-        q: 'Kiedy ruszą warsztaty szycia torebek?',
-        a: 'Sekcja edukacyjna jest obecnie w przygotowaniu. Zapisz swój adres e-mail na stronie Warsztaty, aby otrzymać powiadomienie jako pierwsza osoba.',
+        q: 'Jak złożyć zamówienie?',
+        a: 'Wybierz model i kolor w katalogu, dodaj torebkę do koszyka i wyślij zamówienie. Jeśli potrzebujesz pomocy w wyborze, napisz do nas w formularzu poniżej lub na stronie Złóż zamówienie.',
       },
     ],
     instagramTitle: 'Nasz Instagram',
@@ -128,12 +128,12 @@ export const pl: Dictionary = {
       'Śledź kulisy pracowni, nowe zestawienia tkanin i zapowiedzi kolekcji na profilu @_tawios_.',
     instagramCta: 'Przejdź do @_tawios_',
     instagramTileAlts: [
-      'Czarna pikowana torebka TAWIOS ze złotymi okuciami',
-      'Terakotowa torebka sling TAWIOS z jedwabną chustką',
-      'Piaskowy plecak TAWIOS w ujęciu plenerowym',
-      'Torebka półksiężyc TAWIOS z marszczoną rączką',
-      'Kobaltowa nerka TAWIOS na stoliku kawiarnianym',
-      'Ręcznie wyszywany koralikami detal TAWIOS',
+      'Kwiatowa torebka TAWIOS w dłoniach modelki',
+      'Terakotowa torebka sling TAWIOS noszona przez ramię',
+      'Piaskowy plecak TAWIOS podczas spaceru',
+      'Wzorzysta torebka hobo TAWIOS w miejskiej stylizacji',
+      'Kobaltowa nerka TAWIOS przy stoliku w kawiarni',
+      'Brązowy plecak TAWIOS z metalowym kółkiem noszony na plecach',
     ],
     consultTitle: 'Szukasz konkretnego odcienia tkaniny?',
     consultSubtitle:
@@ -193,10 +193,10 @@ export const pl: Dictionary = {
   },
   product: {
     breadcrumbHome: 'Główna',
-    breadcrumbShop: 'Katalog',
+    breadcrumbShop: 'Kolekcje',
     prevModel: 'Poprzedni model',
     nextModel: 'Następny model',
-    backToCatalog: 'Wróć do katalogu',
+    backToCatalog: 'Wróć do kolekcji',
     tabPhotos: 'Zdjęcia',
     tabSilhouette: 'Skala',
     silhouetteShowHint: 'Skala',
@@ -276,7 +276,7 @@ export const pl: Dictionary = {
     emptyTitle: 'Twój koszyk jest pusty',
     emptySubtitle:
       'Wybierz model i kolor w katalogu, aby rozpocząć zamówienie.',
-    goToShop: 'Przejdź do katalogu',
+    goToShop: 'Przejdź do kolekcji',
     quantity: 'Ilość',
     remove: 'Usuń',
     colorLabel: 'Kolor:',
@@ -326,7 +326,7 @@ export const pl: Dictionary = {
     successDetails:
       'Zapisaliśmy model, wybrany odcień, ilość i kwotę w walucie bazowej PLN. Szczegóły są również dostępne w Twoim Profilu.',
     viewInAdmin: 'Zobacz w Profilu',
-    backToShop: 'Wróć do katalogu',
+    backToShop: 'Wróć do kolekcji',
   },
   workshops: {
     title: 'Warsztaty szycia torebek',
@@ -376,7 +376,7 @@ export const pl: Dictionary = {
       'Kiedy dziewczyna zakłada moją torebkę i pisze mi radosne słowa wdzięczności — czuję się szczęśliwa i gotowa kontynuować szycie dla Was. Podoba mi się każdy detal.',
     bannerTitle: 'Twoja unikatowa torebka jest bliżej, niż myślisz',
     bannerSubtitle: 'od pikowanej klasyki po miękkie codzienne nerki i plecaki',
-    bannerCta: 'Przejdź do katalogu',
+    bannerCta: 'Przejdź do kolekcji',
     storyEyebrow: 'Historia i materiały —',
     storyHeading: 'Ręczne wykonanie i tekstylia z charakterem',
     storyBody1:
@@ -409,7 +409,7 @@ export const pl: Dictionary = {
   contact: {
     title: 'Kontakt',
     subtitle:
-      'Skontaktuj się w sprawie dostępnych kolorów, indywidualnego zamówienia lub przyszłych warsztatów.',
+      'Skontaktuj się w sprawie dostępnych kolorów, modeli i indywidualnego zamówienia.',
     instagramCardTitle: 'Oficjalny Instagram TAWIOS',
     instagramCardBody:
       'Zobacz aktualne zdjęcia torebek i napisz bezpośrednio na profilu @_tawios_.',

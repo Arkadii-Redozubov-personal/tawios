@@ -326,3 +326,85 @@ production build, 92 страницы, 80 ссылок и 44 локальных 
 совместные фильтры, перезагрузка, история переходов и мобильная ширина 390px.
 Предпросмотр использует локальный каталог; реальная база не мигрируется.
 Перед редактированием коллекций в рабочей админке нужно дождаться нового deploy.
+
+## 16 December 2026 — collection-first catalog preview
+
+- Replaced the mixed `/shop` entry with four collection choices. EVERYDAY and TRENDY have separate subcategories; ELEGANT and SALE show their products directly. Switching collections clears the previous subcategory. Header and hero prioritize Catalog, then Order request.
+- Removed public workshop navigation and the homepage workshop block. Old workshop routes redirect to Catalog. Simplified the homepage to the hero, collection choices, short atelier story and three relevant FAQ entries.
+- Changed effective model assignment to one primary collection, with compatibility for legacy Firestore documents. Admin edits use one collection and a dependent subcategory selector. Migration preserves IDs, variants, photos and current prices; remote save updates the local comparison snapshot to the normalized data.
+- Added previous-price validation and SALE display. The authoritative selling price remains `basePricePln` throughout cart and server-side order calculations. SALE is an additional merchandising view; it does not change primary membership.
+- Scoped product recommendations, previous/next navigation, recently viewed suggestions and in-collection search to the selected primary collection.
+- Added a separate order inquiry route using the existing protected submission service, with required-field validation and four-language copy. Live payment setup and the unfinished order-management work are outside this catalog change.
+- Added an explicitly enabled, isolated demo preview with reference photos and illustrative discounts. Reference products are blocked by both UI/cart handling and order calculation; Firebase catalog saves reject preview products. No production Firestore documents were changed and no git push was performed.
+- Working assumptions: ELEGANT includes elegant/evening models; Order opens a custom-order inquiry; SALE products remain in their primary collection. Small bags includes accessories to retain the existing wallet without mislabelling it as a bag.
+- Local production build passed. Unit tests: 47; Firebase emulator integration tests: 10. HTTP audit checked 120 pages, 108 internal links and 44 image references with no failures. Browser checks cover collection switching, subcategories, sale/cart price consistency, inquiry validation/submission and mobile language switching with URL state retained.
+
+Final normal-catalog verification: production build without reference products passed; HTTP audit checked 108 pages, 96 internal links and collection/subcategory deep links with no failures. The separately running dev preview remains on port 3000.
+
+### Homepage restoration requested after review
+
+Restored the original three-photo hero with automatic 5.5-second crossfades and manual pagination, the full two-column FAQ layout with four questions and contact action, the six-photo Instagram section, and the original consultation form. The obsolete workshop FAQ was replaced with the current ordering flow in all four languages. Restored Home in desktop navigation. Removed the added hero/catalog/collection/order-section eyebrows. The collection-first catalog remains in place. Typecheck and lint passed; browser checks verified manual/automatic slides, accordion interaction and inquiry validation/submission in the isolated local demo. No push or Firebase write was performed.
+
+## 16 December 2026 — direct catalog entry and copy placement
+
+Removed the intermediate collection selection page: `/[locale]/shop` now redirects directly to EVERYDAY, preserving legacy collection/filter links. Kept the agreed subcategories and four collection tabs. Moved the short collection heading above the tabs and full descriptions below the products, removed the technical preview notice, and restored the original custom-order section beneath the catalog using the same form as `/order`. Removed the redirect-only catalog entry from the sitemap.
+
+Validation: lint, typecheck, 47 unit tests and the production build passed. The local production HTTP audit checked 104 pages, 96 internal links and 46 image references with no failures, including direct entry, legacy redirects and collection/subcategory results in all four languages. Browser checks verified switching collections, mobile width without horizontal overflow, required-field errors and successful demo inquiry submission. No Firebase writes or git push were performed.
+
+## 16 December 2026 — cart drawer
+
+Removed the standalone cart view and the duplicate cart-page button from the drawer. Legacy `/[locale]/cart` URLs redirect to the catalog. Extracted the existing seven footer payment badges into a shared component and added one responsive row at the bottom of the drawer, including its empty state. Checkout still opens directly from the drawer; payment integration is unchanged. Lint and typecheck passed. Browser checks verified quantity changes, totals, checkout navigation and the mobile badge row; the old cart route returned HTTP 308. No push was performed.
+
+## 16 December 2026 — standard delivery checkout
+
+Replaced the checkout mode switch with one standard order flow, a searchable localized country dropdown and required delivery fields. The desktop summary shows the selected variant's photo, quantity and authoritative PLN total. Card, BLIK and wallet are selectable preferences saved with `orderMode: standard` and displayed in confirmation, profile and owner submissions. No payment is authorised or charged; delivery costs still require confirmation. Legacy order types remain compatible.
+
+Validation: 51 unit tests, 11 Firebase emulator integration tests, production build and an HTTP audit of 100 pages passed. The integration test independently read the stored standard guest order, its complete address, BLIK preference and unpaid status, and verified the retry reused the same order. Browser checks covered country search by English name, keyboard selection, empty search results, required fields, successful demo submission and responsive widths. No live Firebase documents were modified and no push was performed.
+
+## 16 December 2026 — collection links and photo selection
+
+Renamed storefront navigation and collection-return links to Collections in all four languages. Removed the added example badges, name suffixes and explanatory lines from product cards; reference details and the order restriction remain on the product pages. Existing local preview names refresh without resetting the cart or profile.
+
+Visually reviewed 44 original client images and 37 prepared product photos. Selected a sand backpack for EVERYDAY, the black quilted bag for ELEGANT, the navy ring backpack for TRENDY, and the terracotta sling for SALE. The custom-order photo now follows the collection; the Instagram strip uses six client bag photos. No new internet images were downloaded and no Firebase data was changed.
+
+## 16 December 2026 — contemporary evening-bag references
+
+Replaced both museum references with contemporary Pexels photos: an embellished light clutch (Zulfugar Karimov, photo 33198025) and a black frame evening bag (Yelena from Pexels, photo 35697360). Reviewed the photos and the Pexels license; retained source/author/license links and the review date in `public/images/preview/credits.json`. The photos were resized and converted to WebP without changing their colours or content. Removed the old museum files and updated the product names and PDP source links. Existing preview sessions refresh these two non-orderable reference records while preserving cart, profile and other local data.
+
+The references remain local-preview-only and cannot be ordered. The other preview collections contain EVERYDAY 5 models (1 backpack, 2 bags, 2 small bags/accessories), TRENDY 3 models (one per subcategory), and SALE 2 models. Typecheck, lint and all 51 unit tests passed; the existing reference checkout rejection test still passes. Browser checks verified loaded images, framing, attribution and disabled purchase actions. No Firebase writes or git push were performed.
+
+## 16 December 2026 — mobile layout review
+
+Reviewed the storefront in browser viewports of 320, 375, 390, 430 and 768 pixels. The initial 320px pass covered Home, EVERYDAY, product detail, checkout, account, contact, about, tracking, wishlist, custom order and delivery information. Additional checks covered Ukrainian pages, German product/checkout/contact copy and the English custom-order form. No document-level horizontal overflow remained on the checked pages. This was browser viewport testing, not testing on physical phones.
+
+Fixed the search panel extending beyond the left edge on narrow screens; it now uses the header width below the desktop breakpoint and has a bounded, scrollable result list. Enlarged header, cart, product navigation and quick-add targets; colour swatches retain their visual size with larger separate touch areas. Product prices and swatches stack on phones/tablets. Form text is 16px below 1024px to improve readability and avoid iOS focus zoom. The cart locks background scrolling, keeps its items scrollable and respects the bottom safe area; the product quick-buy bar also respects the safe area. On mobile, checkout shows the selected product photo and summary before the form; desktop retains the right-hand summary.
+
+Browser interaction checks passed for search filtering, language and currency dropdowns, mobile language navigation, cart quantity/totals and checkout navigation, country filtering/selection, payment preference selection, product colours and gallery enlargement. Lint, typecheck, 51 unit tests and the final production build passed. No live orders were submitted, Firebase data was not modified and no git push was performed. The local preview remains on port 3000.
+
+## 16 December 2026 — order entry and homepage cover
+
+Replaced the separate order inquiry page with the standard shopping flow. Homepage, footer and mobile-menu Order links open the cart drawer in place when empty, and navigate directly to checkout when populated. Legacy `/[locale]/order` links redirect to checkout; the initial empty-cart check waits for persisted cart hydration and opens the drawer once, so closing it or completing an order does not reopen it. The custom-sewing form remains beneath collections. Removed the obsolete page component/copy and redirect URL from the sitemap, with the SEO check updated accordingly.
+
+Desktop navigation now contains Home, Collections and Tracking. Mobile navigation retains Order alongside Tracking. Replaced the EVERYDAY lifestyle cover with the existing slate-blue round bag photographed against a neutral grey background.
+
+Validation: lint, typecheck, 51 unit tests and production build passed. The local production HTTP audit checked 96 pages, 96 internal links and 44 image references with no failures, including legacy order redirects in four languages. Browser checks verified populated/empty order entry on desktop and mobile, menu-to-cart scroll locking and closing, the empty legacy route and the loaded cover. The temporary local cart item was restored after testing. No push or live Firebase writes were performed.
+
+## 16 December 2026 — compact mobile catalog
+
+Refined the catalog below 640px after the client's screenshot review. The collection name and tagline now use a compact two-line heading, four evenly spaced collection tabs, and one row of native category/sort selectors instead of wrapping category pills and a separate sort row. Kept all existing categories and options. Reduced vertical spacing and the mobile card gap; the first product row starts around 338px from the top at a 390px viewport. Desktop retains its heading, category pills and sort layout.
+
+Reduced the visible mobile wishlist/quick-add circles to 32px while retaining 44px touch targets. The mobile currency symbol now sits in a small circular badge instead of an oversized oval. Fixed RevealCard retaining its hidden state when sorting moved an unrevealed product into the first viewport.
+
+Validated 320px, 390px and 430px mobile layouts and the 1440px desktop layout in the browser. Native category selection updates the URL and product results; sorting changes the product order and leaves visible cards opaque. Checked the collection without subcategories as well. No document-level horizontal overflow was observed. Lint, typecheck, diff checks and the final production build passed. No push or Firebase writes were performed.
+
+## 16 December 2026 — custom mobile filter menus
+
+Replaced the two mobile native selectors with a shared styled dropdown: full-width bounded popup, wrapped option labels, selected checkmark, rotating chevron and one open menu at a time. Added listbox/option semantics, keyboard arrow navigation, Home/End and Escape with trigger focus restoration. Menus dismiss on an outside pointer action and selection; category URLs and sort state keep their existing behaviour. Desktop controls remain as before.
+
+Removed the previous-model / collection-grid / next-model pill from product pages on all screen sizes. Kept the breadcrumb collection link and product photo gallery controls.
+
+Validation: lint, typecheck, diff checks and production build passed. Browser checks verified category URL/results, descending price order, keyboard selection, Escape focus restoration, outside dismissal, switching menus and the full popup width at 320px. Confirmed the product breadcrumb has only Home and collection links at mobile and desktop widths. No push or Firebase writes were performed.
+
+## Release scope — 16 December 2026
+
+The requested main-branch release includes the reviewed storefront, catalog/admin catalog fields, standard checkout, mobile refinements and photo references. Incomplete extended order-management API/types/status work is preserved locally and excluded from this release. The released order status model remains compatible with the existing management UI. Payment selection records a preference only; a live payment gateway is not connected. Reference products remain isolated to the local preview and no production Firebase catalog migration is part of the git push.

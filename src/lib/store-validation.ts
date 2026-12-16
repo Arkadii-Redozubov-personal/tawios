@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { COLLECTION_IDS, LOCALES } from '@/lib/types';
 import { isProductMediaUrl } from '@/lib/product-media';
+import { COLLECTION_SECTIONS } from '@/lib/collections';
 
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,100}$/);
 const localized = z.object({ uk: z.string().max(12000).optional(), en: z.string().max(12000).optional(),
@@ -15,6 +16,10 @@ export const ProductSchema = z.object({
   category: z.enum(['flap-shoulder', 'sling-belt', 'backpacks', 'crossbody', 'wallets']),
   collections: z.array(z.enum(COLLECTION_IDS)).max(COLLECTION_IDS.length)
     .refine((values) => new Set(values).size === values.length, 'Collections must be unique').optional(),
+  collection: z.enum(COLLECTION_IDS).optional(),
+  catalogSection: z.enum(['backpacks', 'bags', 'small-bags', 'shoulder-bags']).optional(),
+  previousPricePln: z.number().int().min(1).max(100000).optional(),
+  previewOnly: z.literal(true).optional(),
   basePricePln: z.number().int().min(1).max(100000), isDemoPrice: z.boolean(),
   status: z.enum(['published', 'draft']), featuredOrder: z.number().int().min(0).optional(),
   name: localized, shortDescription: localized, description: localized,
@@ -26,7 +31,22 @@ export const ProductSchema = z.object({
   variants: z.array(z.object({ id, sku: z.string().trim().min(1).max(100),
     colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/), colorName: localized, available: z.boolean(),
     madeToOrder: z.boolean().optional(), images: z.array(media).max(30) }).strict()).min(1).max(50),
-}).strict();
+}).strict().superRefine((product, ctx) => {
+  if (product.previousPricePln !== undefined && product.previousPricePln <= product.basePricePln) {
+    ctx.addIssue({ code: 'custom', path: ['previousPricePln'], message: 'Previous price must exceed the current price' });
+  }
+  if (product.collection) {
+    if (product.collections && (product.collections.length !== 1 || product.collections[0] !== product.collection)) {
+      ctx.addIssue({ code: 'custom', path: ['collections'], message: 'A product has one primary collection' });
+    }
+    const sections = COLLECTION_SECTIONS[product.collection];
+    if ((sections.length && !product.catalogSection) || (product.catalogSection && !sections.includes(product.catalogSection))) {
+      ctx.addIssue({ code: 'custom', path: ['catalogSection'], message: 'Select a valid section for this collection' });
+    }
+  } else if (product.catalogSection) {
+    ctx.addIssue({ code: 'custom', path: ['collection'], message: 'Select a primary collection first' });
+  }
+});
 const currency = z.object({ code: z.string().regex(/^[A-Z]{3}$/), name: localized,
   symbol: z.string().min(1).max(6), rateFromPln: z.number().positive().max(10000),
   rounding: z.enum(['whole', 'nearest5', 'exact']), symbolPosition: z.enum(['prefix', 'suffix']),

@@ -135,19 +135,47 @@ describe('Firebase authorization and store persistence', () => {
     current.products[0]!.variants = [];
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, current))).status).toBe(400);
   });
-  it('persists collection selections and explicit opt-outs through the owner API', async () => {
+  it('reads legacy catalogs and persists one primary collection, section and sale price', async () => {
     const snapshot = await readFirebaseStore();
-    delete snapshot.products[0]!.collections;
+    delete snapshot.products[0]!.collection;
+    delete snapshot.products[0]!.catalogSection;
+    snapshot.products[0]!.collections = ['everyday', 'elegant'];
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, snapshot))).status).toBe(200);
-    expect((await getPublicStore()).products[0]!.collections).toEqual(['everyday', 'elegant']);
-    expect((await readFirebaseStore()).products[0]).not.toHaveProperty('collections');
+    expect((await getPublicStore()).products[0]!.collections).toEqual(['elegant']);
+    expect((await readFirebaseStore()).products[0]!.collections).toEqual(['everyday', 'elegant']);
     const assigned = await readFirebaseStore();
-    assigned.products[0]!.collections = ['elegant', 'trendy'];
+    Object.assign(assigned.products[0]!, { collection: 'trendy', collections: ['trendy'], catalogSection: 'shoulder-bags', previousPricePln: assigned.products[0]!.basePricePln + 200 });
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, assigned))).status).toBe(200);
-    expect((await getPublicStore()).products[0]!.collections).toEqual(['elegant', 'trendy']);
-    const current = await readFirebaseStore();
-    current.products[0]!.collections = [];
-    expect((await adminPut(request('admin/store', 'PUT', ownerToken, current))).status).toBe(200);
-    expect((await getPublicStore()).products[0]!.collections).toEqual([]);
+    const publicProduct = (await getPublicStore()).products[0]!;
+    expect(publicProduct.collections).toEqual(['trendy']);
+    expect(publicProduct.catalogSection).toBe('shoulder-bags');
+    expect(publicProduct.previousPricePln).toBe(publicProduct.basePricePln + 200);
+    const invalid = await readFirebaseStore();
+    invalid.products[0]!.catalogSection = 'small-bags';
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, invalid))).status).toBe(400);
+    const reference = await readFirebaseStore();
+    reference.products[0]!.previewOnly = true;
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, reference))).status).toBe(400);
+  });
+  it('persists standard guest delivery details and payment preference without charging, and handles retries', async () => {
+    const store = await readFirebaseStore();
+    const product = store.products[0]!;
+    const variant = product.variants.find((item) => item.available)!;
+    const input = { ...orderInput, orderMode: 'standard', paymentMethod: 'blik',
+      customer: { ...orderInput.customer, country: 'Polska', city: 'Warszawa', postalCode: '00-001', address: 'Testowa 1' },
+      items: [{ productId: product.id, variantId: variant.id, quantity: 1 }] };
+    const checkoutKey = randomUUID();
+    const req = () => request('orders', 'POST', undefined, input, { 'Idempotency-Key': checkoutKey });
+    const response = await orderPost(req());
+    expect(response.status).toBe(201);
+    const { order } = await response.json();
+    const stored = await getStoreDb().doc(`orders/${order.id}`).get();
+    expect(stored.data()?.ownerUid).toBeNull();
+    expect(stored.data()?.order).toMatchObject({ orderMode: 'standard', paymentMethod: 'blik',
+      paymentStatus: 'unpaid', demoMode: false, customer: input.customer });
+    expect(order.baseTotalPln).toBe(product.basePricePln);
+    const retry = await orderPost(req());
+    expect(retry.status).toBe(201);
+    expect((await retry.json()).order.id).toBe(order.id);
   });
 });

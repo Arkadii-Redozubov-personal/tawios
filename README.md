@@ -87,3 +87,17 @@ launch steps; none are performed by local SEO configuration.
 
 See [AUDIT.md](./AUDIT.md) for the page-by-page audit, remaining demo functions,
 architecture findings, and launch priorities.
+
+### Catalog preview (16 December 2026)
+
+Run `npm run dev:preview -- --hostname 127.0.0.1 --port 3000` to review the collection-first catalog locally. This command uses the demo backend and a separate browser storage key (`tawios_catalog_preview_v1`). It does not write products, prices, orders or inquiries to Firebase.
+
+The catalog entry `/pl/shop` redirects directly to `/pl/shop/everyday`; collection pages are `/pl/shop/everyday`, `/pl/shop/elegant`, `/pl/shop/trendy` and `/pl/shop/sale`. There is no intermediate collection selection page. Collection descriptions follow the products, with the shared custom-order form below. The Order action opens the cart drawer when empty and checkout when it contains products. Legacy `/pl/order` URLs redirect to checkout; entering checkout with an empty cart opens the drawer. All routes have Ukrainian, English, Polish and German equivalents. Old collection query URLs and `/workshops` redirect to the new catalog.
+
+The preview adds two contemporary evening-bag references from Pexels and one example everyday hobo using client photos, plus two illustrative promotions. Reference products cannot be ordered. Image credits, source links, license links and review dates are in `public/images/preview/credits.json`; authors and sources are also linked on their product pages. These examples are never included in the normal seed or the Firebase catalog. The two museum images have been removed.
+
+Real catalog records remain backwards compatible. The new primary `collection` and optional collection-specific `catalogSection` supersede multiple style selections. The compatibility `collections` array contains at most one effective entry after migration. `basePricePln` remains the current price used by the server, cart and checkout; optional `previousPricePln` enables SALE only when higher than the current price.
+
+Review and deploy the new code before saving the new product fields to the shared Firebase catalog: the previously deployed strict schema cannot read the new fields. No shared-data migration has been run as part of this local preview.
+
+Checkout now offers one standard delivery flow with a searchable, localized country selector and product thumbnails in the summary. `orderMode: standard` requires a full delivery address and a `paymentMethod` preference (`card`, `blik` or `wallet`). The preference is saved and displayed in order confirmation, the customer profile and owner submissions. It does not authorise or charge a payment; Firebase orders remain `unpaid`. Legacy request and demo records remain readable. Payment gateway integration is still a separate step.

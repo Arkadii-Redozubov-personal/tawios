@@ -11,8 +11,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = getPublishedProducts((await getServerStore()).products);
   const staticPaths = [
     '',
-    '/shop',
-    '/workshops',
+    '/shop/everyday',
+    '/shop/elegant',
+    '/shop/trendy',
+    '/shop/sale',
     '/about',
     '/contact',
   ];

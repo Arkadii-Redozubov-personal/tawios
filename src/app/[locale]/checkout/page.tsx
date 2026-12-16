@@ -4,8 +4,8 @@ import { pageMetadata } from '@/lib/seo';
 import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { CheckoutView } from '@/components/CheckoutView';
+import { CHECKOUT_COPY } from '@/i18n/checkout-copy';
 
-// These pages read searchParams and must never use on-demand static rendering.
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: {
@@ -18,22 +18,19 @@ export async function generateMetadata({ params }: {
   return pageMetadata({
     locale, path: '/checkout',
     title: `${dict.checkout.title} — TAWIOS`,
-    description: dict.checkout.demoNoticeBody, noIndex: true,
+    description: CHECKOUT_COPY[locale].intro, noIndex: true,
   });
 }
 
 export default async function CheckoutPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ mode?: string }>;
 }) {
   const { locale: raw } = await params;
-  const { mode } = await searchParams;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
   const dict = getDictionary(locale);
 
-  return <CheckoutView locale={locale} dict={dict} initialMode={mode} />;
+  return <CheckoutView locale={locale} dict={dict} />;
 }
 

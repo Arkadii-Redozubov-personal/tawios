@@ -3,6 +3,34 @@ import { CheckoutOrderSchema } from '@/lib/validation';
 import { createDemoOrderSnapshot } from '@/server/services/order-service';
 
 describe('Order validation & server-side PLN recalculation (TC-06..08)', () => {
+  const standard = {
+    orderMode: 'standard', locale: 'pl', displayCurrency: 'PLN', paymentMethod: 'blik',
+    customer: { fullName: 'Test Customer', email: 'test@example.com', phone: '+48123456789',
+      country: 'Polska', city: 'Warszawa', postalCode: '00-001', address: 'Testowa 1' },
+    items: [{ productId: 'prod-quilted-flap', variantId: 'deep-plum', quantity: 1 }],
+  };
+
+  it('requires a complete delivery address and a supported payment preference for standard checkout', () => {
+    for (const field of ['country', 'city', 'postalCode', 'address']) {
+      const parsed = CheckoutOrderSchema.safeParse({ ...standard, customer: { ...standard.customer, [field]: '' } });
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) expect(parsed.error.issues.some((issue) => issue.path.join('.') === `customer.${field}`)).toBe(true);
+    }
+    expect(CheckoutOrderSchema.safeParse({ ...standard, paymentMethod: undefined }).success).toBe(false);
+    expect(CheckoutOrderSchema.safeParse({ ...standard, paymentMethod: 'unsupported' }).success).toBe(false);
+  });
+
+  it.each(['card', 'blik', 'wallet'])('saves %s as a preference without simulating payment authorisation', (paymentMethod) => {
+    const result = createDemoOrderSnapshot(CheckoutOrderSchema.parse({ ...standard, paymentMethod, paymentStatus: 'paid' }));
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.order.paymentMethod).toBe(paymentMethod);
+      expect(result.order.paymentStatus).toBe('demo_unpaid');
+      expect(result.order.paymentMethodDemo).toBeUndefined();
+      expect(result.order.customer).toEqual(standard.customer);
+    }
+  });
+
   it('rejects empty required fields and invalid item quantities', () => {
     const invalid = CheckoutOrderSchema.safeParse({
       orderMode: 'request',

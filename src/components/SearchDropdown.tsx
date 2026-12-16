@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { filterCollectionProducts, isCatalogCollection } from '@/lib/collections';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { formatDisplayPrice } from '@/lib/currency';
@@ -31,9 +33,11 @@ export function SearchDropdown({
     inputRef.current?.focus();
   }, []);
 
+  const pathname = usePathname();
+  const currentCollection = pathname?.split('/')[2] === 'shop' ? pathname.split('/')[3] : undefined;
   const published = useMemo(
-    () => products.filter((p) => p.status === 'published'),
-    [products]
+    () => filterCollectionProducts(products, { collection: isCatalogCollection(currentCollection) ? currentCollection : undefined }),
+    [products, currentCollection]
   );
 
   const trimmed = query.trim().toLowerCase();
@@ -66,9 +70,9 @@ export function SearchDropdown({
     <div
       role="dialog"
       aria-label={dict.nav.search}
-      className="tawios-fade-down absolute right-0 top-full mt-2 w-[min(92vw,390px)] bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_18px_48px_rgba(0,0,0,0.12)] overflow-hidden z-50"
+      className="tawios-fade-down absolute inset-x-3 lg:left-auto lg:right-0 top-full mt-2 lg:w-[390px] max-h-[calc(100dvh-7rem)] flex flex-col bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_18px_48px_rgba(0,0,0,0.12)] overflow-hidden z-50"
     >
-      <div className="p-3.5 border-b border-[#EAEAEA] bg-[#FAFAFA]">
+      <div className="shrink-0 p-3.5 border-b border-[#EAEAEA] bg-[#FAFAFA]">
         <div className="relative flex items-center">
           <Search
             className="w-4 h-4 text-[#666666] absolute left-3.5 pointer-events-none"
@@ -93,7 +97,7 @@ export function SearchDropdown({
               type="button"
               onClick={() => onQueryChange('')}
               aria-label={dict.nav.menuClose}
-              className="absolute right-3 p-1 text-[#666666] hover:text-[#111111]"
+              className="absolute right-0 w-11 h-11 flex items-center justify-center text-[#666666] hover:text-[#111111]"
             >
               <X className="w-3.5 h-3.5" strokeWidth={1.8} />
             </button>
@@ -101,7 +105,7 @@ export function SearchDropdown({
         </div>
       </div>
 
-      <div className="max-h-[380px] overflow-y-auto divide-y divide-[#F0F0F0]">
+      <div className="min-h-0 max-h-[380px] overflow-y-auto divide-y divide-[#F0F0F0]">
         <div className="px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#666666] bg-white">
           {trimmed ? dict.nav.searchResultsHint : dict.home.featuredTitle}
         </div>
@@ -180,7 +184,7 @@ export function SearchDropdown({
         )}
       </div>
 
-      <div className="px-4 py-3 bg-[#FAFAFA] border-t border-[#EAEAEA] flex items-center justify-between">
+      <div className="shrink-0 px-4 py-3 bg-[#FAFAFA] border-t border-[#EAEAEA] flex flex-wrap items-center justify-between gap-2">
         <Link
           href={`/${locale}/shop`}
           onClick={onClose}

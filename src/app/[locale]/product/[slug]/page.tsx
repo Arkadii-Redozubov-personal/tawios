@@ -8,6 +8,7 @@ import { getLocalizedProductCopy, getProductBySlug, getPublishedProducts } from 
 import { ProductDetailView } from '@/components/ProductDetailView';
 import { getServerStore } from '@/server/store-repository';
 import { getStoreBackend } from '@/server/firebase/admin';
+import { getProductCollection } from '@/lib/collections';
 
 // These pages read searchParams and must never use on-demand static rendering.
 export const dynamic = 'force-dynamic';
@@ -33,6 +34,7 @@ export async function generateMetadata({
     locale, path: `/product/${slug}`,
     title: copy.seoTitle.includes('TAWIOS') ? copy.seoTitle : `${copy.seoTitle} — TAWIOS`,
     description: copy.seoDescription,
+    noIndex: product.previewOnly,
     image: firstImage ? { url: firstImage.url, alt: copy.name,
       width: firstImage.width, height: firstImage.height } : undefined,
   });
@@ -57,6 +59,7 @@ export default async function ProductPage({
 
   const copy = getLocalizedProductCopy(product, locale);
   const jsonLd = productStructuredData(product, locale);
+  const collection = getProductCollection(product);
 
   const breadcrumbLd = {
     '@context': 'https://schema.org',
@@ -74,9 +77,15 @@ export default async function ProductPage({
         name: dict.product.breadcrumbShop,
         item: absoluteUrl(`/${locale}/shop`),
       },
-      {
+      ...(collection ? [{
         '@type': 'ListItem',
         position: 3,
+        name: collection.toUpperCase(),
+        item: absoluteUrl(`/${locale}/shop/${collection}`),
+      }] : []),
+      {
+        '@type': 'ListItem',
+        position: collection ? 4 : 3,
         name: copy.name,
         item: absoluteUrl(`/${locale}/product/${slug}`),
       },
@@ -87,7 +96,7 @@ export default async function ProductPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd([jsonLd, breadcrumbLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(product.previewOnly ? [breadcrumbLd] : [jsonLd, breadcrumbLd]) }}
       />
       <ProductDetailView
         slug={slug}

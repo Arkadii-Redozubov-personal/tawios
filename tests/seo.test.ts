@@ -60,10 +60,10 @@ describe('Multilingual SEO and demo indexing policy', () => {
   it('includes only public pages, reciprocal translations and absolute product images in the sitemap', async () => {
     vi.stubEnv('SITE_INDEXABLE', 'true');
     const entries = await sitemap();
-    expect(entries).toHaveLength(LOCALES.length * (5 + getPublishedProducts().length));
+    expect(entries).toHaveLength(LOCALES.length * (7 + getPublishedProducts().length));
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const entry of entries) {
-      expect(entry.url).not.toMatch(/\/(admin|cart|checkout|account|wishlist|track-order|legal)(\/|$)/);
+      expect(entry.url).not.toMatch(/\/(admin|cart|order|checkout|account|wishlist|track-order|legal)(\/|$)/);
       const path = new URL(entry.url).pathname.replace(/^\/(uk|en|pl|de)/, '');
       expect(entry.alternates?.languages).toEqual(localizedAlternates(path));
       expect(entry.lastModified).toBeUndefined();

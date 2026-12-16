@@ -10,8 +10,8 @@ const locales = ['uk', 'en', 'pl', 'de'];
 const failures = [];
 const pages = [];
 const internalPaths = new Set();
-const publicPaths = ['', '/shop', '/about', '/contact', '/workshops'];
-const privatePaths = ['/account', '/wishlist', '/cart', '/checkout', '/track-order', '/admin',
+const publicPaths = ['', '/shop/everyday', '/shop/elegant', '/shop/trendy', '/shop/sale', '/about', '/contact'];
+const privatePaths = ['/account', '/wishlist', '/checkout', '/track-order', '/admin',
   ...['privacy', 'cookies', 'terms', 'delivery-returns'].map((s) => `/legal/${s}`)];
 const canonicalOrigin = process.env.NEXT_PUBLIC_SITE_URL || 'https://tawios.pl';
 const request = (pathname, options = {}) => fetch(new URL(pathname, origin), {
@@ -68,6 +68,37 @@ for (const locale of locales) {
     });
   }
 }
+// Verify server-rendered collection and subcategory results, including direct links before hydration.
+for (const locale of locales) {
+  await check(`Direct catalog entry /${locale}/shop`, async () => {
+    const response = await request(`/${locale}/shop`);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), `/${locale}/shop/everyday`);
+  });
+  await check(`Legacy order entry /${locale}/order`, async () => {
+    const response = await request(`/${locale}/order`);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), `/${locale}/checkout`);
+  });
+  for (const collection of ['everyday', 'elegant', 'trendy', 'sale']) {
+    const expected = products.filter((p) => collection === 'sale' ? p.previousPricePln > p.basePricePln : p.collection === collection);
+    const sections = collection === 'everyday' ? ['backpacks', 'bags', 'small-bags'] : collection === 'trendy' ? ['backpacks', 'bags', 'shoulder-bags'] : [];
+    for (const section of [null, ...sections]) {
+      const pathname = `/${locale}/shop/${collection}${section ? `?section=${section}` : ''}`;
+      await check(`Collection results ${pathname}`, async () => {
+        const html = await (await request(pathname)).text();
+        const selected = section ? expected.filter((p) => p.catalogSection === section) : expected;
+        assert.equal((html.match(/<article\b/g) || []).length, selected.length, 'Incorrect server-rendered collection result');
+        const lastProduct = html.lastIndexOf('</article>');
+        const description = html.indexOf('<section aria-labelledby="collection-description-title"');
+        const customForm = html.indexOf('id="shop-custom-name"');
+        assert(description > lastProduct, 'Collection description must follow products');
+        assert(customForm > description, 'Custom order form must follow collection description');
+        assert(!html.includes('Podgląd układu katalogu'), 'Preview notice must not appear in the storefront');
+      });
+    }
+  }
+}
 for (const pathname of internalPaths) await check(`Link ${pathname}`, async () => {
   const response = await request(pathname);
   assert([200, 307, 308].includes(response.status), `Broken internal link: HTTP ${response.status}`);
@@ -93,10 +124,18 @@ await check('Sitemap', async () => {
   assert(!xml.includes('tawios.example'));
 });
 await check('Query canonical', async () => {
-  for (const pathname of ['/pl/shop?category=backpacks', `/pl/product/${products[0].slug}?color=deep-plum`]) {
+  for (const pathname of ['/pl/shop/everyday?section=backpacks', `/pl/product/${products[0].slug}?color=deep-plum`]) {
     const html = await (await request(pathname)).text();
     assert.equal(tags(html, 'link').find((l) => l.rel === 'canonical')?.href, `${canonicalOrigin}${pathname.split('?')[0]}`);
   }
+});
+await check('Legacy catalog and workshop redirects', async () => {
+  for (const [pathname, destination] of [['/pl/cart', '/pl/shop/everyday'], ['/pl/shop?collection=trendy&category=crossbody', '/pl/shop/trendy?section=shoulder-bags'], ['/uk/workshops', '/uk/shop']]) {
+    const response = await request(pathname);
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), destination);
+  }
+  assert.equal((await request('/pl/shop/unknown')).status, 404);
 });
 if (demoMode) await check('Order API (demo only)', async () => {
   const input = { orderMode: 'request', locale: 'pl', displayCurrency: 'PLN',

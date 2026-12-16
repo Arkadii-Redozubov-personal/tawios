@@ -6,11 +6,12 @@ import { getStoreBackend, getStoreDb } from '@/server/firebase/admin';
 import { StoreSnapshotSchema } from '@/lib/store-validation';
 import type { StoreSnapshot } from '@/lib/types';
 import { HttpError } from '@/server/http';
-import { getProductCollections } from '@/lib/collections';
+import { migrateProductCatalog } from '@/lib/collections';
+import { getPreviewCatalog } from '@/server/data/catalog-preview';
 
 export const STORE_CACHE_TAG = 'tawios-store';
 export function getDemoSnapshot(): StoreSnapshot {
-  return { products: CATALOG_SEED, currencies: CURRENCIES_SEED, storeSettings: STORE_SETTINGS_SEED, revision: 0 };
+  return { products: process.env.CATALOG_PREVIEW === 'true' ? getPreviewCatalog() : CATALOG_SEED, currencies: CURRENCIES_SEED, storeSettings: STORE_SETTINGS_SEED, revision: 0 };
 }
 export async function readFirebaseStore(): Promise<StoreSnapshot> {
   const document = await getStoreDb().doc('store/catalog').get();
@@ -26,10 +27,11 @@ export async function getServerStore(): Promise<StoreSnapshot> {
 export async function getPublicStore(): Promise<StoreSnapshot> {
   const store = await getServerStore();
   return { ...store, products: store.products.filter((p) => p.status === 'published')
-    .map((product) => ({ ...product, collections: getProductCollections(product) })) };
+    .map(migrateProductCatalog) };
 }
 export async function saveFirebaseStore(input: StoreSnapshot): Promise<StoreSnapshot> {
   const next = StoreSnapshotSchema.parse(input);
+  if (next.products.some((product) => product.previewOnly)) throw new HttpError(400, 'PREVIEW_PRODUCTS_NOT_ALLOWED');
   const db = getStoreDb();
   const ref = db.doc('store/catalog');
   return db.runTransaction(async (transaction) => {

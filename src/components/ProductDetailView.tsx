@@ -7,11 +7,8 @@ import { useRouter } from 'next/navigation';
 import {
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Heart,
   ImageOff,
-  LayoutGrid,
   Minus,
   Plus,
   ShoppingBag,
@@ -21,6 +18,9 @@ import { resolveProductVariant } from '@/server/services/catalog-service';
 import { formatDisplayPrice } from '@/lib/currency';
 import type { Locale } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
+import { catalogHref, getProductCollection } from '@/lib/collections';
+import { CATALOG_COPY } from '@/i18n/catalog-copy';
+import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard } from '@/components/ProductCard';
@@ -36,7 +36,7 @@ interface ProductDetailViewProps {
 
 /**
  * Monochrome PDP blending 105.Store + Mauri Cosmetics:
- * - Top breadcrumb + 105.Store Prev / Catalog Grid / Next controls
+ * - Top breadcrumb with a collection return link
  * - Sticky Left Gallery (Mauri vertical thumbnails + 105.Store portrait main frame & hover arrows)
  * - Right Buy Box (Mauri stock/SKU row, crisp title, 105.Store photo swatches,
  *   Mauri single-row price + borderless stepper, dual CTAs + Wishlist heart, hairline accordions)
@@ -62,8 +62,10 @@ export function ProductDetailView({
   } = useStore();
   const buyBoxRef = useRef<HTMLDivElement>(null);
 
-  const published = products.filter((p) => p.status === 'published');
   const product = products.find((p) => p.slug === slug);
+  const collection = product ? getProductCollection(product) : undefined;
+  const published = products.filter((p) => p.status === 'published' && collection && getProductCollection(p) === collection);
+  const collectionHref = catalogHref(locale, { collection });
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     initialColorId || product?.variants[0]?.id || ''
@@ -106,7 +108,7 @@ export function ProductDetailView({
           {dict.shop.emptyTitle}
         </h1>
         <Link
-          href={`/${locale}/shop`}
+          href={collectionHref}
           className="inline-block px-7 py-3 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
         >
           {dict.cart.goToShop}
@@ -122,14 +124,6 @@ export function ProductDetailView({
   const colorName = resolveTranslation(variant.colorName, locale);
   const primaryImage = images[0];
   const liked = isWishlisted(product.id, variant.id);
-
-  const currentIdx = published.findIndex((p) => p.id === product.id);
-  const prevModel =
-    currentIdx >= 0
-      ? published[(currentIdx - 1 + published.length) % published.length]
-      : undefined;
-  const nextModel =
-    currentIdx >= 0 ? published[(currentIdx + 1) % published.length] : undefined;
 
   const relatedProducts = published
     .filter((p) => p.id !== product.id)
@@ -183,7 +177,7 @@ export function ProductDetailView({
   }
 
   function handleAddToBag() {
-    if (!product) return;
+    if (!product || product.previewOnly || !variant.available) return;
     addToCart(product.id, product.slug, variant.id, quantity);
     setJustAdded(true);
     setCartOpen(true);
@@ -197,7 +191,7 @@ export function ProductDetailView({
   }
 
   function handleQuickRequest() {
-    if (!product) return;
+    if (!product || product.previewOnly || !variant.available) return;
     addToCart(product.id, product.slug, variant.id, quantity);
     router.push(`/${locale}/checkout?mode=request`);
   }
@@ -205,53 +199,23 @@ export function ProductDetailView({
   return (
     <div className="bg-white pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-9">
-        {/* Top Breadcrumb + 105.Store Prev / Grid / Next Model Navigation */}
+        {/* Product breadcrumb */}
         <nav
           aria-label="Breadcrumb"
           className="mb-8 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#777777]"
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 max-w-full">
             <Link href={`/${locale}`} className="hover:text-[#111111] transition-colors">
               {dict.product.breadcrumbHome}
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href={`/${locale}/shop`} className="hover:text-[#111111] transition-colors">
-              {dict.product.breadcrumbShop}
+            <Link href={collectionHref} className="hover:text-[#111111] transition-colors">
+              {collection?.toUpperCase() ?? dict.product.breadcrumbShop}
             </Link>
             <span aria-hidden="true">/</span>
             <span className="text-[#111111] font-semibold truncate">{name}</span>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] p-0.5 shrink-0">
-            {prevModel && (
-              <Link
-                href={`/${locale}/product/${prevModel.slug}`}
-                aria-label={`${dict.product.prevModel}: ${resolveTranslation(prevModel.name, locale)}`}
-                title={resolveTranslation(prevModel.name, locale)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[#111111] hover:bg-white transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" strokeWidth={1.7} />
-              </Link>
-            )}
-            <Link
-              href={`/${locale}/shop`}
-              aria-label={dict.product.backToCatalog}
-              title={dict.product.backToCatalog}
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[#111111] hover:bg-white transition-colors"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.7} />
-            </Link>
-            {nextModel && (
-              <Link
-                href={`/${locale}/product/${nextModel.slug}`}
-                aria-label={`${dict.product.nextModel}: ${resolveTranslation(nextModel.name, locale)}`}
-                title={resolveTranslation(nextModel.name, locale)}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[#111111] hover:bg-white transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" strokeWidth={1.7} />
-              </Link>
-            )}
-          </div>
         </nav>
 
         {/* Main 54 / 46 Hybrid Split (Sticky Left Gallery + Clean Right Buy Box) */}
@@ -358,6 +322,7 @@ export function ProductDetailView({
               <div className="flex items-center justify-between gap-4 pt-1">
                 <PriceDisplay
                   basePricePln={product.basePricePln}
+                  previousPricePln={product.previousPricePln}
                   locale={locale}
                   dict={dict}
                   size="lg"
@@ -389,12 +354,19 @@ export function ProductDetailView({
                 </div>
               </div>
 
+              {product.previewOnly && <div className="text-sm text-[#666] border border-[#ddd] rounded-lg p-4 space-y-2">
+                <p>{CATALOG_COPY[locale].previewProduct}</p>
+                {CATALOG_REFERENCE_PHOTOS[product.slug] && <a className="underline" href={CATALOG_REFERENCE_PHOTOS[product.slug]!.source} target="_blank" rel="noopener noreferrer">
+                  {CATALOG_REFERENCE_PHOTOS[product.slug]!.credit} · {CATALOG_COPY[locale].source}
+                </a>}
+              </div>}
               {/* Mauri Dual Action Row + 105.Store Wishlist Heart */}
               <div className="space-y-3">
                 <div className="flex items-stretch gap-2.5">
                   <button
                     type="button"
                     onClick={handleAddToBag}
+                    disabled={product.previewOnly || !variant.available}
                     className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
                   >
                     {justAdded ? (
@@ -434,6 +406,7 @@ export function ProductDetailView({
                 <button
                   type="button"
                   onClick={handleQuickRequest}
+                  disabled={product.previewOnly || !variant.available}
                   className="w-full py-3.5 rounded-full border border-[#111111] bg-white hover:bg-[#111111] hover:text-white text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] transition-colors"
                 >
                   {dict.product.quickRequest}
@@ -718,7 +691,7 @@ export function ProductDetailView({
 
       {/* Matte Black Sticky Bottom Quick-Buy Bar */}
       {showStickyBar && (
-        <div className="fixed inset-x-0 bottom-0 z-30 bg-[#0B0B0B]/95 backdrop-blur-md text-white border-t border-white/12 shadow-xl">
+        <div className="fixed inset-x-0 bottom-0 z-30 bg-[#0B0B0B]/95 backdrop-blur-md text-white border-t border-white/12 shadow-xl pb-[env(safe-area-inset-bottom)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               {primaryImage && (
@@ -759,7 +732,8 @@ export function ProductDetailView({
               <button
                 type="button"
                 onClick={handleAddToBag}
-                className="px-6 sm:px-7 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-[#111111] text-xs font-bold uppercase tracking-[0.16em] transition-colors"
+                    disabled={product.previewOnly || !variant.available}
+                className="min-h-11 px-4 sm:px-7 py-2.5 rounded-full bg-white hover:bg-[#E5E5E5] text-[#111111] text-xs font-bold uppercase tracking-[0.16em] transition-colors"
               >
                 {dict.product.stickyAdd}
               </button>

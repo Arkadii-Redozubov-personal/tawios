@@ -1,5 +1,5 @@
 import type { Product, StoreSettings } from '@/lib/types';
-import { getProductCollections } from '@/lib/collections';
+import { migrateProductCatalog } from '@/lib/collections';
 
 export const STORE_SETTINGS_SEED: StoreSettings = {
   instagramUrl: 'https://www.instagram.com/_tawios_/',
@@ -1731,7 +1731,5 @@ const CATALOG_MODELS: Product[] = [
   },
 ];
 
-export const CATALOG_SEED: Product[] = CATALOG_MODELS.map((product) => ({
-  ...product, collections: getProductCollections(product),
-}));
+export const CATALOG_SEED: Product[] = CATALOG_MODELS.map(migrateProductCatalog);
 

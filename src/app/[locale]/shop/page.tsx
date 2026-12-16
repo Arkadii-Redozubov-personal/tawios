@@ -1,45 +1,23 @@
-import React from 'react';
-import type { Metadata } from 'next';
-import { pageMetadata } from '@/lib/seo';
-import { DEFAULT_LOCALE, isValidLocale } from '@/i18n/config';
-import { getDictionary } from '@/i18n';
-import { ShopCatalogView } from '@/components/ShopCatalogView';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { isValidLocale } from '@/i18n/config';
+import { catalogHref, isCatalogCollection, COLLECTION_SECTIONS } from '@/lib/collections';
+import type { CatalogSection } from '@/lib/types';
 
-// These pages read searchParams and must never use on-demand static rendering.
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: {
+// The catalog opens directly on EVERYDAY. Keep old shared filter URLs working.
+export default async function ShopPage({ params, searchParams }: {
   params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale: raw } = await params;
-  if (!isValidLocale(raw)) return {};
-  const locale = raw;
-  const dict = getDictionary(locale);
-  return pageMetadata({
-    locale, path: '/shop',
-    title: `${dict.shop.title} — TAWIOS`,
-    description: dict.shop.subtitle,
-  });
-}
-
-export default async function ShopPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; collection?: string }>;
+  searchParams: Promise<{ collection?: string; category?: string; section?: string }>;
 }) {
-  const { locale: raw } = await params;
-  const { category, collection } = await searchParams;
-  const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
-  const dict = getDictionary(locale);
-
-  return (
-    <ShopCatalogView
-      locale={locale}
-      dict={dict}
-      initialCategory={category}
-      initialCollection={collection}
-    />
-  );
+  const { locale } = await params;
+  if (!isValidLocale(locale)) notFound();
+  const query = await searchParams;
+  const collection = isCatalogCollection(query.collection) ? query.collection : 'everyday';
+  const legacySection: CatalogSection | undefined = query.category === 'backpacks' ? 'backpacks' :
+    query.category === 'crossbody' ? (collection === 'everyday' ? 'small-bags' : 'shoulder-bags') :
+    query.category && query.category !== 'all' ? 'bags' : undefined;
+  const section = COLLECTION_SECTIONS[collection].find((id) => id === query.section) ??
+    (legacySection && COLLECTION_SECTIONS[collection].includes(legacySection) ? legacySection : undefined);
+  permanentRedirect(catalogHref(locale, { collection, section }));
 }

@@ -28,7 +28,7 @@ export const en: Dictionary = {
   },
   nav: {
     home: 'Home',
-    shop: 'Catalog',
+    shop: 'Collections',
     workshops: 'Workshops',
     about: 'About',
     trackOrder: 'Track Order',
@@ -40,7 +40,7 @@ export const en: Dictionary = {
     search: 'Search',
     searchPlaceholder: 'Search bag model, textile, or shade...',
     searchEmpty: 'No bags matched your search query.',
-    searchViewAll: 'Browse full catalog',
+    searchViewAll: 'Browse all collections',
     searchResultsHint: 'Matching models',
     languageLabel: 'Site language',
     currencyLabel: 'Currency',
@@ -61,7 +61,7 @@ export const en: Dictionary = {
     heroTitle: 'Handcrafted non-leather textile bags',
     heroSubtitle:
       'Small-batch tailoring in quilted velvet, brushed suede-feel cloth, curly bouclé, and woven botanical tapestries.',
-    ctaShop: 'Shop Collection',
+    ctaShop: 'Explore collections',
     ctaWorkshops: 'Workshops',
     heroLookLabels: ['Quilted Classics', 'Soft Slings', 'Woven Backpacks'],
     heroShowcaseLabel: 'Studio Collection',
@@ -80,7 +80,7 @@ export const en: Dictionary = {
       },
     ],
     categoriesTitle: 'Explore by Silhouette',
-    categoriesAction: 'All Models',
+    categoriesAction: 'All collections',
     featuredTitle: 'Bestsellers',
     featuredAction: 'View All',
     atelierTitle: 'Textiles led by touch and structure',
@@ -103,7 +103,7 @@ export const en: Dictionary = {
     workshopsBandCta: 'Explore Workshops',
     faqTitle: 'Questions and answers',
     faqSubtitle:
-      'Essential answers on our non-leather fabrics, PLN pricing, custom color requests, and upcoming workshops.',
+      'Essential answers on our non-leather fabrics, PLN pricing, custom colours and placing an order.',
     faqCta: 'Ask a Question',
     faqItems: [
       {
@@ -119,8 +119,8 @@ export const en: Dictionary = {
         a: 'Yes, selected models support bespoke color requests. Use the consultation form below or click Buy in 1 click on any product page.',
       },
       {
-        q: 'When will bag-making workshops open?',
-        a: 'Our educational section is currently in preparation. Leave your email and preferred format on the Workshops page to be notified first.',
+        q: 'How do I place an order?',
+        a: 'Choose a model and colour in the catalog, add the bag to your cart and submit your order. For help choosing, use the form below or the Place an order page.',
       },
     ],
     instagramTitle: 'Our Instagram',
@@ -128,12 +128,12 @@ export const en: Dictionary = {
       'Follow studio updates, fresh textile colorways, and sewing moments on @_tawios_.',
     instagramCta: 'Visit @_tawios_',
     instagramTileAlts: [
-      'TAWIOS black quilted flap bag with gold hardware',
-      'TAWIOS terracotta suede-feel sling bag styled with silk scarf',
-      'TAWIOS warm sand dome backpack outdoors',
-      'TAWIOS scrunchie-strap crescent hobo bag in hand',
-      'TAWIOS cobalt blue structured belt bag on cafe table',
-      'TAWIOS handmade beaded rose craft strap buckle',
+      'Model holding a TAWIOS floral bag',
+      'TAWIOS terracotta sling bag worn crossbody',
+      'TAWIOS sand backpack on a walk',
+      'Patterned TAWIOS hobo bag in a city outfit',
+      'TAWIOS cobalt belt bag at a cafe table',
+      'TAWIOS brown ring backpack worn on the back',
     ],
     consultTitle: 'Looking for a custom color combination?',
     consultSubtitle:
@@ -193,10 +193,10 @@ export const en: Dictionary = {
   },
   product: {
     breadcrumbHome: 'Home',
-    breadcrumbShop: 'Catalog',
+    breadcrumbShop: 'Collections',
     prevModel: 'Previous model',
     nextModel: 'Next model',
-    backToCatalog: 'Back to catalog',
+    backToCatalog: 'Back to collections',
     tabPhotos: 'Photos',
     tabSilhouette: 'Scale',
     silhouetteShowHint: 'Scale',
@@ -276,7 +276,7 @@ export const en: Dictionary = {
     emptyTitle: 'Your bag is empty',
     emptySubtitle:
       'Choose a model and color variant from the catalog to begin your order.',
-    goToShop: 'Open Catalog',
+    goToShop: 'Explore collections',
     quantity: 'Quantity',
     remove: 'Remove',
     colorLabel: 'Color:',
@@ -326,7 +326,7 @@ export const en: Dictionary = {
     successDetails:
       'Your selected bag, textile colorway, quantity, and base PLN total have been saved and are also accessible in your Customer Profile.',
     viewInAdmin: 'View in Account',
-    backToShop: 'Return to Catalog',
+    backToShop: 'Return to collections',
   },
   workshops: {
     title: 'Textile Bag Workshops',
@@ -376,7 +376,7 @@ export const en: Dictionary = {
       'Whenever a woman puts on one of my bags and writes back with genuine joy and gratitude, I feel truly happy and inspired to keep sewing for you. Every detail matters.',
     bannerTitle: 'Your unique bag is closer than it seems',
     bannerSubtitle: 'from quilted classics to soft everyday slings and backpacks',
-    bannerCta: 'Explore Catalog',
+    bannerCta: 'Explore collections',
     storyEyebrow: 'Story & materials —',
     storyHeading: 'Sewn by hand, led by material honesty',
     storyBody1:
@@ -409,7 +409,7 @@ export const en: Dictionary = {
   contact: {
     title: 'Contact',
     subtitle:
-      'Reach out regarding custom textile colorways, model availability, or upcoming workshops.',
+      'Reach out regarding custom textile colours, model availability, or an individual order.',
     instagramCardTitle: 'Official TAWIOS Instagram',
     instagramCardBody:
       'Explore studio stories, message via Direct, and see new fabric editions first on @_tawios_.',

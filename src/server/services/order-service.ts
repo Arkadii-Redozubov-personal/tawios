@@ -34,7 +34,7 @@ export function createDemoOrderSnapshot(
 
   for (const line of input.items) {
     const product = catalog.find((p) => p.id === line.productId);
-    if (!product) {
+    if (!product || product.previewOnly) {
       return {
         ok: false,
         code: 'INVALID_ITEM',
@@ -101,6 +101,7 @@ export function createDemoOrderSnapshot(
     orderNumber: `TW-DEMO-${randomSuffix}`,
     createdAt: nowIso,
     orderMode: input.orderMode,
+    paymentMethod: input.paymentMethod,
     paymentMethodDemo:
       input.orderMode === 'online_demo'
         ? (input.paymentMethodDemo ?? 'card')

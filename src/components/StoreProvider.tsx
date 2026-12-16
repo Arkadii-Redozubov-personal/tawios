@@ -1,6 +1,8 @@
 'use client';
 
+import { migrateProductCatalog } from '@/lib/collections';
 import { serializeStoreContent } from '@/lib/store-content';
+import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
 
 import React, {
   createContext,
@@ -126,6 +128,10 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
   const auth = useFirebaseAuth();
   const router = useRouter();
   const initial = initialSnapshot ?? { products: CATALOG_SEED, currencies: CURRENCIES_SEED, storeSettings: STORE_SETTINGS_SEED, revision: 0 };
+  const previewNames = useRef(new Map(initial.products.filter((product) => product.previewOnly).map((product) => [product.id, product.name])));
+  const bundledReferences = useRef(new Map(initial.products.filter((product) => product.previewOnly && CATALOG_REFERENCE_PHOTOS[product.slug]).map((product) => [product.id, product])));
+  const previewMode = initial.products.some((p) => p.previewOnly);
+  const storageKey = previewMode ? 'tawios_catalog_preview_v1' : STORAGE_KEY;
   const [baseSnapshot, setBaseSnapshot] = useState(initial);
   const [remoteSaving, setRemoteSaving] = useState(false);
   const [remoteError, setRemoteError] = useState('');
@@ -152,11 +158,14 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
   useEffect(() => {
     if (adminMode) { setIsHydrated(true); return; }
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey);
       if (raw) {
         const parsed = JSON.parse(raw) as PersistedState;
         if (backend === 'demo' && Array.isArray(parsed.products) && parsed.products.length > 0) {
-          setProducts(parsed.products);
+          // Refresh bundled non-orderable references after photo/copy edits; preserve customer state.
+          setProducts(parsed.products.map((product) => migrateProductCatalog(
+            product.previewOnly && bundledReferences.current.has(product.id) ? bundledReferences.current.get(product.id)! :
+              product.previewOnly && previewNames.current.has(product.id) ? { ...product, name: previewNames.current.get(product.id)! } : product)));
         }
         if (backend === 'demo' && Array.isArray(parsed.currencies) && parsed.currencies.length > 0) {
           setCurrencies(parsed.currencies);
@@ -209,7 +218,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     } finally {
       setIsHydrated(true);
     }
-  }, [backend, adminMode]);
+  }, [backend, adminMode, storageKey]);
 
   useEffect(() => {
     if (!isHydrated || adminMode) return;
@@ -222,12 +231,13 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
         recentlyViewed,
         bannerDismissed,
       };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      window.localStorage.setItem(storageKey, JSON.stringify(payload));
     } catch {
       // Ignore storage quota errors
     }
   }, [
     isHydrated,
+    storageKey,
     adminMode,
     backend,
     products,
@@ -268,10 +278,11 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
       if (!token) throw new Error('AUTH_REQUIRED');
       const response = await fetch('/api/v1/admin/store', {
         method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ products, currencies, storeSettings, revision: baseSnapshot.revision }),
+        body: JSON.stringify({ products: products.map(migrateProductCatalog), currencies, storeSettings, revision: baseSnapshot.revision }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'SAVE_FAILED');
+      setProducts(data.store.products);
       setBaseSnapshot(data.store);
       router.refresh();
     } catch (error) { setRemoteError(error instanceof Error ? error.message : 'SAVE_FAILED'); }
@@ -309,6 +320,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
 
   const addToCart = useCallback(
     (productId: string, slug: string, variantId: string, qty = 1) => {
+      if (products.find((p) => p.id === productId)?.previewOnly) return;
       const safeQty = Math.min(10, Math.max(1, Math.round(qty)));
       setCart((prev) => {
         const existingIndex = prev.findIndex(
@@ -324,7 +336,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
         return [...prev, { productId, slug, variantId, quantity: safeQty }];
       });
     },
-    []
+    [products]
   );
 
   const updateCartQty = useCallback(
@@ -550,7 +562,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
   }, []);
 
   const resetDemoData = useCallback(() => {
-    setProducts(CATALOG_SEED);
+    setProducts(initial.products);
     setCurrencies(CURRENCIES_SEED);
     setActiveCurrencyCodeState('PLN');
     setCart([]);
@@ -561,11 +573,11 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     setStoreSettings(STORE_SETTINGS_SEED);
     setBannerDismissed(false);
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(storageKey);
     } catch {
       // ignore
     }
-  }, []);
+  }, [initial.products, storageKey]);
 
   const accountVisible = backend === 'demo' || adminMode || accountUid === (user?.uid ?? null);
   const value = useMemo<StoreContextValue>(

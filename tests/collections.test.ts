@@ -1,49 +1,83 @@
 import { describe, expect, it } from 'vitest';
-import { catalogHref, filterCollectionProducts, getProductCollections, isProductCollection } from '@/lib/collections';
+import { catalogHref, filterCollectionProducts, getProductCollection, getProductCollections, getProductSection, isCatalogCollection, migrateProductCatalog, COLLECTION_SECTIONS } from '@/lib/collections';
 import { ProductSchema } from '@/lib/store-validation';
 import { CATALOG_SEED } from '@/server/data/catalog-seed';
+import { getPreviewCatalog } from '@/server/data/catalog-preview';
+import { createDemoOrderSnapshot } from '@/server/services/order-service';
 
-describe('Style collections and existing catalog compatibility', () => {
-  it('classifies existing Firestore records without requiring a database write', () => {
-    for (const product of CATALOG_SEED) {
-      const { collections, ...legacy } = product;
-      expect(ProductSchema.safeParse(legacy).success).toBe(true);
-      expect(getProductCollections(legacy)).toEqual(collections);
-      expect(collections?.length).toBeGreaterThan(0);
-    }
-    expect(getProductCollections({ slug: 'new-model' })).toEqual([]);
+describe('Collection-first catalog', () => {
+  it('migrates legacy multi-selections to one collection without losing model data', () => {
+    const { collection, catalogSection, ...legacy } = CATALOG_SEED[0]!;
+    void collection; void catalogSection;
+    legacy.collections = ['everyday', 'elegant'];
+    const migrated = migrateProductCatalog(ProductSchema.parse(legacy));
+    expect(migrated.collection).toBe('elegant');
+    expect(migrated.collections).toEqual(['elegant']);
+    expect(migrated.variants).toEqual(legacy.variants);
+    expect(migrated.basePricePln).toBe(legacy.basePricePln);
+    expect(migrateProductCatalog(migrated)).toEqual(migrated);
+    expect(legacy.collections).toEqual(['everyday', 'elegant']);
   });
-
-  it('respects manual reassignment and an intentionally empty collection selection', () => {
+  it('keeps the three primary collections disjoint and hides drafts', () => {
+    const grouped = ['everyday', 'elegant', 'trendy'].flatMap((collection) =>
+      filterCollectionProducts(CATALOG_SEED, { collection: collection as 'everyday' | 'elegant' | 'trendy' }));
+    expect(grouped).toHaveLength(8);
+    expect(new Set(grouped.map((p) => p.id)).size).toBe(8);
+    expect(grouped.every((p) => p.status === 'published')).toBe(true);
+    expect(getProductCollections(CATALOG_SEED[0]!)).toEqual(['elegant']);
+  });
+  it('respects manual reassignment and validates collection-specific sections', () => {
     const original = CATALOG_SEED[0]!;
-    const reassigned = ProductSchema.parse({ ...original, collections: ['trendy'] });
+    const reassigned = ProductSchema.parse({ ...original, collection: 'trendy', collections: ['trendy'], catalogSection: 'shoulder-bags' });
     expect(filterCollectionProducts([reassigned], { collection: 'elegant' })).toEqual([]);
-    expect(filterCollectionProducts([reassigned], { collection: 'trendy' })).toHaveLength(1);
-    const removed = ProductSchema.parse({ ...original, collections: [] });
-    expect(getProductCollections(removed)).toEqual([]);
-    expect(filterCollectionProducts([removed], { collection: 'everyday' })).toEqual([]);
-    expect(filterCollectionProducts([removed])).toHaveLength(1);
-    expect(ProductSchema.safeParse({ ...original, collections: ['trendy', 'trendy'] }).success).toBe(false);
-    expect(ProductSchema.safeParse({ ...original, collections: ['invented'] }).success).toBe(false);
+    expect(filterCollectionProducts([reassigned], { collection: 'trendy', section: 'shoulder-bags' })).toHaveLength(1);
+    expect(ProductSchema.safeParse({ ...reassigned, catalogSection: 'small-bags' }).success).toBe(false);
+    expect(ProductSchema.safeParse({ ...original, catalogSection: 'bags' }).success).toBe(false);
+    expect(ProductSchema.safeParse({ ...original, collections: ['elegant', 'trendy'] }).success).toBe(false);
+    expect(ProductSchema.safeParse({ ...reassigned, catalogSection: undefined }).success).toBe(false);
   });
-
-  it('combines style and silhouette filters while keeping unpublished models hidden', () => {
-    const everyday = filterCollectionProducts(CATALOG_SEED, { collection: 'everyday' });
-    expect(everyday.some((p) => p.slug === 'suede-sling-bag')).toBe(true);
-    expect(everyday.some((p) => p.status === 'draft')).toBe(false);
-    const elegantBackpacks = filterCollectionProducts(CATALOG_SEED, { collection: 'elegant', category: 'backpacks' });
-    expect(elegantBackpacks).toEqual([]);
-    const trendyCrossbody = filterCollectionProducts(CATALOG_SEED, { collection: 'trendy', category: 'crossbody' });
-    expect(trendyCrossbody.map((p) => p.slug).sort()).toEqual(['colorblock-saddle-bag', 'round-crossbody-bag']);
-    expect(filterCollectionProducts(CATALOG_SEED, { collection: 'all', category: 'all' })).toHaveLength(8);
+  it('keeps explicit legacy opt-outs and does not invent an assignment for unknown models', () => {
+    expect(getProductCollection({ slug: 'quilted-flap-bag', collections: [] })).toBeUndefined();
+    expect(getProductCollection({ slug: 'new-model' })).toBeUndefined();
+    expect(getProductCollection({ slug: 'quilted-flap-bag', collections: ['trendy'] })).toBe('trendy');
   });
-
-  it('keeps both filters in shareable localized URLs and removes cleared filters', () => {
-    expect(catalogHref('pl', { collection: 'trendy', category: 'crossbody' }))
-      .toBe('/pl/shop?collection=trendy&category=crossbody');
-    expect(catalogHref('de', { collection: 'elegant', category: 'all' })).toBe('/de/shop?collection=elegant');
-    expect(catalogHref('uk', { collection: 'all', category: 'all' })).toBe('/uk/shop');
-    expect(isProductCollection(['trendy'])).toBe(false);
-    expect(isProductCollection('unexpected')).toBe(false);
+  it('includes SALE products in their primary collection and uses the existing current price', () => {
+    const product = { ...CATALOG_SEED[0]!, previousPricePln: 500 };
+    expect(ProductSchema.safeParse(product).success).toBe(true);
+    expect(filterCollectionProducts([product], { collection: 'sale' })).toHaveLength(1);
+    expect(filterCollectionProducts([product], { collection: 'elegant' })).toHaveLength(1);
+    expect(ProductSchema.safeParse({ ...product, previousPricePln: product.basePricePln }).success).toBe(false);
+    const order = createDemoOrderSnapshot({ orderMode: 'request', locale: 'pl', displayCurrency: 'PLN',
+      customer: { fullName: 'Test User', email: 'test@example.com', phone: '123456789' },
+      items: [{ productId: product.id, variantId: product.variants[0]!.id, quantity: 2 }] }, [product]);
+    expect(order.ok && order.order.baseTotalPln).toBe(product.basePricePln * 2);
+    expect(filterCollectionProducts(CATALOG_SEED, { collection: 'sale' })).toEqual([]);
+  });
+  it('creates localized URLs and drops incompatible subcategories on a collection switch', () => {
+    expect(catalogHref('pl', { collection: 'trendy', section: 'shoulder-bags' })).toBe('/pl/shop/trendy?section=shoulder-bags');
+    expect(catalogHref('de', { collection: 'elegant', section: 'backpacks' })).toBe('/de/shop/elegant');
+    expect(catalogHref('uk')).toBe('/uk/shop');
+    expect(isCatalogCollection(['trendy'])).toBe(false);
+    expect(isCatalogCollection('unexpected')).toBe(false);
+    expect(isCatalogCollection('sale')).toBe(true);
+  });
+  it('fills all preview sections without adding demonstration products to the real seed', () => {
+    const preview = getPreviewCatalog();
+    expect(preview.every((p) => ProductSchema.safeParse(p).success)).toBe(true);
+    for (const collection of ['everyday', 'trendy'] as const) for (const section of COLLECTION_SECTIONS[collection]) {
+      const products = filterCollectionProducts(preview, { collection, section });
+      expect(products.length).toBeGreaterThan(0);
+      expect(products.every((p) => getProductSection(p) === section)).toBe(true);
+    }
+    expect(preview.filter((p) => p.previewOnly)).toHaveLength(3);
+    expect(CATALOG_SEED.some((p) => p.previewOnly || p.previousPricePln)).toBe(false);
+  });
+  it('rejects reference products in checkout even when directly supplied to the server', () => {
+    const catalog = getPreviewCatalog();
+    const product = catalog.find((p) => p.previewOnly)!;
+    const result = createDemoOrderSnapshot({ orderMode: 'request', locale: 'pl', displayCurrency: 'PLN',
+      customer: { fullName: 'Test User', email: 'test@example.com', phone: '123456789' },
+      items: [{ productId: product.id, variantId: product.variants[0]!.id, quantity: 1 }] }, catalog);
+    expect(result.ok).toBe(false);
   });
 });
