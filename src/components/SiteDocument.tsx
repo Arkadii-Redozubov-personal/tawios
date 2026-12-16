@@ -1,15 +1,19 @@
-import { Bona_Nova, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/styles/globals.css';
 import { StoreProvider } from '@/components/StoreProvider';
 import type { Locale, StoreBackend, StoreSnapshot } from '@/lib/types';
 import { FirebaseAuthProvider } from './FirebaseAuthProvider';
 
-const bonaNova = Bona_Nova({
-  subsets: ['latin', 'latin-ext', 'cyrillic'], weight: ['400', '700'],
-  style: ['normal', 'italic'], variable: '--font-bona-nova', display: 'swap',
+const bonaNova = localFont({
+  src: [
+    { path: '../styles/fonts/BonaNova-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../styles/fonts/BonaNova-Bold.woff2', weight: '700', style: 'normal' },
+    { path: '../styles/fonts/BonaNova-Italic.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-bona-nova', display: 'swap',
 });
-const manrope = Manrope({
-  subsets: ['latin', 'latin-ext', 'cyrillic'], weight: ['400', '500', '600', '700'],
+const manrope = localFont({
+  src: '../styles/fonts/Manrope-Variable.woff2', weight: '200 800',
   variable: '--font-manrope', display: 'swap',
 });
 
