@@ -408,3 +408,15 @@ Validation: lint, typecheck, diff checks and production build passed. Browser ch
 ## Release scope — 16 December 2026
 
 The requested main-branch release includes the reviewed storefront, catalog/admin catalog fields, standard checkout, mobile refinements and photo references. Incomplete extended order-management API/types/status work is preserved locally and excluded from this release. The released order status model remains compatible with the existing management UI. Payment selection records a preference only; a live payment gateway is not connected. Reference products remain isolated to the local preview and no production Firebase catalog migration is part of the git push.
+
+## 16 December 2026 — Netlify review catalog parity
+
+Enabled `NEXT_PUBLIC_CATALOG_PREVIEW` in Netlify's production build context at the user's request to show the same review catalog online. Public Firebase reads apply the read-only preview overlay, and reference product pages resolve through the same public catalog. Admin APIs and order calculations continue reading the original Firebase records. No catalog, price or order documents are migrated by this change.
+
+Firebase sessions retain the normal cart/wishlist storage key when examples are displayed; only the isolated local demo uses the separate preview storage key.
+
+The overlay adds the two licensed evening references and the client-photo hobo example, plus fallback SALE previous prices for two existing products. It preserves current owner names, prices, discounts and assignments; repeated application does not duplicate products. A published real hobo suppresses the example duplicate, and references remain available if an underlying template is removed. Reference models cannot be purchased, remain noindex and are excluded from the sitemap. The review flag can be disabled for the final store launch.
+
+Validation: 54 unit tests passed. All 12 Firebase emulator integration tests passed, including unchanged owner catalog reads, successful admin saves while the review overlay is enabled and rejection of reference orders without creating order records. Only the local `demo-tawios` emulator was written during testing.
+
+The exact staged release also passed lint, typecheck and a production build with the Netlify review flag. Running that compiled build without the flag in the runtime environment still exposed 11 products, confirming the build-time flag is retained. The local production HTTP audit checked 108 pages, 108 internal links and 44 image references with no failures.

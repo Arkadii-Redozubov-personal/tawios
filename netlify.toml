@@ -8,3 +8,8 @@
 
 # Netlify detects Next.js and installs its OpenNext adapter automatically.
 # Set credentials in Netlify environment variables, never in this file.
+
+[context.production.environment]
+  # Client review: show reference models and sample SALE prices without changing Firebase.
+  # Set to "false" for the final store launch after the review catalog is approved.
+  NEXT_PUBLIC_CATALOG_PREVIEW = "true"

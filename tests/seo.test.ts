@@ -88,6 +88,15 @@ describe('Multilingual SEO and demo indexing policy', () => {
     expect(getPublishedProducts([draft])).toEqual([]);
   });
 
+  it('excludes reference products from the sitemap even with the deployed review flag enabled', async () => {
+    vi.stubEnv('STORE_BACKEND', 'demo');
+    vi.stubEnv('SITE_INDEXABLE', 'true');
+    vi.stubEnv('NEXT_PUBLIC_CATALOG_PREVIEW', 'true');
+    const entries = await sitemap();
+    expect(entries.some((entry) => entry.url.includes('/product/preview-'))).toBe(false);
+    expect(entries).toHaveLength(LOCALES.length * (7 + getPublishedProducts().length));
+  });
+
   it('escapes script-closing text while preserving the original JSON value', () => {
     const payload = { name: '</script><script>alert(1)</script>' };
     const serialized = serializeJsonLd(payload);

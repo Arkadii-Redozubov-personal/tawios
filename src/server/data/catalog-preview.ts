@@ -3,13 +3,14 @@ import { migrateProductCatalog } from '@/lib/collections';
 import { CATALOG_SEED } from './catalog-seed';
 import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
 
-// Never seeded to Firestore. These examples exist only in the explicitly enabled demo preview.
-export function getPreviewCatalog(): Product[] {
-  const products = CATALOG_SEED.map(migrateProductCatalog);
-  const template = products.find((p) => p.slug === 'quilted-flap-bag')!;
+// Read-only presentation overlay: never write these examples or sample discounts to Firestore.
+export function getPreviewCatalog(source: readonly Product[] = CATALOG_SEED): Product[] {
+  const products = source.map(migrateProductCatalog);
+  const template = products.find((p) => p.slug === 'quilted-flap-bag') ?? CATALOG_SEED.find((p) => p.slug === 'quilted-flap-bag')!;
   const example = (id: string, names: Product['name']): Product => ({
     ...template, id, slug: id, name: names, previewOnly: true, isDemoPrice: true,
     collection: 'elegant', collections: ['elegant'], status: 'published', featuredOrder: undefined,
+    catalogSection: undefined, previousPricePln: undefined,
     basePricePln: 250,
     seoTitle: undefined, seoDescription: undefined,
     shortDescription: { pl: 'Torebka wieczorowa na wyjątkowe okazje.', uk: 'Вечірня сумка для особливих нагод.', en: 'An evening bag for special occasions.', de: 'Eine Abendtasche für besondere Anlässe.' },
@@ -25,12 +26,20 @@ export function getPreviewCatalog(): Product[] {
     example('preview-evening-bag', { pl: 'Torebka wieczorowa z zapięciem', uk: 'Вечірня сумка із застібкою', en: 'Frame evening bag', de: 'Abendtasche mit Bügelverschluss' }),
   ];
   // Use existing studio photos for a second everyday bag; no invented dimensions or materials.
-  const large = products.find((p) => p.slug === 'crescent-hobo-bag')!;
-  additions.push({ ...large, id: 'preview-everyday-hobo', slug: 'preview-everyday-hobo',
+  const large = products.find((p) => p.slug === 'crescent-hobo-bag') ?? CATALOG_SEED.find((p) => p.slug === 'crescent-hobo-bag')!;
+  if (large.status !== 'published') additions.push({ ...large, id: 'preview-everyday-hobo', slug: 'preview-everyday-hobo',
     collection: 'everyday', collections: ['everyday'], catalogSection: 'bags', status: 'published', previewOnly: true,
+    previousPricePln: undefined,
     name: { pl: 'Torebka hobo', uk: 'Сумка хобо', en: 'Hobo bag', de: 'Hobo-Tasche' },
     variants: large.variants.map((v) => ({ ...v, available: false, sku: `PREVIEW-${v.sku}` })),
   });
-  return [...products.map((p) => p.slug === 'suede-sling-bag' ? { ...p, previousPricePln: 350 } :
-    p.slug === 'boucle-sling-bag' ? { ...p, previousPricePln: 380 } : p), ...additions];
+  const samplePrices: Record<string, number> = { 'suede-sling-bag': 350, 'boucle-sling-bag': 380 };
+  return [...products.map((p) => p.previousPricePln === undefined && (samplePrices[p.slug] ?? 0) > p.basePricePln
+    ? { ...p, previousPricePln: samplePrices[p.slug] } : p),
+    ...additions.filter((example) => !products.some((p) => p.id === example.id || p.slug === example.slug))];
+}
+
+export function isCatalogPreviewEnabled(): boolean {
+  // The public flag is intentionally compiled into Netlify's server bundle as well as the build.
+  return process.env.CATALOG_PREVIEW === 'true' || process.env.NEXT_PUBLIC_CATALOG_PREVIEW === 'true';
 }

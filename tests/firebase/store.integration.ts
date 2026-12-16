@@ -157,6 +157,27 @@ describe('Firebase authorization and store persistence', () => {
     reference.products[0]!.previewOnly = true;
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, reference))).status).toBe(400);
   });
+  it('shows review additions over Firebase without changing the owner catalog or accepting reference orders', async () => {
+    const before = await readFirebaseStore();
+    vi.stubEnv('NEXT_PUBLIC_CATALOG_PREVIEW', 'true');
+    try {
+      const publicStore = await getPublicStore();
+      const references = publicStore.products.filter((p) => p.previewOnly);
+      expect(references).toHaveLength(3);
+      expect(await readFirebaseStore()).toEqual(before);
+      const admin = await adminGet(request('admin/store', 'GET', ownerToken));
+      expect((await admin.json()).store).toEqual(before);
+      const count = (await getStoreDb().collection('orders').count().get()).data().count;
+      const reference = references[0]!;
+      const response = await orderPost(request('orders', 'POST', undefined, {
+        ...orderInput, items: [{ productId: reference.id, variantId: reference.variants[0]!.id, quantity: 1 }],
+      }, { 'Idempotency-Key': randomUUID() }));
+      expect(response.status).toBe(400);
+      expect((await getStoreDb().collection('orders').count().get()).data().count).toBe(count);
+      expect((await adminPut(request('admin/store', 'PUT', ownerToken, before))).status).toBe(200);
+      expect((await readFirebaseStore()).products).toEqual(before.products);
+    } finally { vi.stubEnv('NEXT_PUBLIC_CATALOG_PREVIEW', 'false'); }
+  });
   it('persists standard guest delivery details and payment preference without charging, and handles retries', async () => {
     const store = await readFirebaseStore();
     const product = store.products[0]!;

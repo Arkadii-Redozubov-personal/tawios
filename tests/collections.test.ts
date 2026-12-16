@@ -72,6 +72,32 @@ describe('Collection-first catalog', () => {
     expect(preview.filter((p) => p.previewOnly)).toHaveLength(3);
     expect(CATALOG_SEED.some((p) => p.previewOnly || p.previousPricePln)).toBe(false);
   });
+  it('overlays owner data without overwriting edits, real discounts or the source catalog', () => {
+    const source = structuredClone(CATALOG_SEED);
+    const sling = source.find((p) => p.slug === 'suede-sling-bag')!;
+    sling.name.pl = 'Owner edited name';
+    sling.basePricePln = 320;
+    sling.previousPricePln = 450;
+    Object.assign(source.find((p) => p.slug === 'quilted-flap-bag')!, {
+      collection: 'trendy', collections: ['trendy'], catalogSection: 'shoulder-bags', previousPricePln: 700,
+    });
+    const before = structuredClone(source);
+    const preview = getPreviewCatalog(source);
+    expect(source).toEqual(before);
+    expect(preview.find((p) => p.id === sling.id)).toMatchObject({ name: sling.name, basePricePln: 320, previousPricePln: 450 });
+    expect(preview.filter((p) => p.status === 'published')).toHaveLength(11);
+    expect(preview.every((p) => ProductSchema.safeParse(p).success)).toBe(true);
+    expect(preview.filter((p) => p.previewOnly).every((p) => p.previousPricePln === undefined)).toBe(true);
+    expect(getPreviewCatalog(preview)).toEqual(preview);
+  });
+  it('keeps reference pages available when a template is removed and avoids duplicating a published hobo', () => {
+    const source = structuredClone(CATALOG_SEED).filter((p) => p.slug !== 'quilted-flap-bag');
+    source.find((p) => p.slug === 'crescent-hobo-bag')!.status = 'published';
+    const preview = getPreviewCatalog(source);
+    expect(preview.some((p) => p.slug === 'preview-everyday-hobo')).toBe(false);
+    expect(preview.filter((p) => p.previewOnly)).toHaveLength(2);
+    expect(preview.every((p) => ProductSchema.safeParse(p).success)).toBe(true);
+  });
   it('rejects reference products in checkout even when directly supplied to the server', () => {
     const catalog = getPreviewCatalog();
     const product = catalog.find((p) => p.previewOnly)!;

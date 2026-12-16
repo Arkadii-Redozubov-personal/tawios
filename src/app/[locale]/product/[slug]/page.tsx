@@ -6,7 +6,7 @@ import { getDictionary } from '@/i18n';
 import { absoluteUrl, pageMetadata, productStructuredData, serializeJsonLd } from '@/lib/seo';
 import { getLocalizedProductCopy, getProductBySlug, getPublishedProducts } from '@/server/services/catalog-service';
 import { ProductDetailView } from '@/components/ProductDetailView';
-import { getServerStore } from '@/server/store-repository';
+import { getPublicStore } from '@/server/store-repository';
 import { getStoreBackend } from '@/server/firebase/admin';
 import { getProductCollection } from '@/lib/collections';
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: raw, slug } = await params;
   const locale = isValidLocale(raw) ? raw : DEFAULT_LOCALE;
-  const product = getProductBySlug(slug, (await getServerStore()).products);
+  const product = getProductBySlug(slug, (await getPublicStore()).products);
   if (!product) return {};
 
   const copy = getLocalizedProductCopy(product, locale);
@@ -52,7 +52,7 @@ export default async function ProductPage({
   const { color, view } = await searchParams;
   const dict = getDictionary(locale);
 
-  const product = getProductBySlug(slug, (await getServerStore()).products);
+  const product = getProductBySlug(slug, (await getPublicStore()).products);
   if (!product) {
     notFound();
   }

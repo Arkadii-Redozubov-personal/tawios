@@ -131,7 +131,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
   const previewNames = useRef(new Map(initial.products.filter((product) => product.previewOnly).map((product) => [product.id, product.name])));
   const bundledReferences = useRef(new Map(initial.products.filter((product) => product.previewOnly && CATALOG_REFERENCE_PHOTOS[product.slug]).map((product) => [product.id, product])));
   const previewMode = initial.products.some((p) => p.previewOnly);
-  const storageKey = previewMode ? 'tawios_catalog_preview_v1' : STORAGE_KEY;
+  const storageKey = backend === 'demo' && previewMode ? 'tawios_catalog_preview_v1' : STORAGE_KEY;
   const [baseSnapshot, setBaseSnapshot] = useState(initial);
   const [remoteSaving, setRemoteSaving] = useState(false);
   const [remoteError, setRemoteError] = useState('');
