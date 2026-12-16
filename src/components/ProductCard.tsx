@@ -122,12 +122,9 @@ export function ProductCard({
             </div>
           )}
 
-          {!product.previewOnly && (isOnSale(product) ?
-            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white text-[10px] font-semibold tracking-wider">SALE</span> : activeVariant?.madeToOrder && (
-            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#111111] text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
-              {dict.shop.madeToOrderShort}
-            </span>
-          ))}
+          {!product.previewOnly && isOnSale(product) && (
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white text-[10px] font-semibold tracking-wider">SALE</span>
+          )}
         </Link>
 
         {/* Top-Right Floating Wishlist Heart */}
@@ -212,7 +209,6 @@ export function ProductCard({
         <div className="mt-auto pt-2.5 flex flex-col items-start gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-2">
           <PriceDisplay
             basePricePln={product.basePricePln}
-            estimated={product.estimatedPrice}
             previousPricePln={product.previousPricePln}
             locale={locale}
             dict={dict}

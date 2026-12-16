@@ -237,15 +237,13 @@ export function ProductDetailView({
             <div ref={buyBoxRef} className="space-y-6">
               {/* Mauri Top Meta Row: Availability Left | SKU Right */}
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#2D6A4F]">
+                {!variant.madeToOrder && <span className="inline-flex items-center gap-1.5 font-medium text-[#2D6A4F]">
                   <Check className="w-3.5 h-3.5" strokeWidth={2.2} aria-hidden="true" />
                   <span>
-                    {variant.madeToOrder
-                      ? dict.product.availabilityMadeToOrder
-                      : dict.product.availabilityInStock}
+                    {dict.product.availabilityInStock}
                   </span>
-                </span>
-                <span className="text-[#8C8C8C] tabular-nums">
+                </span>}
+                <span className="ml-auto text-[#8C8C8C] tabular-nums">
                   SKU: {variant.sku}
                 </span>
               </div>
@@ -322,7 +320,6 @@ export function ProductDetailView({
               <div className="flex items-center justify-between gap-4 pt-1">
                 <PriceDisplay
                   basePricePln={product.basePricePln}
-                  estimated={product.estimatedPrice}
                   previousPricePln={product.previousPricePln}
                   locale={locale}
                   dict={dict}

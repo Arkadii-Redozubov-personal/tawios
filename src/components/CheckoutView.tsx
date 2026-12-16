@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { AlertCircle, CheckCircle2, CreditCard, ShoppingBag } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { CHECKOUT_COPY } from '@/i18n/checkout-copy';
-import { ARCHIVE_PRICE_COPY } from '@/i18n/archive-price-copy';
 import { buildCheckoutTotals, formatCurrencyAmount } from '@/lib/currency';
 import { countryOptions, resolveCountryCode } from '@/lib/countries';
 import type { DemoOrder, Locale, PaymentMethod } from '@/lib/types';
@@ -187,7 +186,6 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
             <textarea id="co-comment" name="comment" rows={3} maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)}
               className="w-full px-4 py-3.5 rounded-xl border border-[#ddd] text-sm focus:outline-2 focus:outline-offset-2 focus:outline-black" />
           </div>
-          {resolvedItems.some((row) => row.product.estimatedPrice) && <p className="text-xs text-[#666] leading-relaxed">{ARCHIVE_PRICE_COPY[locale].note}</p>}
           <button type="submit" disabled={submitting} className="w-full px-6 py-4 rounded-xl bg-black hover:bg-[#333] disabled:opacity-50 text-white text-sm font-semibold transition-colors">
             {submitting ? dict.checkout.submitting : copy.submit}
           </button>
@@ -208,7 +206,7 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
                     </div>
                     <span className="absolute -right-2 -top-2 min-w-5 h-5 px-1 rounded-full bg-[#666] text-white text-[11px] flex items-center justify-center">{row.quantity}</span>
                   </div>
-                  <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{name}</p><p className="text-xs text-[#666] mt-1">{resolveTranslation(row.variant.colorName, locale)}</p>{row.product.estimatedPrice && <p className="mt-1 text-[11px] text-[#666]">{ARCHIVE_PRICE_COPY[locale].label}</p>}</div>
+                  <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{name}</p><p className="text-xs text-[#666] mt-1">{resolveTranslation(row.variant.colorName, locale)}</p></div>
                   <span className="font-semibold tabular-nums shrink-0">{formatCurrencyAmount(row.unitPricePln * row.quantity, plnCurrency, locale)}</span>
                 </div>;
               })}
