@@ -6,6 +6,9 @@ import { isProductCollection } from '@/lib/collections';
 import { BAG_TYPES } from '@/lib/configurator';
 import { BagConfigurator } from '@/components/BagConfigurator';
 
+// URL-selected models and saved configurations must be rendered per request.
+export const dynamic = 'force-dynamic';
+
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ model?: string; configuration?: string; type?: string; view?: string }> };
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
