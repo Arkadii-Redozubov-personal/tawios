@@ -1,13 +1,17 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import Image from 'next/image';
+import React, { useEffect, useRef } from 'react';
+import { ProductImage as Image } from './ProductImage';
 import Link from 'next/link';
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import { buildCheckoutTotals, formatDisplayPrice } from '@/lib/currency';
 import { useStore } from '@/components/StoreProvider';
 import { PaymentBadges } from './PaymentBadges';
+import { cartLineKey, resolveCartItem } from '@/lib/configurator';
+import { configuratorCopy } from '@/i18n/configurator-copy';
+import { BagPreview } from './BagPreview';
+import { ConfigurationSummary } from './ConfigurationSummary';
 import type { Locale } from '@/lib/types';
 
 interface CartDrawerProps {
@@ -16,8 +20,10 @@ interface CartDrawerProps {
 }
 
 export function CartDrawer({ locale, dict }: CartDrawerProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const {
     products,
+    configurator,
     cart,
     isCartOpen,
     setCartOpen,
@@ -28,11 +34,19 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
   } = useStore();
 
   useEffect(() => {
+    if (!isCartOpen) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input, summary, [tabindex="0"]') ?? []).filter(el => el.getClientRects().length);
+    focusable()[0]?.focus();
     function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape' && isCartOpen) setCartOpen(false);
+      if (e.key === 'Escape') setCartOpen(false);
+      if (e.key !== 'Tab') return;
+      const items = focusable(); const first = items[0]; const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     }
     document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
+    return () => { document.removeEventListener('keydown', handleKey); previous?.focus(); };
   }, [isCartOpen, setCartOpen]);
 
   useEffect(() => {
@@ -44,19 +58,10 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
 
   if (!isCartOpen) return null;
 
-  const resolvedItems = cart
-    .map((item) => {
-      const product = products.find((p) => p.id === item.productId);
-      const variant = product?.variants.find((v) => v.id === item.variantId);
-      if (!product || !variant) return null;
-      return {
-        ...item,
-        product,
-        variant,
-        unitPricePln: product.basePricePln,
-      };
-    })
-    .filter((x): x is NonNullable<typeof x> => x !== null);
+  const copy = configuratorCopy(locale);
+  const resolvedItems = cart.map(item => resolveCartItem(item, products, configurator)).filter((x): x is NonNullable<typeof x> => x !== null);
+  const unresolvedItems = cart.filter(item => !resolvedItems.some(row => cartLineKey(row) === cartLineKey(item)));
+  const invalid = resolvedItems.some(row => row.invalidConfiguration) || unresolvedItems.length > 0;
 
   const totals = buildCheckoutTotals(
     resolvedItems,
@@ -77,7 +82,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
         className="fixed inset-0 bg-black/45 backdrop-blur-[6px]"
         onClick={() => setCartOpen(false)}
       />
-      <div className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-[#EAEAEA] flex flex-col">
+      <div ref={dialogRef} className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl border-l border-[#EAEAEA] flex flex-col">
         <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-b border-[#EAEAEA] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="w-5 h-5 text-[#111111]" strokeWidth={1.6} />
@@ -96,6 +101,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-5 space-y-5">
+          {unresolvedItems.map(item => <div key={cartLineKey(item)} className="border rounded-xl p-4 flex gap-3 items-start text-xs"><p className="flex-1 text-red-700">{copy.unavailable}</p><button type="button" aria-label={dict.cart.remove} onClick={() => removeFromCart(item.productId, item.variantId, item.configuration)} className="w-10 h-10 shrink-0 flex items-center justify-center"><Trash2 className="w-4 h-4" /></button></div>)}
           {resolvedItems.length === 0 ? (
             <div className="py-16 text-center space-y-4">
               <div className="w-16 h-16 mx-auto rounded-full bg-[#F4F4F4] flex items-center justify-center">
@@ -120,8 +126,8 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
             </div>
           ) : (
             resolvedItems.map((row) => {
-              const name = resolveTranslation(row.product.name, locale);
-              const colorName = resolveTranslation(row.variant.colorName, locale);
+              const name = resolveTranslation(row.configured?.modelName ?? row.product.name, locale);
+              const colorName = resolveTranslation(row.configured?.colors.body?.name ?? row.variant.colorName, locale);
               const primaryImage = row.variant.images[0];
               const lineDisplay = formatDisplayPrice(
                 row.unitPricePln * row.quantity,
@@ -132,11 +138,11 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
 
               return (
                 <div
-                  key={`${row.productId}-${row.variantId}`}
+                  key={cartLineKey(row)}
                   className="flex gap-3 sm:gap-4 pb-5 border-b border-[#F0F0F0]"
                 >
                   <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-[10px] bg-[#F5F5F5] overflow-hidden shrink-0 flex items-center justify-center">
-                    {primaryImage ? (
+                    {row.configured ? <BagPreview bag={row.configured} label={name} className="w-full h-full" /> : primaryImage ? (
                       <Image
                         src={primaryImage.url}
                         alt={resolveTranslation(primaryImage.alt, locale) || name}
@@ -156,7 +162,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <Link
-                        href={`/${locale}/product/${row.product.slug}?color=${row.variantId}`}
+                        href={row.configuration ? `/${locale}/create-bag?configuration=${encodeURIComponent(JSON.stringify(row.configuration))}` : `/${locale}/product/${row.product.slug}?color=${row.variantId}`}
                         onClick={() => setCartOpen(false)}
                         className="font-semibold text-sm text-[#111111] hover:text-[#555555] line-clamp-2 transition-colors"
                       >
@@ -164,7 +170,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => removeFromCart(row.productId, row.variantId)}
+                        onClick={() => removeFromCart(row.productId, row.variantId, row.configuration)}
                         aria-label={dict.cart.remove}
                         className="w-10 h-11 shrink-0 flex items-center justify-center rounded-full text-[#666666] hover:text-[#111111] hover:bg-[#F4F4F4] transition-colors"
                       >
@@ -175,11 +181,14 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                     <div className="mt-1 flex items-center gap-1.5 text-xs text-[#666666]">
                       <span
                         className="w-3 h-3 rounded-full border border-black/20 shrink-0"
-                        style={{ backgroundColor: row.variant.colorHex }}
+                        style={{ backgroundColor: row.configured?.colors.body?.hex ?? row.variant.colorHex }}
                       />
                       <span className="truncate">{colorName}</span>
                     </div>
 
+                    {row.configured && <ConfigurationSummary bag={row.configured} locale={locale} compact />}
+                    {row.invalidConfiguration && <p role="alert" className="text-xs text-red-700 mt-2">{copy.unavailable}</p>}
+                    {row.configuration && <Link href={`/${locale}/create-bag?configuration=${encodeURIComponent(JSON.stringify(row.configuration))}`} onClick={() => setCartOpen(false)} className="block mt-2 text-xs underline underline-offset-4">{copy.edit}</Link>}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="inline-flex items-center rounded-full border border-[#E0E0E0] bg-white">
                         <button
@@ -188,7 +197,8 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                             updateCartQty(
                               row.productId,
                               row.variantId,
-                              row.quantity - 1
+                              row.quantity - 1,
+                              row.configuration
                             )
                           }
                           disabled={row.quantity <= 1}
@@ -206,7 +216,8 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                             updateCartQty(
                               row.productId,
                               row.variantId,
-                              row.quantity + 1
+                              row.quantity + 1,
+                              row.configuration
                             )
                           }
                           disabled={row.quantity >= 10}
@@ -217,7 +228,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
                         </button>
                       </div>
                       <span className="text-sm font-semibold text-[#111111] tabular-nums">
-                        {lineDisplay.formatted}
+                        {row.invalidConfiguration ? "—" : lineDisplay.formatted}
                       </span>
                     </div>
                   </div>
@@ -234,7 +245,7 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-[#555555]">{dict.cart.subtotalPln}</span>
                 <span className="font-bold text-[#111111] text-base">
-                  {totals.settlementFormatted}
+                  {invalid ? "—" : totals.settlementFormatted}
                 </span>
               </div>
               {totals.isConvertedEstimate && (
@@ -249,11 +260,11 @@ export function CartDrawer({ locale, dict }: CartDrawerProps) {
 
             <div className="grid grid-cols-1 gap-2.5">
               <Link
-                href={`/${locale}/checkout`}
+                href={invalid ? `/${locale}/create-bag` : `/${locale}/checkout`}
                 onClick={() => setCartOpen(false)}
                 className="w-full py-3.5 rounded-full bg-[#111111] hover:bg-[#333333] text-white text-xs font-semibold uppercase tracking-[0.16em] text-center transition-colors"
               >
-                {dict.cart.checkoutBtn}
+                {invalid ? copy.edit : dict.cart.checkoutBtn}
               </Link>
             </div>
           </div>

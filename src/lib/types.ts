@@ -1,3 +1,4 @@
+import type { BagConfiguration, ConfiguredBag, ConfiguratorCatalog } from './configurator';
 export const LOCALES = ['uk', 'en', 'pl', 'de'] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -66,6 +67,7 @@ export interface Product {
   id: string;
   slug: string;
   category: ProductCategory;
+  accessoryKind?: 'keychain' | 'charm' | 'pouch';
   /** Omitted on older catalogs; an explicit empty array opts out of all collections. */
   collections?: ProductCollection[];
   /** One primary collection. Legacy multi-selection is read only for migration. */
@@ -106,6 +108,7 @@ export interface CurrencyConfig {
 }
 
 export interface CartItem {
+  configuration?: BagConfiguration;
   productId: string;
   slug: string;
   variantId: string;
@@ -132,6 +135,7 @@ export type OrderMode = 'standard' | 'request' | 'online_demo';
 export type PaymentMethod = 'card' | 'blik' | 'wallet';
 
 export interface OrderItemSnapshot {
+  configuredBag?: ConfiguredBag;
   productId: string;
   slug: string;
   variantId: string;
@@ -173,13 +177,18 @@ export interface DemoOrder {
     | 'demo_new'
     | 'demo_in_review'
     | 'demo_in_progress'
+    | 'demo_ready'
+    | 'demo_shipped'
+    | 'demo_cancelled'
     | 'demo_completed';
+  shipment?: { carrier: string; trackingNumber: string };
   demoMode: boolean;
 }
 
 export type StoreBackend = 'demo' | 'firebase';
 
 export interface StoreSnapshot {
+  configurator?: ConfiguratorCatalog;
   products: Product[];
   currencies: CurrencyConfig[];
   storeSettings: StoreSettings;

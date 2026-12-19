@@ -1,7 +1,7 @@
 import { LOCALES, type Locale } from '@/lib/types';
 
 export { LOCALES };
-export const DEFAULT_LOCALE: Locale = 'uk';
+export const DEFAULT_LOCALE: Locale = 'pl';
 
 export interface LocaleMeta {
   code: Locale;

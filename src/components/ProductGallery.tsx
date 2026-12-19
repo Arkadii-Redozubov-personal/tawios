@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import { ProductImage as Image } from './ProductImage';
 import {
   ChevronLeft,
   ChevronRight,

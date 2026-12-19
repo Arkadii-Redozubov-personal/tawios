@@ -81,7 +81,7 @@ export function Footer({ locale, dict }: FooterProps) {
             <ul className="space-y-3.5 text-sm text-[#9E9E9E]">
               <li>
                 <Link href={`/${locale}/shop`} className="hover:text-white transition-colors">
-                  {dict.nav.shop}
+                  {CATALOG_COPY[locale].catalog}
                 </Link>
               </li>
               <li>

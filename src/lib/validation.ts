@@ -1,7 +1,10 @@
 import { z } from 'zod';
+import { BagConfigurationSchema } from './configurator';
 import { LOCALES } from '@/lib/types';
 
 export const CheckoutOrderItemSchema = z.object({
+  configuration: BagConfigurationSchema.optional(),
+  quotedUnitPricePln: z.number().int().min(0).max(500000).optional(),
   productId: z.string().min(1),
   variantId: z.string().min(1),
   quantity: z.number().int().min(1).max(10),

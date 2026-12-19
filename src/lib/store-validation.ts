@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ConfiguratorCatalogSchema } from './configurator';
 import { COLLECTION_IDS, LOCALES } from '@/lib/types';
 import { isProductMediaUrl } from '@/lib/product-media';
 import { COLLECTION_SECTIONS } from '@/lib/collections';
@@ -14,6 +15,7 @@ const carry = z.enum(['shoulder', 'crossbody', 'hand', 'back']);
 export const ProductSchema = z.object({
   id, slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
   category: z.enum(['flap-shoulder', 'shoulder', 'sling-belt', 'backpacks', 'crossbody', 'wallets']),
+  accessoryKind: z.enum(['keychain', 'charm', 'pouch']).optional(),
   collections: z.array(z.enum(COLLECTION_IDS)).max(COLLECTION_IDS.length)
     .refine((values) => new Set(values).size === values.length, 'Collections must be unique').optional(),
   collection: z.enum(COLLECTION_IDS).optional(),
@@ -52,6 +54,7 @@ const currency = z.object({ code: z.string().regex(/^[A-Z]{3}$/), name: localize
   rounding: z.enum(['whole', 'nearest5', 'exact']), symbolPosition: z.enum(['prefix', 'suffix']),
   decimals: z.number().int().min(0).max(2), isBase: z.boolean(), isSettlement: z.boolean(), active: z.boolean() }).strict();
 export const StoreSnapshotSchema = z.object({
+  configurator: ConfiguratorCatalogSchema.optional(),
   products: z.array(ProductSchema).min(1).max(100), currencies: z.array(currency).min(1).max(30),
   storeSettings: z.object({ instagramUrl: z.string().url().refine((value) => {
     const url = new URL(value);
@@ -60,6 +63,15 @@ export const StoreSnapshotSchema = z.object({
   instagramFeedMode: z.literal('curated_demo') }).strict(),
   revision: z.number().int().min(0),
 }).strict().superRefine((value, ctx) => {
+  if (value.configurator) {
+    for (const model of value.configurator.models) {
+      if (model.accessoryProductIds?.some(id => id === model.productId || !value.products.some(p => p.id === id))) ctx.addIssue({ code: 'custom', message: 'Unknown or self-referencing accessory product' });
+      if (!value.products.some(p => p.id === model.productId)) ctx.addIssue({ code: 'custom', message: 'Unknown configurator product' });
+    }
+    for (const item of [...value.configurator.models, ...value.configurator.materials]) {
+      if (item.imageUrl && !isProductMediaUrl(item.imageUrl, process.env.CLOUDINARY_CLOUD_NAME?.trim())) ctx.addIssue({ code: 'custom', message: 'Unsupported configurator image' });
+    }
+  }
   const unique = (values: string[], label: string) => {
     if (new Set(values).size !== values.length) ctx.addIssue({ code: 'custom', message: `${label} must be unique` });
   };

@@ -1,18 +1,20 @@
 'use client';
 
+import { OrderLink } from './OrderLink';
+import { configuratorCopy } from '@/i18n/configurator-copy';
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ArrowRight, CheckCircle2, Instagram } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
 import type { CatalogCollection, Locale } from '@/lib/types';
-import { COLLECTION_ORDER_PHOTOS } from '@/lib/collections';
+import { COLLECTION_ORDER_PHOTOS, isProductCollection } from '@/lib/collections';
 import { submitInquiry } from '@/lib/submit-inquiry';
 import { SERVER_COPY } from '@/i18n/server-copy';
 import { RevealCard } from './RevealCard';
 import { useStore } from './StoreProvider';
 
-export function CustomOrderSection({ locale, dict, initialModel = '', collection = 'elegant' }: { locale: Locale; dict: Dictionary; initialModel?: string; collection?: CatalogCollection }) {
-  const photo = COLLECTION_ORDER_PHOTOS[collection];
+export function CustomOrderSection({ locale, dict, initialModel = '', collection }: { locale: Locale; dict: Dictionary; initialModel?: string; collection?: CatalogCollection }) {
+  const photo = COLLECTION_ORDER_PHOTOS[collection ?? 'elegant'];
   const { backend, storeSettings } = useStore();
   // Made-to-order inquiry state (105.Store /shop/ custom sewing section)
   const [customName, setCustomName] = useState('');
@@ -86,6 +88,7 @@ export function CustomOrderSection({ locale, dict, initialModel = '', collection
               {dict.shop.customOrder.body2}
             </p>
 
+            <OrderLink locale={locale} collection={isProductCollection(collection) ? collection : undefined} className="inline-flex items-center gap-3 rounded-full px-6 py-3 bg-[#111] text-white text-sm">{configuratorCopy(locale).title}<ArrowRight className="w-4 h-4" /></OrderLink>
             <div className="pt-1">
               <a
                 href={storeSettings.instagramUrl}

@@ -4,6 +4,8 @@ import type { Dictionary } from '@/i18n';
 import type { DemoOrder, Locale, StoreInquiry } from '@/lib/types';
 import { SERVER_COPY } from '@/i18n/server-copy';
 import { useFirebaseAuth } from './FirebaseAuthProvider';
+import { BagPreview } from './BagPreview';
+import { ConfigurationSummary } from './ConfigurationSummary';
 import { ORDER_STATUSES, STATUS_NAMES } from '@/lib/order-status';
 
 export function CloudSubmissions({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -44,7 +46,11 @@ export function CloudSubmissions({ locale, dict }: { locale: Locale; dict: Dicti
         {order.customer.address && <p>{[order.customer.country, order.customer.postalCode, order.customer.city, order.customer.address].filter(Boolean).join(', ')}</p>}
         {order.paymentMethod && <p>{dict.checkout.paymentMethodLabel}: {order.paymentMethod === 'card' ? dict.checkout.paymentCard : order.paymentMethod === 'blik' ? dict.checkout.paymentBlik : dict.checkout.paymentWallet}</p>}
         <p>{new Date(order.createdAt).toLocaleString(locale)}</p>
-        {order.items.map((item, index) => <p key={index}>{item.sku} · {item.productName} · {item.colorName} × {item.quantity}</p>)}
+        {order.items.map((item, index) => <div key={index} className="border-t pt-3 flex gap-4">
+          {item.configuredBag && <BagPreview bag={item.configuredBag} label={item.productName} className="w-24 h-28 shrink-0 bg-stone-50 rounded-lg" />}
+          <div className="flex-1 max-w-lg"><p>{item.sku} · {item.productName} · {item.colorName} × {item.quantity}</p>
+          {item.configuredBag && <div className="mt-3"><ConfigurationSummary bag={item.configuredBag} locale={locale} /></div>}</div>
+        </div>)}
         {order.customer.comment && <p className="whitespace-pre-wrap">{order.customer.comment}</p>}
         <label>{dict.admin.tabs.orders}<select value={order.fulfillmentStatus} disabled={pending}
           onChange={(event) => void update(order, event.target.value as DemoOrder['fulfillmentStatus'])} className="border p-2 mx-3">

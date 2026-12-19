@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import { ProductImage as Image } from './ProductImage';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -24,6 +24,7 @@ import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
 import { PriceDisplay } from '@/components/PriceDisplay';
 import { ProductGallery } from '@/components/ProductGallery';
 import { ProductCard } from '@/components/ProductCard';
+import { ComplementaryProducts } from './ComplementaryProducts';
 import { RevealCard } from '@/components/RevealCard';
 
 interface ProductDetailViewProps {
@@ -52,6 +53,7 @@ export function ProductDetailView({
   const router = useRouter();
   const {
     products,
+    configurator,
     activeCurrency,
     addToCart,
     setCartOpen,
@@ -586,6 +588,7 @@ export function ProductDetailView({
           </div>
         </section>
 
+        {product.category !== 'wallets' && <div className="max-w-3xl mx-auto pb-10"><ComplementaryProducts key={product.id} locale={locale} model={configurator.models.find(m => m.productId === product.id)} /></div>}
         {/* Related Models (105.Store short black underline rule + 4-Col Grid) */}
         {relatedProducts.length > 0 && (
           <section className="mt-20 pt-12 border-t border-[#EAEAEA] overflow-x-clip">

@@ -1,8 +1,10 @@
 'use client';
 
+import { BagConfigurationSchema, ConfiguratorCatalogSchema, upsertConfiguredCart, cartLineKey, configureBag, defaultConfigurator, type BagConfiguration, type ConfiguratorCatalog } from '@/lib/configurator';
 import { migrateProductCatalog } from '@/lib/collections';
 import { serializeStoreContent } from '@/lib/store-content';
 import { CATALOG_REFERENCE_PHOTOS } from '@/lib/catalog-reference-photos';
+import { mergeAccessoryProducts } from '@/lib/accessory-products';
 import { mergeInstagramCatalog } from '@/server/data/instagram-catalog';
 
 import React, {
@@ -46,6 +48,7 @@ const EMPTY_PROFILE: DemoProfile = {
 };
 
 interface PersistedState {
+  configurator?: ConfiguratorCatalog;
   instagramCatalogImported?: boolean;
   products?: Product[];
   currencies?: CurrencyConfig[];
@@ -60,6 +63,9 @@ interface PersistedState {
 }
 
 interface StoreContextValue {
+  configurator: ConfiguratorCatalog;
+  updateConfigurator: (value: ConfiguratorCatalog) => void;
+  addConfiguredToCart: (configuration: BagConfiguration, replace?: BagConfiguration) => void;
   backend: StoreBackend;
   adminMode: boolean;
   remoteDirty: boolean;
@@ -88,8 +94,8 @@ interface StoreContextValue {
   setCartOpen: (open: boolean) => void;
   dismissBanner: () => void;
   addToCart: (productId: string, slug: string, variantId: string, qty?: number) => void;
-  updateCartQty: (productId: string, variantId: string, qty: number) => void;
-  removeFromCart: (productId: string, variantId: string) => void;
+  updateCartQty: (productId: string, variantId: string, qty: number, configuration?: BagConfiguration) => void;
+  removeFromCart: (productId: string, variantId: string, configuration?: BagConfiguration) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string, variantId: string) => boolean;
   isWishlisted: (productId: string, variantId?: string) => boolean;
@@ -144,6 +150,8 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
   currentUid.current = user?.uid ?? null;
   const [accountUid, setAccountUid] = useState(user?.uid ?? null);
   const [products, setProducts] = useState<Product[]>(initial.products);
+  const [configuratorOverride, updateConfigurator] = useState<ConfiguratorCatalog | undefined>(initialSnapshot?.configurator);
+  const configurator = useMemo(() => configuratorOverride ?? defaultConfigurator(products), [configuratorOverride, products]);
   const [currencies, setCurrencies] = useState<CurrencyConfig[]>(initial.currencies);
   const [activeCurrencyCode, setActiveCurrencyCodeState] = useState<string>('PLN');
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -168,7 +176,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
           const restored = parsed.products.map((product) => migrateProductCatalog(
             product.previewOnly && bundledReferences.current.has(product.id) ? bundledReferences.current.get(product.id)! :
               product.previewOnly && previewNames.current.has(product.id) ? { ...product, name: previewNames.current.get(product.id)! } : product));
-          setProducts(parsed.instagramCatalogImported ? restored : mergeInstagramCatalog(restored));
+          setProducts(mergeAccessoryProducts(parsed.instagramCatalogImported ? restored : mergeInstagramCatalog(restored)));
         }
         if (backend === 'demo' && Array.isArray(parsed.currencies) && parsed.currencies.length > 0) {
           setCurrencies(parsed.currencies);
@@ -177,7 +185,8 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
           setActiveCurrencyCodeState(parsed.activeCurrencyCode);
         }
         if (Array.isArray(parsed.cart)) {
-          setCart(parsed.cart);
+          setCart(parsed.cart.filter(item => typeof item.productId === 'string' && typeof item.variantId === 'string' && Number.isInteger(item.quantity) && item.quantity >= 1 && item.quantity <= 10 && (!item.configuration || BagConfigurationSchema.safeParse(item.configuration).success)));
+          if (backend === 'demo' && ConfiguratorCatalogSchema.safeParse(parsed.configurator).success) updateConfigurator(parsed.configurator);
         }
         if (Array.isArray(parsed.wishlist)) {
           setWishlist(parsed.wishlist);
@@ -227,7 +236,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     if (!isHydrated || adminMode) return;
     try {
       const payload: PersistedState = {
-        ...(backend === 'demo' ? { products, currencies, demoProfile, orders, storeSettings, instagramCatalogImported: true } : {}),
+        ...(backend === 'demo' ? { products, currencies, demoProfile, orders, storeSettings, configurator: configuratorOverride, instagramCatalogImported: true } : {}),
         activeCurrencyCode,
         cart,
         wishlist,
@@ -246,6 +255,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     products,
     currencies,
     activeCurrencyCode,
+    configuratorOverride,
     cart,
     wishlist,
     recentlyViewed,
@@ -261,10 +271,11 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     setCurrencies(initialSnapshot.currencies);
     setStoreSettings(initialSnapshot.storeSettings);
     setBaseSnapshot(initialSnapshot);
+    updateConfigurator(initialSnapshot.configurator);
   }, [initialSnapshot, backend, adminMode]);
 
-  const remoteDirty = backend === 'firebase' && adminMode && serializeStoreContent({ products, currencies, storeSettings }) !==
-    serializeStoreContent({ products: baseSnapshot.products, currencies: baseSnapshot.currencies, storeSettings: baseSnapshot.storeSettings });
+  const remoteDirty = backend === 'firebase' && adminMode && serializeStoreContent({ products, currencies, storeSettings, configurator: configuratorOverride }) !==
+    serializeStoreContent({ products: baseSnapshot.products, currencies: baseSnapshot.currencies, storeSettings: baseSnapshot.storeSettings, configurator: baseSnapshot.configurator });
   useEffect(() => {
     if (!remoteDirty) return;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
@@ -281,16 +292,17 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
       if (!token) throw new Error('AUTH_REQUIRED');
       const response = await fetch('/api/v1/admin/store', {
         method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ products: products.map(migrateProductCatalog), currencies, storeSettings, revision: baseSnapshot.revision }),
+        body: JSON.stringify({ products: products.map(migrateProductCatalog), currencies, storeSettings, configurator: configuratorOverride, revision: baseSnapshot.revision }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'SAVE_FAILED');
       setProducts(data.store.products);
       setBaseSnapshot(data.store);
+      updateConfigurator(data.store.configurator);
       router.refresh();
     } catch (error) { setRemoteError(error instanceof Error ? error.message : 'SAVE_FAILED'); }
     finally { setRemoteSaving(false); }
-  }, [backend, adminMode, auth, router, products, currencies, storeSettings, baseSnapshot.revision]);
+  }, [backend, adminMode, auth, router, products, currencies, storeSettings, configuratorOverride, baseSnapshot.revision]);
 
   const activeCurrencies = useMemo(
     () => currencies.filter((c) => c.active),
@@ -327,7 +339,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
       const safeQty = Math.min(10, Math.max(1, Math.round(qty)));
       setCart((prev) => {
         const existingIndex = prev.findIndex(
-          (i) => i.productId === productId && i.variantId === variantId
+          (i) => i.productId === productId && i.variantId === variantId && !i.configuration
         );
         if (existingIndex >= 0) {
           return prev.map((item, idx) =>
@@ -342,13 +354,22 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     [products]
   );
 
+  const addConfiguredToCart = useCallback((configuration: BagConfiguration, replace?: BagConfiguration) => {
+    configureBag(products, configurator, configuration);
+    const product = products.find(p => p.id === configuration.modelId)!;
+    const variant = product.variants[0];
+    if (!variant) return;
+    const next = { productId: product.id, slug: product.slug, variantId: variant.id, quantity: 1, configuration };
+    setCart(prev => upsertConfiguredCart(prev, next, replace));
+  }, [products, configurator]);
+
   const updateCartQty = useCallback(
-    (productId: string, variantId: string, qty: number) => {
+    (productId: string, variantId: string, qty: number, configuration?: BagConfiguration) => {
       if (!Number.isFinite(qty) || qty < 1) return;
       const safeQty = Math.min(10, Math.floor(qty));
       setCart((prev) =>
         prev.map((item) =>
-          item.productId === productId && item.variantId === variantId
+          cartLineKey(item) === cartLineKey({ productId, variantId, configuration })
             ? { ...item, quantity: safeQty }
             : item
         )
@@ -357,10 +378,10 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     []
   );
 
-  const removeFromCart = useCallback((productId: string, variantId: string) => {
+  const removeFromCart = useCallback((productId: string, variantId: string, configuration?: BagConfiguration) => {
     setCart((prev) =>
       prev.filter(
-        (item) => !(item.productId === productId && item.variantId === variantId)
+        (item) => cartLineKey(item) !== cartLineKey({ productId, variantId, configuration })
       )
     );
   }, []);
@@ -566,6 +587,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
 
   const resetDemoData = useCallback(() => {
     setProducts(initial.products);
+    updateConfigurator(initialSnapshot?.configurator);
     setCurrencies(CURRENCIES_SEED);
     setActiveCurrencyCodeState('PLN');
     setCart([]);
@@ -580,13 +602,14 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     } catch {
       // ignore
     }
-  }, [initial.products, storageKey]);
+  }, [initial.products, initialSnapshot?.configurator, storageKey]);
 
   const accountVisible = backend === 'demo' || adminMode || accountUid === (user?.uid ?? null);
   const value = useMemo<StoreContextValue>(
     () => ({
       backend, adminMode, remoteDirty, remoteSaving, remoteError, accountLoading, accountError, saveRemoteStore,
       products,
+      configurator, updateConfigurator, addConfiguredToCart,
       currencies,
       activeCurrencies,
       activeCurrency,
@@ -631,6 +654,7 @@ export function StoreProvider({ children, initialSnapshot, backend = 'demo', adm
     [
       backend, adminMode, remoteDirty, remoteSaving, remoteError, accountLoading, accountError, saveRemoteStore,
       products,
+      configurator, updateConfigurator, addConfiguredToCart,
       currencies,
       activeCurrencies,
       activeCurrency,

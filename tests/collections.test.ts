@@ -85,7 +85,7 @@ describe('Collection-first catalog', () => {
     const preview = getPreviewCatalog(source);
     expect(source).toEqual(before);
     expect(preview.find((p) => p.id === sling.id)).toMatchObject({ name: sling.name, basePricePln: 320, previousPricePln: 450 });
-    expect(preview.filter((p) => p.status === 'published')).toHaveLength(16);
+    expect(preview.filter((p) => p.status === 'published')).toHaveLength(19);
     expect(preview.every((p) => ProductSchema.safeParse(p).success)).toBe(true);
     expect(preview.filter((p) => p.previewOnly).every((p) => p.previousPricePln === undefined)).toBe(true);
     expect(getPreviewCatalog(preview)).toEqual(preview);

@@ -49,9 +49,13 @@ function mapStatusToStepIndex(status: DemoOrder['fulfillmentStatus']): number {
     case 'demo_in_review':
       return 1;
     case 'demo_in_progress':
+    case 'demo_ready':
       return 2;
+    case 'demo_shipped':
     case 'demo_completed':
       return 3;
+    case 'demo_cancelled':
+      return 0;
   }
 }
 

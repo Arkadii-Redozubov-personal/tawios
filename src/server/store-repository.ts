@@ -1,8 +1,11 @@
 import 'server-only';
+import { mergeAccessoryProducts } from '@/lib/accessory-products';
 import { unstable_cache } from 'next/cache';
 import { CATALOG_SEED, STORE_SETTINGS_SEED } from '@/server/data/catalog-seed';
 import { CURRENCIES_SEED } from '@/server/data/currencies-seed';
 import { getStoreBackend, getStoreDb } from '@/server/firebase/admin';
+import { defaultConfigurator } from '@/lib/configurator';
+import { serializeStoreContent } from '@/lib/store-content';
 import { StoreSnapshotSchema } from '@/lib/store-validation';
 import type { StoreSnapshot } from '@/lib/types';
 import { HttpError } from '@/server/http';
@@ -16,7 +19,8 @@ export function getDemoSnapshot(): StoreSnapshot {
 export async function readFirebaseStore(): Promise<StoreSnapshot> {
   const document = await getStoreDb().doc('store/catalog').get();
   if (!document.exists) throw new HttpError(503, 'STORE_NOT_INITIALIZED');
-  return StoreSnapshotSchema.parse(document.data());
+  const store = StoreSnapshotSchema.parse(document.data());
+  return { ...store, products: mergeAccessoryProducts(store.products) };
 }
 const cachedFirebaseStore = unstable_cache(readFirebaseStore, ['tawios-store-v1'], {
   revalidate: 60, tags: [STORE_CACHE_TAG],
@@ -39,7 +43,12 @@ export async function saveFirebaseStore(input: StoreSnapshot): Promise<StoreSnap
     const existing = await transaction.get(ref);
     if (!existing.exists) throw new HttpError(503, 'STORE_NOT_INITIALIZED');
     if (existing.data()?.revision !== next.revision) throw new HttpError(409, 'STORE_CHANGED_RELOAD');
-    const saved = { ...next, revision: next.revision + 1 };
+    const previous = StoreSnapshotSchema.parse(existing.data());
+    const before = previous.configurator ?? defaultConfigurator(previous.products);
+    // A saved palette/template change must not silently alter a design already in a cart.
+    const changed = next.configurator && serializeStoreContent({ ...next, configurator: { ...next.configurator, version: before.version } }) !==
+      serializeStoreContent({ ...next, configurator: before });
+    const saved = { ...next, ...(next.configurator ? { configurator: { ...next.configurator, version: before.version + (changed ? 1 : 0) } } : {}), revision: next.revision + 1 };
     transaction.set(ref, saved);
     return saved;
   });

@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       normalizePhone(order.customer.phone) !== normalizePhone(contact))) throw new HttpError(404, 'ORDER_NOT_FOUND');
     // Return only request status, dates and totals; no name, address, email or phone.
     return NextResponse.json({ number: order.orderNumber, createdAt: order.createdAt,
-      status: order.fulfillmentStatus, total: order.baseTotalPln });
+      status: order.fulfillmentStatus, total: order.baseTotalPln,
+      ...(order.shipment ? { shipment: order.shipment } : {}) });
   } catch (error) { return apiError(error); }
 }

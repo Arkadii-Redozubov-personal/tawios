@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   Heart,
   Menu,
@@ -16,12 +18,13 @@ import {
 } from 'lucide-react';
 import { LOCALE_META, LOCALES } from '@/i18n/config';
 import { buildLocalizedPath, type Dictionary } from '@/i18n';
+import { COLLECTION_IDS, type ProductCollection } from '@/lib/types';
+import { CATALOG_NAV_EVENT, NAV_BAG_TYPES, navigationCopy, navigationHref, type CatalogTarget } from '@/lib/catalog-navigation';
 import type { Locale } from '@/lib/types';
 import { CATALOG_COPY } from '@/i18n/catalog-copy';
 import { TawiosLogo } from '@/components/TawiosLogo';
 import { useStore } from '@/components/StoreProvider';
 import { SearchDropdown } from '@/components/SearchDropdown';
-import { OrderLink } from './OrderLink';
 
 interface HeaderProps {
   locale: Locale;
@@ -54,6 +57,29 @@ export function Header({ locale, dict }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const [desktopMenu, setDesktopMenu] = useState<CatalogTarget | null>(null);
+  const [mobileSection, setMobileSection] = useState<CatalogTarget | null>(null);
+  const [navLevel, setNavLevel] = useState<'collections' | 'types'>('types');
+  const [navCollection, setNavCollection] = useState<ProductCollection>();
+  const [collectionEntry, setCollectionEntry] = useState(false);
+  const catalogNavRef = useRef<HTMLElement>(null);
+  const navCopy = navigationCopy(locale);
+
+  const openSection = useCallback((target: CatalogTarget, collectionsFirst = false) => {
+    setNavCollection(undefined); setNavLevel(collectionsFirst ? 'collections' : 'types'); setCollectionEntry(collectionsFirst);
+    setCurrOpen(false); setSearchOpen(false);
+    if (window.matchMedia('(min-width: 1024px)').matches) { setDesktopMenu(target); setMobileMenuOpen(false); }
+    else { setMobileSection(target); setDesktopMenu(null); setMobileMenuOpen(true); }
+  }, []);
+  useEffect(() => {
+    const open = (event: Event) => {
+      const target = (event as CustomEvent<{ target?: string }>).detail?.target;
+      if (target === 'shop' || target === 'create') openSection(target, true);
+    };
+    window.addEventListener(CATALOG_NAV_EVENT, open);
+    return () => window.removeEventListener(CATALOG_NAV_EVENT, open);
+  }, [openSection]);
+
   const langExpanded = langHover || langPinned;
 
   const desktopLangRef = useRef<HTMLDivElement>(null);
@@ -74,6 +100,7 @@ export function Header({ locale, dict }: HeaderProps) {
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
       const target = e.target as Node;
+      if (!catalogNavRef.current?.contains(target)) setDesktopMenu(null);
       if (desktopLangRef.current && !desktopLangRef.current.contains(target)) {
         setLangPinned(false);
       }
@@ -91,6 +118,7 @@ export function Header({ locale, dict }: HeaderProps) {
     }
     function handleEscape(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        setDesktopMenu(null);
         setLangPinned(false);
         setLangHover(false);
         setMobileLangOpen(false);
@@ -108,6 +136,8 @@ export function Header({ locale, dict }: HeaderProps) {
   }, []);
 
   useEffect(() => {
+    setDesktopMenu(null);
+    setMobileSection(null);
     setMobileMenuOpen(false);
     setMobileLangOpen(false);
     setCurrOpen(false);
@@ -144,6 +174,7 @@ export function Header({ locale, dict }: HeaderProps) {
   const desktopNavItems = [
     { href: `/${locale}`, label: dict.nav.home, exact: true },
     { href: `/${locale}/shop`, label: CATALOG_COPY[locale].catalog, exact: false },
+    { href: `/${locale}/create-bag`, label: CATALOG_COPY[locale].order, exact: false },
     { href: `/${locale}/track-order`, label: dict.nav.trackOrder, exact: false },
   ];
 
@@ -152,6 +183,23 @@ export function Header({ locale, dict }: HeaderProps) {
     { href: `/${locale}/track-order`, label: dict.nav.trackOrder },
     { href: `/${locale}/contact`, label: dict.nav.contact },
   ];
+
+  function renderCatalogChoices(target: CatalogTarget, mobile = false) {
+    const back = () => {
+      if (collectionEntry && navLevel === 'types') { setNavLevel('collections'); setNavCollection(undefined); }
+      else if (mobile) setMobileSection(null);
+      else setDesktopMenu(null);
+    };
+    const close = () => { setDesktopMenu(null); setMobileMenuOpen(false); };
+    return <div className="space-y-2">
+      {mobile && <button type="button" onClick={back} className="flex min-h-11 items-center gap-2 text-xs text-stone-500"><ChevronLeft className="h-4 w-4" />{navCopy.back}</button>}
+      <p className="pb-2 text-xs font-medium text-stone-500">{navCollection ? navCopy[navCollection] : target === 'shop' ? CATALOG_COPY[locale].catalog : CATALOG_COPY[locale].order}</p>
+      {navLevel === 'collections' ? COLLECTION_IDS.map(id => id === 'elegant' ? <Link key={id} href={navigationHref(locale, target, target === 'create' ? 'evening' : undefined, id)} onClick={close} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-stone-100 py-3 text-left text-sm font-semibold uppercase tracking-wide">{navCopy[id]}<ChevronRight className="h-4 w-4 shrink-0" /></Link> : <button key={id} type="button" onClick={() => { setNavCollection(id); setNavLevel('types'); }} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-stone-100 py-3 text-left text-sm font-semibold uppercase tracking-wide">{navCopy[id]}<ChevronRight className="h-4 w-4 shrink-0" /></button>) : <>
+        {NAV_BAG_TYPES.map(type => <Link key={type} href={navigationHref(locale, target, type, navCollection)} onClick={close} className="flex min-h-12 items-center justify-between border-b border-stone-100 py-3 text-sm font-semibold uppercase tracking-wide">{navCopy[type]}<ChevronRight className="h-4 w-4" /></Link>)}
+        <Link href={navigationHref(locale, target, undefined, navCollection)} onClick={close} className="inline-flex min-h-11 items-center py-2 text-xs text-stone-500 underline underline-offset-4">{navCopy.all}</Link>
+      </>}
+    </div>;
+  }
 
   const otherLocales = LOCALES.filter((l) => l !== locale);
 
@@ -163,7 +211,7 @@ export function Header({ locale, dict }: HeaderProps) {
         aria-label={dict.nav.currencyLabel}
         className={`tawios-fade-down absolute ${
           align === 'left' ? 'left-0' : 'right-0'
-        } mt-1.5 sm:mt-2 w-52 sm:w-64 bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_14px_36px_rgba(0,0,0,0.10)] py-2 z-50 overflow-hidden`}
+        } before:absolute before:inset-x-0 before:bottom-full before:h-2 mt-1.5 sm:mt-2 w-52 sm:w-64 bg-white border border-[#E5E5E5] rounded-[14px] shadow-[0_14px_36px_rgba(0,0,0,0.10)] py-2 z-50`}
       >
         {activeCurrencies.map((curr) => {
           const isSelected = curr.code === activeCurrency.code;
@@ -217,6 +265,7 @@ export function Header({ locale, dict }: HeaderProps) {
           <button
             type="button"
             onClick={() => {
+              setMobileSection(null); setNavCollection(undefined); setNavLevel('types'); setCollectionEntry(false);
               setMobileMenuOpen(true);
               setMobileLangOpen(false);
               setCurrOpen(false);
@@ -310,16 +359,21 @@ export function Header({ locale, dict }: HeaderProps) {
           </div>
 
           {/* Primary Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center lg:gap-4 xl:gap-5 2xl:gap-6">
+          <nav ref={catalogNavRef} aria-label="Main navigation" className="hidden lg:flex items-center lg:gap-4 xl:gap-5 2xl:gap-6">
             {desktopNavItems.map((item) => {
               const isActive = item.exact
                 ? pathname === item.href
                 : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const target: CatalogTarget | null = item.href.endsWith('/shop') ? 'shop' : item.href.endsWith('/create-bag') ? 'create' : null;
+              if (target) return <div key={item.href} className="relative" onMouseEnter={() => { if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && desktopMenu !== target) openSection(target); }} onMouseLeave={() => setDesktopMenu(null)} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setDesktopMenu(null); }}>
+                <button type="button" aria-expanded={desktopMenu === target} aria-controls={`desktop-${target}-submenu`} onClick={event => { if (desktopMenu === target) { if (event.detail === 0 || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) setDesktopMenu(null); } else openSection(target); }} className={`inline-flex items-center gap-1 whitespace-nowrap border-b-2 py-1 lg:text-[10px] xl:text-[11.5px] font-semibold uppercase lg:tracking-[0.04em] xl:tracking-[0.08em] ${isActive ? 'border-black' : 'border-transparent'}`}>{item.label}<ChevronDown className={`h-3 w-3 transition-transform ${desktopMenu === target ? 'rotate-180' : ''}`} /></button>
+                {desktopMenu === target && <div id={`desktop-${target}-submenu`} className="absolute left-0 top-full pt-3 w-64 z-50"><div className="rounded-xl border border-stone-200 bg-white p-4 shadow-lg">{renderCatalogChoices(target)}</div></div>}
+              </div>;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`lg:text-[11.5px] xl:text-[12.5px] font-semibold uppercase lg:tracking-[0.1em] xl:tracking-[0.12em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
+                  className={`lg:text-[10px] xl:text-[11.5px] font-semibold uppercase lg:tracking-[0.04em] xl:tracking-[0.08em] transition-colors duration-200 whitespace-nowrap py-1 border-b-2 ${
                     isActive
                       ? 'text-[#111111] border-[#111111]'
                       : 'text-[#111111] border-transparent hover:text-[#666666]'
@@ -406,7 +460,7 @@ export function Header({ locale, dict }: HeaderProps) {
           </div>
 
           {/* Desktop Currency Pill */}
-          <div className="hidden lg:block relative shrink-0" ref={desktopCurrRef}>
+          <div className="hidden lg:block relative shrink-0" ref={desktopCurrRef} onMouseEnter={() => { if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) { setCurrOpen(true); setDesktopMenu(null); } }} onMouseLeave={() => setCurrOpen(false)}>
             <button
               type="button"
               onClick={() => {
@@ -577,6 +631,7 @@ export function Header({ locale, dict }: HeaderProps) {
                   aria-label="Mobile navigation"
                   className="flex flex-col divide-y divide-[#F0F0F0]"
                 >
+                  {mobileSection ? renderCatalogChoices(mobileSection, true) : <>
                   <Link
                     href={`/${locale}`}
                     onClick={() => setMobileMenuOpen(false)}
@@ -584,20 +639,9 @@ export function Header({ locale, dict }: HeaderProps) {
                   >
                     {dict.nav.home}
                   </Link>
-                  <Link
-                    href={`/${locale}/shop`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-[#111111] hover:text-[#666666] transition-colors"
-                  >
-                    {CATALOG_COPY[locale].catalog}
-                  </Link>
-                  <OrderLink
-                    locale={locale}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="py-3.5 text-sm font-semibold uppercase tracking-[0.14em] text-[#111111] hover:text-[#666666] transition-colors"
-                  >
-                    {CATALOG_COPY[locale].order}
-                  </OrderLink>
+                  <button type="button" aria-expanded={mobileSection === 'shop'} onClick={() => openSection('shop')} className="flex items-center justify-between py-3.5 text-left text-sm font-semibold uppercase tracking-[0.14em]">{CATALOG_COPY[locale].catalog}<ChevronRight className="h-4 w-4" /></button>
+                  <button type="button" onClick={() => { setMobileMenuOpen(false); setCartOpen(true); }} className="py-3.5 text-left text-sm font-semibold uppercase tracking-[0.14em]">{dict.nav.cart}</button>
+                  <button type="button" aria-expanded={mobileSection === 'create'} onClick={() => openSection('create')} className="flex items-center justify-between gap-2 py-3.5 text-left text-sm font-semibold uppercase tracking-[0.14em]">{CATALOG_COPY[locale].order}<ChevronRight className="h-4 w-4 shrink-0" /></button>
                   {mobileNavItems.map((item) => (
                     <Link
                       key={item.href}
@@ -615,6 +659,7 @@ export function Header({ locale, dict }: HeaderProps) {
                   >
                     {dict.topBar.delivery}
                   </Link>
+                  </>}
                 </nav>
               </div>
 

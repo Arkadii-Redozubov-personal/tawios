@@ -1,3 +1,4 @@
+import { configureBag, defaultConfigurator, type ConfiguratorCatalog, type ConfiguredBag } from '@/lib/configurator';
 import { resolveTranslation } from '@/i18n';
 import { convertFromPln } from '@/lib/currency';
 import type { CheckoutOrderInput } from '@/lib/validation';
@@ -17,7 +18,7 @@ export interface CreateOrderResult {
 
 export interface CreateOrderError {
   ok: false;
-  code: 'INVALID_ITEM' | 'UNPUBLISHED_PRODUCT';
+  code: 'INVALID_ITEM' | 'UNPUBLISHED_PRODUCT' | 'INVALID_CONFIGURATION' | 'PRICE_CHANGED';
   message: string;
 }
 
@@ -28,7 +29,8 @@ export interface CreateOrderError {
 export function createDemoOrderSnapshot(
   input: CheckoutOrderInput,
   catalog: Product[] = CATALOG_SEED,
-  currencies: CurrencyConfig[] = CURRENCIES_SEED
+  currencies: CurrencyConfig[] = CURRENCIES_SEED,
+  configurator?: ConfiguratorCatalog
 ): CreateOrderResult | CreateOrderError {
   const snapshots: OrderItemSnapshot[] = [];
 
@@ -49,7 +51,7 @@ export function createDemoOrderSnapshot(
       };
     }
     const variant = product.variants.find((v) => v.id === line.variantId);
-    if (!variant || !variant.available) {
+    if (!variant || (!line.configuration && !variant.available)) {
       return {
         ok: false,
         code: 'INVALID_ITEM',
@@ -57,17 +59,25 @@ export function createDemoOrderSnapshot(
       };
     }
 
-    const unitPricePln = product.basePricePln;
+    let configuredBag: ConfiguredBag | undefined;
+    if (line.configuration) {
+      if (line.configuration.modelId !== product.id) return { ok: false, code: 'INVALID_CONFIGURATION', message: 'Model mismatch' };
+      try { configuredBag = configureBag(catalog, configurator ?? defaultConfigurator(catalog), line.configuration); }
+      catch { return { ok: false, code: 'INVALID_CONFIGURATION', message: 'Configuration is no longer available' }; }
+    }
+    const unitPricePln = configuredBag?.unitPricePln ?? product.basePricePln;
+    if (line.quotedUnitPricePln !== undefined && line.quotedUnitPricePln !== unitPricePln) return { ok: false, code: 'PRICE_CHANGED', message: 'The price has changed. Refresh the cart.' };
     const lineTotalPln = unitPricePln * line.quantity;
 
     snapshots.push({
+      ...(configuredBag ? { configuredBag } : {}),
       productId: product.id,
       slug: product.slug,
       variantId: variant.id,
-      sku: variant.sku,
-      productName: resolveTranslation(product.name, input.locale),
-      colorName: resolveTranslation(variant.colorName, input.locale),
-      colorHex: variant.colorHex,
+      sku: configuredBag ? `${variant.sku}-CUSTOM` : variant.sku,
+      productName: resolveTranslation(configuredBag?.modelName ?? product.name, input.locale),
+      colorName: resolveTranslation(configuredBag?.colors.body?.name ?? variant.colorName, input.locale),
+      colorHex: configuredBag?.colors.body?.hex ?? variant.colorHex,
       unitPricePln,
       quantity: line.quantity,
       lineTotalPln,

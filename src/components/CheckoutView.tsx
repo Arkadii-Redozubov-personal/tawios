@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent, type HTMLInputTypeAttribute } from 'react';
-import Image from 'next/image';
+import { ProductImage as Image } from './ProductImage';
 import Link from 'next/link';
 import { AlertCircle, CheckCircle2, CreditCard, ShoppingBag } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';
@@ -12,6 +12,10 @@ import type { DemoOrder, Locale, PaymentMethod } from '@/lib/types';
 import { useFirebaseAuth } from './FirebaseAuthProvider';
 import { useStore } from './StoreProvider';
 import { CountrySelect } from './CountrySelect';
+import { cartLineKey, resolveCartItem } from '@/lib/configurator';
+import { configuratorCopy } from '@/i18n/configurator-copy';
+import { BagPreview } from './BagPreview';
+import { ConfigurationSummary } from './ConfigurationSummary';
 import { PaymentBadges } from './PaymentBadges';
 
 function CheckoutField({ id, label, value, onChange, error, type = 'text', autoComplete, maxLength }: {
@@ -29,9 +33,10 @@ function CheckoutField({ id, label, value, onChange, error, type = 'text', autoC
 }
 
 export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionary }) {
-  const { products, cart, clearCart, recordDemoOrder, demoProfile, activeCurrency, plnCurrency, isHydrated, setCartOpen } = useStore();
+  const { products, configurator, cart, clearCart, recordDemoOrder, demoProfile, activeCurrency, plnCurrency, isHydrated, setCartOpen } = useStore();
   const auth = useFirebaseAuth();
   const copy = CHECKOUT_COPY[locale];
+  const designCopy = configuratorCopy(locale);
   const submissionKey = useRef<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('card');
   const [fullName, setFullName] = useState('');
@@ -47,6 +52,7 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
   const [completedOrder, setCompletedOrder] = useState<DemoOrder | null>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
   const checkedInitialCart = useRef(false);
+  const submissionPayload = useRef<string | null>(null);
 
   useEffect(() => {
     if (!fullName && demoProfile.fullName) setFullName(demoProfile.fullName);
@@ -63,11 +69,7 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
     if (Object.keys(errors).length) errorSummary.current?.focus();
   }, [errors]);
 
-  const resolvedItems = cart.map((item) => {
-    const product = products.find((p) => p.id === item.productId);
-    const variant = product?.variants.find((v) => v.id === item.variantId);
-    return product && variant ? { ...item, product, variant, unitPricePln: product.basePricePln } : null;
-  }).filter((item): item is NonNullable<typeof item> => item !== null);
+  const resolvedItems = cart.map(item => resolveCartItem(item, products, configurator)).filter((item): item is NonNullable<typeof item> => item !== null);
   const totals = buildCheckoutTotals(resolvedItems, activeCurrency, plnCurrency, locale, dict.currency.approxPrefix);
   const selectedCountry = countryOptions(locale).find((option) => option.code === country);
   const paymentLabels = { card: dict.checkout.paymentCard, blik: dict.checkout.paymentBlik, wallet: dict.checkout.paymentWallet };
@@ -80,6 +82,7 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
 
   function validateForm() {
     const next: Record<string, string> = {};
+    if (resolvedItems.some(row => row.invalidConfiguration) || resolvedItems.length !== cart.length) next.configuration = designCopy.unavailable;
     if (!resolvedItems.length) next.cart = dict.checkout.errors.emptyCart;
     if (fullName.trim().length < 2) next.fullName = dict.checkout.errors.fullName;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = dict.checkout.errors.email;
@@ -98,21 +101,26 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
     if (Object.keys(invalid).length) { setErrors(invalid); return; }
     setErrors({}); setSubmitting(true);
     try {
+      const payload = JSON.stringify({
+        orderMode: 'standard', paymentMethod, locale,
+        displayCurrency: activeCurrency.code, displayRateHint: activeCurrency.rateFromPln,
+        customer: { fullName: fullName.trim(), email: email.trim(), phone: phone.trim(),
+          country: selectedCountry!.name, city: city.trim(), postalCode: postalCode.trim(),
+          address: address.trim(), comment: comment.trim() || undefined },
+        items: resolvedItems.map(({ productId, variantId, quantity, configuration, unitPricePln }) => ({ productId, variantId, quantity, configuration, quotedUnitPricePln: unitPricePln })),
+      });
+      // Retry the same request with the same key; edited details start a new attempt.
+      if (submissionPayload.current !== payload) submissionKey.current = null;
+      submissionPayload.current = payload;
       submissionKey.current ??= crypto.randomUUID();
       const token = await auth.getToken();
       const response = await fetch('/api/v1/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': submissionKey.current, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({
-          orderMode: 'standard', paymentMethod, locale,
-          displayCurrency: activeCurrency.code, displayRateHint: activeCurrency.rateFromPln,
-          customer: { fullName: fullName.trim(), email: email.trim(), phone: phone.trim(),
-            country: selectedCountry!.name, city: city.trim(), postalCode: postalCode.trim(),
-            address: address.trim(), comment: comment.trim() || undefined },
-          items: resolvedItems.map(({ productId, variantId, quantity }) => ({ productId, variantId, quantity })),
-        }),
+        body: payload,
       });
-      const data = await response.json() as { ok: boolean; order?: DemoOrder };
+      const data = await response.json() as { ok: boolean; order?: DemoOrder; error?: string };
+      if (data.error === 'PRICE_CHANGED' || data.error === 'INVALID_CONFIGURATION') { setErrors({ form: designCopy.priceChanged }); submissionKey.current = null; return; }
       if (!response.ok || !data.ok || !data.order) throw new Error('Order rejected');
       recordDemoOrder(data.order); clearCart(); setCompletedOrder(data.order);
     } catch { setErrors({ form: dict.checkout.validationHeading }); }
@@ -125,9 +133,9 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
     <p className="text-sm font-semibold">{dict.checkout.successOrderNumber} {completedOrder.orderNumber}</p>
     <p className="text-sm text-[#555] leading-relaxed">{completedOrder.demoMode ? copy.demoSuccess : copy.success}</p>
     <div className="rounded-2xl border border-[#e5e5e5] bg-[#fafafa] p-5 space-y-5">
-      {completedOrder.items.map((item) => <div key={`${item.productId}-${item.variantId}`} className="flex items-center gap-4 text-sm">
-        {item.imageUrl && <Image src={item.imageUrl} alt={item.productName} width={64} height={80} className="w-16 h-20 rounded-lg object-cover" />}
-        <div className="flex-1"><p className="font-medium">{item.productName} × {item.quantity}</p><p className="mt-1 text-xs text-[#666]">{item.colorName}</p></div>
+      {completedOrder.items.map((item, index) => <div key={index} className="flex items-start gap-3 text-sm">
+        {item.configuredBag ? <BagPreview bag={item.configuredBag} label={item.productName} className="w-16 h-20 shrink-0" /> : item.imageUrl && <Image src={item.imageUrl} alt={item.productName} width={64} height={80} className="w-16 h-20 rounded-lg object-cover" />}
+        <div className="flex-1"><p className="font-medium">{item.productName} × {item.quantity}</p><p className="mt-1 text-xs text-[#666]">{item.colorName}</p>{item.configuredBag && <ConfigurationSummary bag={item.configuredBag} locale={locale} compact />}</div>
         <span className="font-semibold tabular-nums">{formatCurrencyAmount(item.lineTotalPln, plnCurrency, locale)}</span>
       </div>)}
       <div className="pt-4 border-t border-[#ddd] space-y-3">
@@ -197,16 +205,16 @@ export function CheckoutView({ locale, dict }: { locale: Locale; dict: Dictionar
           </div> : <>
             <div className="space-y-5">
               {resolvedItems.map((row) => {
-                const name = resolveTranslation(row.product.name, locale);
+                const name = resolveTranslation(row.configured?.modelName ?? row.product.name, locale);
                 const image = row.variant.images[0];
-                return <div key={`${row.productId}-${row.variantId}`} className="flex items-center gap-4 text-sm">
+                return <div key={cartLineKey(row)} className="flex items-start gap-3 text-sm">
                   <div className="relative shrink-0">
                     <div className="w-16 h-20 rounded-xl overflow-hidden bg-white border border-[#e5e5e5] flex items-center justify-center">
-                      {image ? <Image src={image.url} alt={resolveTranslation(image.alt, locale) || name} width={64} height={80} className="w-full h-full object-cover" /> : <ShoppingBag className="h-6 w-6 text-[#888]" />}
+                      {row.configured ? <BagPreview bag={row.configured} label={name} className="w-full h-full" /> : image ? <Image src={image.url} alt={resolveTranslation(image.alt, locale) || name} width={64} height={80} className="w-full h-full object-cover" /> : <ShoppingBag className="h-6 w-6 text-[#888]" />}
                     </div>
                     <span className="absolute -right-2 -top-2 min-w-5 h-5 px-1 rounded-full bg-[#666] text-white text-[11px] flex items-center justify-center">{row.quantity}</span>
                   </div>
-                  <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{name}</p><p className="text-xs text-[#666] mt-1">{resolveTranslation(row.variant.colorName, locale)}</p></div>
+                  <div className="min-w-0 flex-1"><p className="font-medium leading-snug">{name}</p><p className="text-xs text-[#666] mt-1">{resolveTranslation(row.configured?.colors.body?.name ?? row.variant.colorName, locale)}</p>{row.configured && <ConfigurationSummary bag={row.configured} locale={locale} compact />}{row.invalidConfiguration && <Link className="text-xs text-red-700 underline" href={`/${locale}/create-bag`}>{designCopy.edit}</Link>}</div>
                   <span className="font-semibold tabular-nums shrink-0">{formatCurrencyAmount(row.unitPricePln * row.quantity, plnCurrency, locale)}</span>
                 </div>;
               })}

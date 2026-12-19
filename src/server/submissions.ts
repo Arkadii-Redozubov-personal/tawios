@@ -1,4 +1,5 @@
 import 'server-only';
+import { mergeAccessoryProducts } from '@/lib/accessory-products';
 import { createHash, randomUUID } from 'node:crypto';
 import { getStoreDb } from '@/server/firebase/admin';
 import { HttpError } from '@/server/http';
@@ -38,9 +39,9 @@ export async function saveOrderRequest(input: CheckoutOrderInput, idempotencyKey
     }
     const store = await tx.get(db.doc('store/catalog'));
     if (!store.exists) throw new HttpError(503, 'STORE_NOT_INITIALIZED');
-    const { products, currencies } = StoreSnapshotSchema.parse(store.data());
+    const { products, currencies, configurator } = StoreSnapshotSchema.parse(store.data());
     // Never use a client-supplied exchange rate in the persisted request.
-    const result = createDemoOrderSnapshot({ ...input, displayRateHint: undefined }, products, currencies);
+    const result = createDemoOrderSnapshot({ ...input, displayRateHint: undefined }, mergeAccessoryProducts(products), currencies, configurator);
     if (!result.ok) throw new HttpError(400, result.code);
     const order: DemoOrder = { ...result.order, id, orderNumber: `TW-${id.slice(0, 16).toUpperCase()}`,
       demoMode: false, paymentStatus: 'unpaid' };

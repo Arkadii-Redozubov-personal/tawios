@@ -13,7 +13,7 @@ import { useStore } from './StoreProvider';
 import { StyleCollections } from './StyleCollections';
 import { InstagramSection } from './InstagramSection';
 import { RevealCard } from './RevealCard';
-import { OrderLink } from './OrderLink';
+import { openCatalogNavigation } from '@/lib/catalog-navigation';
 
 const HERO_CAMPAIGN_LOOKS = [
   {
@@ -132,19 +132,19 @@ export function HomeView({ locale, dict }: { locale: Locale; dict: Dictionary })
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href={`/${locale}/shop`}
+              <button
+                type="button" onClick={() => openCatalogNavigation('shop')}
                 className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white hover:bg-[#EAEAEA] text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] transition-colors duration-250"
               >
                 <span>{catalogCopy.catalog}</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.7} />
-              </Link>
-              <OrderLink
-                locale={locale}
+              </button>
+              <button
+                type="button" onClick={() => openCatalogNavigation('create')}
                 className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-white/80 bg-black/25 backdrop-blur-xs text-white hover:bg-white hover:text-[#111111] text-xs font-semibold uppercase tracking-[0.16em] transition-colors duration-250"
               >
                 <span>{catalogCopy.order}</span>
-              </OrderLink>
+              </button>
             </div>
           </div>
 

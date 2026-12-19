@@ -1,3 +1,6 @@
+import { GET as managedListGet } from '@/app/api/v1/admin/orders/route';
+import { GET as managedGet, PATCH as managedPatch } from '@/app/api/v1/admin/orders/[id]/route';
+import { ACCESSORY_PRODUCTS } from '@/lib/accessory-products';
 import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
@@ -13,6 +16,7 @@ import { POST as inquiryPost } from '@/app/api/v1/inquiries/route';
 import { POST as trackingPost } from '@/app/api/v1/orders/track/route';
 import { GET as accountGet, PUT as accountPut } from '@/app/api/v1/account/route';
 import { GET as submissionsGet, PATCH as submissionsPatch } from '@/app/api/v1/admin/submissions/route';
+import { defaultConfigurator, initialConfiguration } from '@/lib/configurator';
 import { randomUUID } from 'node:crypto';
 import { POST as mediaSignPost } from '@/app/api/v1/admin/media/sign/route';
 
@@ -199,4 +203,93 @@ describe('Firebase authorization and store persistence', () => {
     expect(retry.status).toBe(201);
     expect((await retry.json()).order.id).toBe(order.id);
   });
+  it('persists configurator settings and full custom orders using current database surcharges', async () => {
+    const store = await readFirebaseStore();
+    store.configurator = defaultConfigurator(store.products);
+    store.configurator.materials.find(m => m.id === 'woven')!.surchargePln = 47;
+    store.configurator.extras.strap = 33;
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, store))).status).toBe(200);
+    const current = await readFirebaseStore();
+    expect((await getPublicStore()).configurator?.extras.strap).toBe(33);
+    expect(current.configurator!.version).toBeGreaterThan(store.configurator.version);
+    const model = current.configurator!.models.find(m => m.productId === 'prod-ring-backpack')!;
+    const product = current.products.find(p => p.id === model.productId)!;
+    const config = { ...initialConfiguration(current.configurator!, model, 'lux')!, materialId: 'woven',
+      colors: { body: 'lime', handles: 'brown', bottom: 'olive', strap: 'navy' },
+      pocket: true, handleLengthCm: 55, strapLengthCm: 120 };
+    const expected = 310 + 47 + 25 + 25 + 33;
+    const line = { productId: product.id, variantId: product.variants[0]!.id, quantity: 2, configuration: config, quotedUnitPricePln: expected };
+    const input = { ...orderInput, items: [line] };
+    const checkoutKey = randomUUID();
+    const req = () => request('orders', 'POST', customerToken, input, { 'Idempotency-Key': checkoutKey });
+    const response = await orderPost(req()); expect(response.status).toBe(201);
+    const { order } = await response.json();
+    expect(order.baseTotalPln).toBe(expected * 2);
+    expect(order.items[0].configuredBag.selection).toEqual(config);
+    expect(order.items[0].productName).toBe('Lux');
+    expect(order.items[0].configuredBag.strapPricePln).toBe(33);
+    const persisted = (await getStoreDb().doc(`orders/${order.id}`).get()).data()!.order;
+    expect(persisted).toEqual(order);
+    expect((await (await orderPost(req())).json()).order.id).toBe(order.id);
+    const submissions = await (await submissionsGet(request('admin/submissions', 'GET', ownerToken))).json();
+    expect(submissions.orders.find((item: { id: string }) => item.id === order.id).items[0].configuredBag.selection.colors).toEqual(config.colors);
+    const changed = await readFirebaseStore(); changed.configurator!.extras.strap = 99;
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, changed))).status).toBe(200);
+    const reconfigured = { ...input, items: [{ ...line, configuration: { ...config, version: (await readFirebaseStore()).configurator!.version } }] };
+    const rejected = await orderPost(request('orders', 'POST', customerToken, reconfigured, { 'Idempotency-Key': randomUUID() }));
+    expect(rejected.status).toBe(400); expect((await rejected.json()).error).toBe('PRICE_CHANGED');
+    expect((await getStoreDb().doc(`orders/${order.id}`).get()).data()!.order).toEqual(order);
+    const disabled = await readFirebaseStore(); disabled.configurator!.colors.find(c => c.id === 'lime')!.enabled = false;
+    expect((await adminPut(request('admin/store', 'PUT', ownerToken, disabled))).status).toBe(200);
+    const unavailableInput = { ...input, items: [{ ...line, configuration: { ...config, version: (await readFirebaseStore()).configurator!.version } }] };
+    const unavailable = await orderPost(request('orders', 'POST', customerToken, unavailableInput, { 'Idempotency-Key': randomUUID() }));
+    expect(unavailable.status).toBe(400); expect((await unavailable.json()).error).toBe('INVALID_CONFIGURATION');
+  });
+
+  it('accepts bundled accessories from an older catalog and persists their own photos and authoritative prices', async () => {
+    const ref = getStoreDb().doc('store/catalog');
+    const original = (await ref.get()).data()!;
+    await ref.update({ products: original.products.filter((p: { id: string }) => !ACCESSORY_PRODUCTS.some(a => a.id === p.id)) });
+    try {
+      expect((await readFirebaseStore()).products.filter(p => p.accessoryKind)).toHaveLength(3);
+      const input = { ...orderInput, items: ACCESSORY_PRODUCTS.map(p => ({ productId: p.id, variantId: p.variants[0]!.id, quantity: 1, quotedUnitPricePln: p.basePricePln })) };
+      const response = await orderPost(request('orders', 'POST', customerToken, input, { 'Idempotency-Key': randomUUID() }));
+      expect(response.status).toBe(201);
+      const { order } = await response.json();
+      expect(order.baseTotalPln).toBe(154);
+      expect(order.items.map((item: { imageUrl: string }) => item.imageUrl)).toEqual(ACCESSORY_PRODUCTS.map(p => p.variants[0]!.images[0]!.url));
+      expect((await getStoreDb().doc(`orders/${order.id}`).get()).data()!.order).toEqual(order);
+    } finally { await ref.set(original); }
+  });
+
+  it('protects managed-order endpoints and persists versioned shipment updates without changing item snapshots', async () => {
+    const context = { params: Promise.resolve({ id: savedOrder.id }) };
+    const endpoint = `admin/orders/${savedOrder.id}`;
+    expect((await managedListGet(request('admin/orders'))).status).toBe(401);
+    expect((await managedListGet(request('admin/orders', 'GET', customerToken))).status).toBe(403);
+    expect((await managedGet(request(endpoint, 'GET', customerToken), context)).status).toBe(403);
+    const list = await managedListGet(request('admin/orders?limit=1', 'GET', ownerToken));
+    expect(list.status).toBe(200);
+    expect((await list.json()).orders).toHaveLength(1);
+    const response = await managedGet(request(endpoint, 'GET', ownerToken), context);
+    expect(response.status).toBe(200);
+    const original = await response.json();
+    const edit = { revision: original.management.revision, status: 'demo_shipped', internalNote: 'Integration test note', carrier: 'InPost', trackingNumber: 'TEST-123456' };
+    expect((await managedPatch(request(endpoint, 'PATCH', customerToken, edit), context)).status).toBe(403);
+    const saved = await managedPatch(request(endpoint, 'PATCH', ownerToken, edit), context);
+    expect(saved.status).toBe(200);
+    const changed = await saved.json();
+    expect(changed.management.revision).toBe(edit.revision + 1);
+    expect(changed.management.history.at(-1)).toMatchObject({ actorUid: 'owner', to: 'demo_shipped' });
+    expect(changed.order.items).toEqual(original.order.items);
+    expect(changed.order.shipment).toEqual({ carrier: 'InPost', trackingNumber: 'TEST-123456' });
+    expect((await managedPatch(request(endpoint, 'PATCH', ownerToken, edit), context)).status).toBe(409);
+    const tracked = await trackingPost(request('orders/track', 'POST', undefined, { number: savedOrder.orderNumber, contact: orderInput.customer.email }));
+    expect(tracked.status).toBe(200);
+    const publicData = await tracked.json();
+    expect(publicData.shipment).toEqual(changed.order.shipment);
+    expect(publicData).not.toHaveProperty('management');
+    expect(publicData).not.toHaveProperty('internalNote');
+  });
+
 });

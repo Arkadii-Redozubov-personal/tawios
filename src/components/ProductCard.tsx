@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import { ProductImage as Image } from './ProductImage';
 import Link from 'next/link';
 import { Check, Heart, ImageOff, ShoppingBag } from 'lucide-react';
 import { resolveTranslation, type Dictionary } from '@/i18n';

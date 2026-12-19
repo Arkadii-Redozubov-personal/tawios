@@ -31,12 +31,15 @@ import { SERVER_COPY } from '@/i18n/server-copy';
 import { MEDIA_COPY } from '@/i18n/media-copy';
 import { ARCHIVE_PRICE_COPY } from '@/i18n/archive-price-copy';
 import { AdminPhotoUpload } from '@/components/AdminPhotoUpload';
+import { AdminConfigurator } from './AdminConfigurator';
+import { configuratorCopy } from '@/i18n/configurator-copy';
+import { ConfigurationSummary } from './ConfigurationSummary';
 import { CATALOG_COPY } from '@/i18n/catalog-copy';
 import { COLLECTION_IDS } from '@/lib/types';
 import { COLLECTION_SECTIONS, getProductCollection, getProductSection, isProductCollection } from '@/lib/collections';
 import type { CatalogSection } from '@/lib/types';
 
-type AdminTab = 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
+type AdminTab = 'configurator' | 'products' | 'variants' | 'currencies' | 'orders' | 'settings';
 
 interface AdminDemoViewProps {
   locale: Locale;
@@ -76,6 +79,7 @@ export function AdminDemoView({
 
   const validTabs: AdminTab[] = [
     'products',
+    'configurator',
     'variants',
     'currencies',
     'orders',
@@ -272,12 +276,13 @@ export function AdminDemoView({
                     : 'bg-white text-[#111111] border-[#E5E5E5] hover:border-[#111111]'
                 }`}
               >
-                {dict.admin.tabs[tab]}
+                {tab === 'configurator' ? configuratorCopy(locale).adminTitle : dict.admin.tabs[tab]}
               </button>
             );
           })}
         </div>
 
+        {activeTab === 'configurator' && <AdminConfigurator locale={locale} onBusyChange={setMediaBusy} />}
         {activeTab === 'products' && selectedProduct && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <aside className="lg:col-span-4 bg-white border border-[#E5E5E5] p-4 space-y-1.5">
@@ -1098,6 +1103,10 @@ export function AdminDemoView({
           </div>
         )}
 
+        {activeTab === 'orders' && orders.some(order => order.items.some(item => item.configuredBag)) && <section className="bg-white border p-5 space-y-4">
+          <h2 className="font-display text-xl">{configuratorCopy(locale).adminTitle}</h2>
+          {filteredOrders.map(order => order.items.filter(item => item.configuredBag).map((item, index) => <div key={`${order.id}-${index}`} className="border-t pt-4 max-w-xl"><p className="font-semibold mb-3">{order.orderNumber} · {item.productName} × {item.quantity}</p><ConfigurationSummary bag={item.configuredBag!} locale={locale} /></div>))}
+        </section>}
         {activeTab === 'settings' && (
           <div className="bg-white border border-[#E5E5E5] p-6 space-y-5 max-w-3xl">
             <h2 className="font-display text-xl font-bold text-[#111111]">

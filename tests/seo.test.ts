@@ -32,7 +32,7 @@ describe('Multilingual SEO and demo indexing policy', () => {
     expect(meta.alternates?.languages).toEqual({
       uk: 'https://tawios.pl/uk/shop', en: 'https://tawios.pl/en/shop',
       pl: 'https://tawios.pl/pl/shop', de: 'https://tawios.pl/de/shop',
-      'x-default': 'https://tawios.pl/uk/shop',
+      'x-default': 'https://tawios.pl/pl/shop',
     });
     expect(meta.openGraph).toMatchObject({ title: meta.title, description: meta.description,
       url: meta.alternates?.canonical, locale: expect.stringMatching(/^[a-z]{2}_[A-Z]{2}$/) });
@@ -60,7 +60,7 @@ describe('Multilingual SEO and demo indexing policy', () => {
   it('includes only public pages, reciprocal translations and absolute product images in the sitemap', async () => {
     vi.stubEnv('SITE_INDEXABLE', 'true');
     const entries = await sitemap();
-    expect(entries).toHaveLength(LOCALES.length * (7 + getPublishedProducts().length));
+    expect(entries).toHaveLength(LOCALES.length * (8 + getPublishedProducts().length));
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const entry of entries) {
       expect(entry.url).not.toMatch(/\/(admin|cart|order|checkout|account|wishlist|track-order|legal)(\/|$)/);
@@ -94,7 +94,7 @@ describe('Multilingual SEO and demo indexing policy', () => {
     vi.stubEnv('NEXT_PUBLIC_CATALOG_PREVIEW', 'true');
     const entries = await sitemap();
     expect(entries.some((entry) => entry.url.includes('/product/preview-'))).toBe(false);
-    expect(entries).toHaveLength(LOCALES.length * (7 + getPublishedProducts().length));
+    expect(entries).toHaveLength(LOCALES.length * (8 + getPublishedProducts().length));
   });
 
   it('escapes script-closing text while preserving the original JSON value', () => {

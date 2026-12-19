@@ -1,3 +1,4 @@
+import { mergeAccessoryProducts } from '@/lib/accessory-products';
 import type { Product, StoreSettings } from '@/lib/types';
 import { migrateProductCatalog } from '@/lib/collections';
 import { mergeInstagramCatalog } from './instagram-catalog';
@@ -1732,5 +1733,5 @@ const CATALOG_MODELS: Product[] = [
   },
 ];
 
-export const CATALOG_SEED: Product[] = mergeInstagramCatalog(CATALOG_MODELS.map(migrateProductCatalog));
+export const CATALOG_SEED: Product[] = mergeAccessoryProducts(mergeInstagramCatalog(CATALOG_MODELS.map(migrateProductCatalog)));
 

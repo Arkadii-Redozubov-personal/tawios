@@ -11,9 +11,9 @@ interface CatalogCopy {
 }
 export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
   pl: {
-    catalog: 'Kolekcje', title: 'Wybierz swoją kolekcję',
+    catalog: 'Sklep', title: 'Wybierz swoją kolekcję',
     intro: 'Na co dzień, na wyjątkowy wieczór lub zgodnie z najnowszymi trendami. Zacznij od kolekcji dla siebie.',
-    order: 'Złóż zamówienie',
+    order: 'Stwórz swoją torebkę',
     allModels: 'Wszystkie modele', back: 'Do kolekcji', sectionsLabel: 'Rodzaj torebki', switchLabel: 'Zmień kolekcję',
     empty: 'W tej części kolekcji nie ma jeszcze modeli. Wybierz inny rodzaj lub kolekcję.',
     collectionLabel: 'Kolekcja główna', sectionLabel: 'Podkategoria', unassigned: 'Wybierz kolekcję',
@@ -24,9 +24,9 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
     sections: { backpacks: 'Plecaki', bags: 'Torebki', 'small-bags': 'Małe torebki i dodatki', 'shoulder-bags': 'Torebki na ramię' },
   },
   uk: {
-    catalog: 'Колекції', title: 'Оберіть свою колекцію',
+    catalog: 'Магазин', title: 'Оберіть свою колекцію',
     intro: 'На щодень, для особливого вечора або за останніми трендами. Почніть із колекції для себе.',
-    order: 'Зробити замовлення',
+    order: 'Створи свою сумку',
     allModels: 'Усі моделі', back: 'До колекцій', sectionsLabel: 'Тип сумки', switchLabel: 'Змінити колекцію',
     empty: 'У цій частині колекції поки немає моделей. Оберіть інший тип або колекцію.',
     collectionLabel: 'Основна колекція', sectionLabel: 'Підкатегорія', unassigned: 'Оберіть колекцію',
@@ -37,9 +37,9 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
     sections: { backpacks: 'Рюкзаки', bags: 'Сумки', 'small-bags': 'Маленькі сумки й аксесуари', 'shoulder-bags': 'Сумки на плече' },
   },
   en: {
-    catalog: 'Collections', title: 'Choose your collection',
+    catalog: 'Shop', title: 'Choose your collection',
     intro: 'For everyday plans, a special evening or a fresh take on style. Start with the collection that suits you.',
-    order: 'Place an order',
+    order: 'Create your bag',
     allModels: 'All models', back: 'Back to collections', sectionsLabel: 'Bag type', switchLabel: 'Switch collection',
     empty: 'There are no models in this part of the collection yet. Choose another type or collection.',
     collectionLabel: 'Primary collection', sectionLabel: 'Subcategory', unassigned: 'Choose a collection',
@@ -50,9 +50,9 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
     sections: { backpacks: 'Backpacks', bags: 'Bags', 'small-bags': 'Small bags & accessories', 'shoulder-bags': 'Shoulder bags' },
   },
   de: {
-    catalog: 'Kollektionen', title: 'Wählen Sie Ihre Kollektion',
+    catalog: 'Shop', title: 'Wählen Sie Ihre Kollektion',
     intro: 'Für den Alltag, einen besonderen Abend oder einen aktuellen Look. Entdecken Sie die passende Kollektion.',
-    order: 'Bestellung aufgeben',
+    order: 'Gestalte deine Tasche',
     allModels: 'Alle Modelle', back: 'Zu den Kollektionen', sectionsLabel: 'Taschenart', switchLabel: 'Kollektion wechseln',
     empty: 'In diesem Bereich gibt es noch keine Modelle. Wählen Sie eine andere Taschenart oder Kollektion.',
     collectionLabel: 'Hauptkollektion', sectionLabel: 'Unterkategorie', unassigned: 'Kollektion wählen',

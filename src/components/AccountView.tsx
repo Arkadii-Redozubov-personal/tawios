@@ -1,7 +1,8 @@
 'use client';
 
+import { ConfigurationSummary } from './ConfigurationSummary';
 import React, { useEffect, useState } from 'react';
-import Image from 'next/image';
+import { ProductImage as Image } from './ProductImage';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -516,12 +517,13 @@ export function AccountView({
                         <div className="space-y-2">
                           {order.items.map((item) => (
                             <div
-                              key={`${item.productId}-${item.variantId}`}
+                              key={`${item.productId}-${item.variantId}-${JSON.stringify(item.configuredBag?.selection)}`}
                               className="flex items-center justify-between text-xs sm:text-sm"
                             >
-                              <span className="text-[#111111]">
+                              <div className="text-[#111111]">
                                 {item.productName} ({item.colorName}) × {item.quantity}
-                              </span>
+                                {item.configuredBag && <ConfigurationSummary bag={item.configuredBag} locale={locale} compact />}
+                              </div>
                               <span className="font-semibold text-[#111111] tabular-nums">
                                 {formatCurrencyAmount(item.lineTotalPln, plnCurrency, locale)}
                               </span>
