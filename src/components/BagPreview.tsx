@@ -6,21 +6,23 @@ import type { ConfiguredBag, ConfiguratorCatalog, BagPart } from '@/lib/configur
 
 export function FabricDefinitions({ id, texture }: { id: string; texture: ConfiguratorCatalog['materials'][number]['texture'] }) {
   return <defs>
-    <pattern id={`${id}-weave`} width={texture === 'woven' ? 7 : 4} height={texture === 'woven' ? 7 : 4} patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
-      {texture === 'leather' ? <><path d="M0 1l3 2-1 2M3 0l1 1" stroke="white" strokeOpacity=".15" strokeWidth=".5" /><path d="M0 3l2 1" stroke="black" strokeOpacity=".12" strokeWidth=".5" /></> :
-        <><path d="M0 0H8M0 1.5H8" stroke="white" strokeOpacity={texture === 'velvet' ? '.04' : '.23'} strokeWidth=".7" /><path d="M0 0V8M2 0V8" stroke="black" strokeOpacity={texture === 'velvet' ? '.03' : '.15'} strokeWidth=".6" /></>}
+    <pattern id={`${id}-weave`} width={texture === 'woven' ? 9 : texture === 'velvet' ? 8 : 5} height={texture === 'woven' ? 9 : texture === 'velvet' ? 8 : 5} patternUnits="userSpaceOnUse" patternTransform={texture === 'woven' ? 'rotate(35)' : 'rotate(12)'}>
+      {texture === 'leather' ? <><path d="M0 1l2 1 1 2M4 0l-1 2 2 1M0 4l2-1" fill="none" stroke="white" strokeOpacity=".32" strokeWidth=".8" /><path d="M1 0l1 2M3 4l2 1" stroke="black" strokeOpacity=".2" strokeWidth=".55" /></> : texture === 'velvet' ? <><path d="M1 0v8M5 0v8" stroke="white" strokeOpacity=".16" strokeWidth="2.2" /><path d="M3 0v8M7 0v8" stroke="black" strokeOpacity=".09" strokeWidth="1.1" /></> : texture === 'woven' ? <><path d="M0 0H9M0 4.5H9" stroke="white" strokeOpacity=".42" strokeWidth="1.7" /><path d="M0 0V9M4.5 0V9" stroke="black" strokeOpacity=".24" strokeWidth="1.5" /></> : <><path d="M0 0H5M0 2.5H5" stroke="white" strokeOpacity=".24" strokeWidth=".8" /><path d="M0 0V5M2.5 0V5" stroke="black" strokeOpacity=".13" strokeWidth=".7" /></>}
     </pattern>
-    <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="white" stopOpacity=".24" /><stop offset=".38" stopColor="white" stopOpacity=".02" /><stop offset="1" stopColor="black" stopOpacity=".22" /></linearGradient>
+    <linearGradient id={`${id}-light`} x1="0" y1="0" x2={texture === 'velvet' ? '.7' : '1'} y2="1">
+      <stop stopColor="white" stopOpacity={texture === 'velvet' ? '.38' : texture === 'leather' ? '.3' : '.18'} />
+      <stop offset={texture === 'leather' ? '.23' : '.38'} stopColor="white" stopOpacity={texture === 'leather' ? '.13' : '.02'} />
+      <stop offset="1" stopColor="black" stopOpacity={texture === 'velvet' ? '.3' : texture === 'leather' ? '.2' : '.16'} />
+    </linearGradient>
     <linearGradient id={`${id}-gold`}><stop stopColor="#9f7843" /><stop offset=".45" stopColor="#e9d5a0" /><stop offset="1" stopColor="#a17a44" /></linearGradient>
   </defs>;
 }
 
 export function MaterialSwatch({ color, texture, className = '' }: { color: string; texture: ConfiguratorCatalog['materials'][number]['texture']; className?: string }) {
-  // One client-supplied reference sheet; CSS windows show its four fabric photos.
-  const position = { cotton: ['-31.17%', '-20%'], velvet: ['-146.75%', '-20%'], woven: ['-31.17%', '-213.85%'], leather: ['-146.75%', '-213.85%'] }[texture];
+  const source = `/images/configurator/material-${texture}-v2.webp`;
   return <span className={`relative block overflow-hidden isolate ${className}`} style={{ backgroundColor: color }} aria-hidden="true">
-    <Image src="/images/configurator/material-reference.png" alt="" width={1284} height={924} sizes="700px"
-      style={{ position: 'absolute', width: '277.92%', height: '355.38%', maxWidth: 'none', left: position[0], top: position[1], mixBlendMode: 'luminosity' }} />
+    <Image src={source} alt="" unoptimized width={960} height={480} sizes="(max-width: 640px) 50vw, 320px"
+      className="h-full w-full object-cover" style={{ mixBlendMode: 'luminosity' }} />
   </span>;
 }
 
@@ -43,10 +45,11 @@ export function BagPreview({ bag, label, className = '' }: { bag: ConfiguredBag;
     shape === 'ring' || shape === 'dome' ? 'M102 319Q200 330 298 319V342Q298 365 274 365H126Q102 365 102 342Z' :
     shape === 'shopper' ? 'M107 322H293L292 346Q290 366 268 366H132Q110 366 108 346Z' :
     shape === 'ruffled' ? 'M108 323Q200 340 292 323L290 338Q287 362 263 362H139Q113 362 110 338Z' : 'M86 322H314V335Q314 359 290 359H110Q86 359 86 335Z';
-  const textilePath = (d: string, part: BagPart) => <g><path d={d} fill={color(part)} stroke="#302a25" strokeOpacity=".22" strokeWidth="1.5" style={{ transition: 'fill 250ms ease' }} /><path d={d} fill={`url(#${id}-weave)`} /><path d={d} fill={`url(#${id}-light)`} /></g>;
+  const textilePath = (d: string, part: BagPart) => <g><path d={d} fill={color(part)} stroke="#302a25" strokeOpacity=".22" strokeWidth="1.5" style={{ transition: 'fill 250ms ease' }} /><path d={d} fill={`url(#${id}-${part}-weave)`} /><path d={d} fill={`url(#${id}-${part}-light)`} /></g>;
   return <svg role="img" aria-label={label} viewBox="0 0 400 440" className={className}>
     <title>{label}</title>
     <FabricDefinitions id={id} texture={bag.texture} />
+    {bag.parts.map(part => <FabricDefinitions key={part} id={`${id}-${part}`} texture={bag.materials?.[part]?.texture ?? bag.texture} />)}
     <defs>{bag.selection.hardware === 'silver' && <linearGradient id={`${id}-silver`}><stop stopColor="#747a80" /><stop offset=".45" stopColor="#edf0f3" /><stop offset="1" stopColor="#858c93" /></linearGradient>}<clipPath id={`${id}-body`}><path d={body} /></clipPath><radialGradient id={`${id}-shadow`}><stop stopOpacity=".18" /><stop offset="1" stopOpacity="0" /></radialGradient></defs>
     <ellipse cx="200" cy="390" rx="140" ry="20" fill={`url(#${id}-shadow)`} />
     {bag.parts.includes('strap') && <>
@@ -58,6 +61,8 @@ export function BagPreview({ bag, label, className = '' }: { bag: ConfiguredBag;
       <path d={shape === 'ring' || shape === 'dome' ? 'M171 151V113Q200 80 229 113V151' : 'M144 225V150Q200 58 256 150V225'} stroke="#302a25" strokeOpacity=".22" strokeWidth="19" fill="none" />
       <path d={shape === 'ring' || shape === 'dome' ? 'M171 151V113Q200 80 229 113V151' : 'M144 225V150Q200 58 256 150V225'} stroke={color('handles')} strokeWidth="15" fill="none" style={{ transition: 'stroke 250ms ease' }} />
     </>}
+    {bag.parts.includes('strap') && <path d={shape === 'ring' || shape === 'dome' ? 'M120 232Q48 73 156 76M280 232Q352 73 244 76' : 'M102 249Q18 66 200 60Q382 66 298 249'} fill="none" stroke={`url(#${id}-strap-weave)`} strokeWidth="11" />}
+    {bag.parts.includes('handles') && <path d={shape === 'ring' || shape === 'dome' ? 'M171 151V113Q200 80 229 113V151' : 'M144 225V150Q200 58 256 150V225'} fill="none" stroke={`url(#${id}-handles-weave)`} strokeWidth="15" />}
     {textilePath(body, 'body')}
     <g clipPath={`url(#${id}-body)`}>{bag.parts.includes('bottom') && textilePath(bottom, 'bottom')}
       {shape === 'ring' && style === 'lux' && textilePath('M110 155H290L282 218L200 270L118 218Z', 'body')}

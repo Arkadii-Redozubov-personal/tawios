@@ -6,16 +6,18 @@ import Link from 'next/link';
 import { Plus } from 'lucide-react';
 import { resolveTranslation } from '@/i18n';
 import { configuratorCopy } from '@/i18n/configurator-copy';
-import { BAG_TYPES, BAG_SHAPES, BAG_PARTS, defaultConfigurator, referenceDesigns, complementaryProducts, initialConfiguration, configureBag, type ConfiguratorCatalog, type ConfiguratorModel } from '@/lib/configurator';
+import { CONFIGURATOR_STEP_KINDS, BAG_TYPES, BAG_SHAPES, BAG_PARTS, defaultConfigurator, referenceDesigns, complementaryProducts, initialConfiguration, configureBag, type ConfiguratorCatalog, type ConfiguratorModel, type ConfiguratorStepKind } from '@/lib/configurator';
 import type { Locale, LocalizedText } from '@/lib/types';
 import { useStore } from './StoreProvider';
 import { AdminPhotoUpload } from './AdminPhotoUpload';
+import { ConfiguratorStep } from './ConfiguratorStep';
 import { BagPreview, MaterialSwatch } from './BagPreview';
 
 export function AdminConfigurator({ locale, onBusyChange }: { locale: Locale; onBusyChange: (busy: boolean) => void }) {
   const { products, configurator: catalog, updateConfigurator, backend, remoteSaving } = useStore();
   const copy = configuratorCopy(locale);
   const [modelId, setModelId] = useState(catalog.models[0]?.productId ?? '');
+  const [iconModelId, setIconModelId] = useState('');
   const [editLocale, setEditLocale] = useState<Locale>(locale);
   const [busy, setBusy] = useState(false);
   const model = catalog.models.find(m => m.productId === modelId);
@@ -25,6 +27,13 @@ export function AdminConfigurator({ locale, onBusyChange }: { locale: Locale; on
   const uploadBusy = (value: boolean) => { setBusy(value); onBusyChange(value); };
   const amount = (value: string) => Math.max(0, Math.min(100000, Math.round(Number(value) || 0)));
   const updateName = (value: LocalizedText, text: string) => ({ ...value, [editLocale]: text.slice(0, 150) }) as ConfiguratorCatalog['colors'][number]['name'];
+  const iconLabels = { type: copy.type, model: copy.model, material: copy.material, color: copy.colors, extras: copy.extras, summary: copy.summary };
+  const iconScope = iconModelId ? catalog.models.find(m => m.productId === iconModelId)?.stepIcons : catalog.stepIcons;
+  function changeIcon(kind: ConfiguratorStepKind, url?: string) {
+    const next = { ...iconScope };
+    if (url) next[kind] = url; else delete next[kind];
+    change(iconModelId ? { ...catalog, models: catalog.models.map(m => m.productId === iconModelId ? { ...m, stepIcons: next } : m) } : { ...catalog, stepIcons: next });
+  }
   const inputClass = 'block mt-1.5 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm';
   const toggle = (ids: string[], id: string) => ids.includes(id) ? ids.length > 1 ? ids.filter(x => x !== id) : ids : [...ids, id];
   const colorChoices = (selected: string[], onChange: (ids: string[]) => void) => <div className="flex flex-wrap gap-2">{catalog.colors.map(c => <label key={c.id} className={`flex items-center gap-2 border rounded-lg p-2 text-xs ${selected.includes(c.id) ? 'border-black bg-stone-50' : 'border-stone-200'}`}>
@@ -36,6 +45,15 @@ export function AdminConfigurator({ locale, onBusyChange }: { locale: Locale; on
     <div className="bg-white border border-stone-200 rounded-xl p-5 sm:p-6 space-y-3"><h2 className="font-display text-2xl">{copy.adminTitle}</h2><p className="text-sm text-stone-600 max-w-3xl leading-relaxed">{backend === 'firebase' ? copy.adminIntro : copy.adminLocal}</p>
       <Link href={`/${locale}/create-bag`} target="_blank" className="inline-block underline underline-offset-4 text-sm">{copy.preview} ↗</Link>
     </div>
+    <section className="bg-white border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4">
+      <h3 className="font-display text-2xl">{copy.stepIcons}</h3><p className="text-sm text-stone-500">{copy.iconHint}</p>
+      <label className="block max-w-md text-sm">{copy.model}<select disabled={remoteSaving || busy} value={iconModelId} onChange={event => setIconModelId(event.target.value)} className={inputClass}><option value="">{copy.allModels}</option>{catalog.models.map(m => <option key={m.productId} value={m.productId}>{resolveTranslation(products.find(p => p.id === m.productId)?.name, locale)}</option>)}</select></label>
+      <fieldset disabled={remoteSaving || busy} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">{CONFIGURATOR_STEP_KINDS.map((kind, index) => <div key={`${iconModelId}:${kind}`} className="space-y-3 rounded-xl border border-stone-200 p-3">
+        <ConfiguratorStep number={String(index + 1)} title={iconLabels[kind]} kind={kind} active={false} complete={false} imageUrl={iconScope?.[kind] ?? catalog.stepIcons?.[kind]} />
+        <AdminPhotoUpload locale={locale} cloud={backend === 'firebase'} count={0} disabled={remoteSaving || busy} onBusyChange={uploadBusy} onPhoto={photo => changeIcon(kind, photo.url)} />
+        {iconScope?.[kind] && <button type="button" className="text-xs underline" onClick={() => changeIcon(kind)}>{copy.removePhoto}</button>}
+      </div>)}</fieldset>
+    </section>
     <fieldset disabled={remoteSaving || busy} className="grid lg:grid-cols-[240px_minmax(0,1fr)] gap-5 disabled:opacity-60">
       <aside className="bg-white border border-stone-200 rounded-xl p-3 space-y-1 self-start">
         {catalog.models.map(m => <button key={m.productId} type="button" onClick={() => setModelId(m.productId)} className={`w-full px-3 py-2.5 text-left rounded-lg text-sm ${m.productId === modelId ? 'bg-black text-white' : 'hover:bg-stone-100'}`}><span className="line-clamp-2">{resolveTranslation(products.find(p => p.id === m.productId)?.name, locale) || m.productId}</span>{!m.enabled && <span className="text-xs opacity-60">×</span>}</button>)}

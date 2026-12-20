@@ -68,6 +68,9 @@ export const StoreSnapshotSchema = z.object({
       if (model.accessoryProductIds?.some(id => id === model.productId || !value.products.some(p => p.id === id))) ctx.addIssue({ code: 'custom', message: 'Unknown or self-referencing accessory product' });
       if (!value.products.some(p => p.id === model.productId)) ctx.addIssue({ code: 'custom', message: 'Unknown configurator product' });
     }
+    for (const icons of [value.configurator.stepIcons, ...value.configurator.models.map(m => m.stepIcons)]) {
+      for (const url of Object.values(icons ?? {})) if (url && !isProductMediaUrl(url, process.env.CLOUDINARY_CLOUD_NAME?.trim())) ctx.addIssue({ code: 'custom', message: 'Unsupported configurator step icon' });
+    }
     for (const item of [...value.configurator.models, ...value.configurator.materials]) {
       if (item.imageUrl && !isProductMediaUrl(item.imageUrl, process.env.CLOUDINARY_CLOUD_NAME?.trim())) ctx.addIssue({ code: 'custom', message: 'Unsupported configurator image' });
     }

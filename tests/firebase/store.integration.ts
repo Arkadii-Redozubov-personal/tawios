@@ -208,9 +208,13 @@ describe('Firebase authorization and store persistence', () => {
     store.configurator = defaultConfigurator(store.products);
     store.configurator.materials.find(m => m.id === 'woven')!.surchargePln = 47;
     store.configurator.extras.strap = 33;
+    store.configurator.stepIcons = { material: '/images/configurator/material-cotton-v2.webp' };
+    store.configurator.models[0]!.stepIcons = { color: '/images/configurator/material-velvet-v2.webp' };
     expect((await adminPut(request('admin/store', 'PUT', ownerToken, store))).status).toBe(200);
     const current = await readFirebaseStore();
     expect((await getPublicStore()).configurator?.extras.strap).toBe(33);
+    expect((await getPublicStore()).configurator?.stepIcons?.material).toBe(store.configurator.stepIcons!.material);
+    expect(current.configurator!.models[0]!.stepIcons?.color).toBe(store.configurator.models[0]!.stepIcons!.color);
     expect(current.configurator!.version).toBeGreaterThan(store.configurator.version);
     const model = current.configurator!.models.find(m => m.productId === 'prod-ring-backpack')!;
     const product = current.products.find(p => p.id === model.productId)!;

@@ -377,7 +377,7 @@ export const en: Dictionary = {
       'Whenever a woman puts on one of my bags and writes back with genuine joy and gratitude, I feel truly happy and inspired to keep sewing for you. Every detail matters.',
     bannerTitle: 'Your unique bag is closer than it seems',
     bannerSubtitle: 'from quilted classics to soft everyday slings and backpacks',
-    bannerCta: 'Explore collections',
+    bannerCta: 'Go to shop',
     storyEyebrow: 'Story & materials —',
     storyHeading: 'Sewn by hand, led by material honesty',
     storyBody1:

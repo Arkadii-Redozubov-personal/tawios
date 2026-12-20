@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BagConfigurationSchema, ConfiguratorCatalogSchema, collectionModels, complementaryProducts, availableColors, cartLineKey, configureBag, defaultConfigurator, initialConfiguration, resolveCartItem, upsertConfiguredCart } from '@/lib/configurator';
+import { BagConfigurationSchema, ConfiguratorCatalogSchema, collectionModels, complementaryProducts, availableColors, cartLineKey, configureBag, defaultConfigurator, initialConfiguration, resolveCartItem, upsertConfiguredCart, initialDesignConfiguration } from '@/lib/configurator';
 import { CheckoutOrderSchema } from '@/lib/validation';
 import { StoreSnapshotSchema } from '@/lib/store-validation';
 import { createDemoOrderSnapshot } from '@/server/services/order-service';
@@ -16,6 +16,41 @@ const makeInput = (items: unknown[]) => CheckoutOrderSchema.parse({ orderMode: '
 const line = { productId: product.id, variantId: product.variants[0]!.id, quantity: 1, configuration: selection };
 
 describe('Bag configurator and persisted manufacturing specification', () => {
+
+  it('preserves independent fabrics, colours and wishes through the server order snapshot', () => {
+    const config = { ...selection, materialId: 'cotton', partMaterials: { body: 'cotton', handles: 'velvet', bottom: 'woven', strap: 'leather' }, note: 'Proszę o dodatkowy szew.' };
+    const bag = configureBag(store.products, catalog, config);
+    expect(bag.materials?.handles?.texture).toBe('velvet');
+    expect(bag.materials?.bottom?.texture).toBe('woven');
+    expect(bag.materials?.strap?.texture).toBe('leather');
+    expect(bag.materialPricePln).toBe(60);
+    const result = createDemoOrderSnapshot(makeInput([{ ...line, configuration: config }]), store.products, store.currencies, catalog);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.order.items[0]?.configuredBag?.selection).toEqual(config);
+    expect(cartLineKey({ ...line, configuration: config })).not.toBe(cartLineKey(line));
+    expect(cartLineKey({ ...line, configuration: { ...config, note: 'Inny szew' } })).not.toBe(cartLineKey({ ...line, configuration: config }));
+  });
+  it('validates each fabric palette and rejects unavailable mixed materials', () => {
+    const config = { ...selection, partMaterials: { handles: 'velvet' } };
+    const next = structuredClone(catalog);
+    next.materials.find(m => m.id === 'velvet')!.colorIds = ['brown'];
+    expect(() => configureBag(store.products, next, config)).toThrow('INVALID_COLOR');
+    expect(() => configureBag(store.products, catalog, { ...config, partMaterials: { handles: 'missing' } })).toThrow('INVALID_PART_MATERIAL');
+    expect(() => configureBag(store.products, catalog, { ...config, partMaterials: { body: 'velvet' } })).toThrow('INVALID_BODY_MATERIAL');
+    expect(BagConfigurationSchema.safeParse({ ...config, note: 'a'.repeat(501) }).success).toBe(false);
+    expect(configureBag(store.products, catalog, selection).materials?.body?.id).toBe(selection.materialId);
+  });
+  it('starts new storefront designs with distinct fabrics and colours for all available parts', () => {
+    const design = initialDesignConfiguration(catalog, model)!;
+    expect(design.partMaterials).toEqual({ body: 'cotton', handles: 'velvet', bottom: 'woven', strap: 'leather' });
+    expect(design.colors).toEqual({ body: 'blush', handles: 'pink', bottom: 'rose', strap: 'dusty-rose' });
+    expect(configureBag(store.products, catalog, design).materialPricePln).toBe(60);
+    const limited = structuredClone(catalog);
+    limited.materials.forEach(m => { m.enabled = m.id === 'cotton'; m.colorIds = ['navy']; });
+    const fallback = initialDesignConfiguration(limited, model)!;
+    expect(Object.values(fallback.colors).every(c => c === 'navy')).toBe(true);
+    expect(configureBag(store.products, limited, fallback).materialPricePln).toBe(0);
+  });
   it('accepts the default catalog and all published real model configurations', () => {
     expect(ConfiguratorCatalogSchema.safeParse(catalog).success).toBe(true);
     expect(StoreSnapshotSchema.safeParse({ ...store, configurator: catalog }).success).toBe(true);
@@ -70,7 +105,7 @@ describe('Bag configurator and persisted manufacturing specification', () => {
     const a = cartLineKey(line); const b = cartLineKey({ ...line, configuration: { ...selection, pocket: true } });
     expect(a).not.toBe(b);
     expect(a).not.toBe(cartLineKey({ ...line, configuration: undefined }));
-    expect(a).toBe(cartLineKey({ ...line, configuration: { ...selection, colors: { strap: 'beige', bottom: 'beige', handles: 'beige', body: 'beige' } } }));
+    expect(a).toBe(cartLineKey({ ...line, configuration: { ...selection, colors: { strap: selection.colors.strap, bottom: selection.colors.bottom, handles: selection.colors.handles, body: selection.colors.body } } }));
     const mixed = createDemoOrderSnapshot(makeInput([line, { ...line, configuration: { ...selection, pocket: true } }, { ...line, configuration: undefined }]), store.products, store.currencies, catalog);
     expect(mixed.ok).toBe(true);
     if (mixed.ok) {
@@ -153,7 +188,7 @@ describe('Named 2D model choices from the client reference', () => {
     const lux = initialConfiguration(catalog, backpack, 'lux')!;
     expect(configureBag(store.products, catalog, classic).shape).toBe('dome');
     expect(configureBag(store.products, catalog, lux).shape).toBe('ring');
-    expect(classic.colors.body).toBe('black');
+    expect(classic.colors.body).toBe('sky');
     expect(cartLineKey({ ...line, configuration: classic })).not.toBe(cartLineKey({ ...line, configuration: lux }));
   });
   it('uses the chosen design price and name on the server, independently of the catalog product', () => {

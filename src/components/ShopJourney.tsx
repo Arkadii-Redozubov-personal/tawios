@@ -37,6 +37,7 @@ export function ShopJourney({ locale, dict, initialCollection }: { locale: Local
     const next = new URLSearchParams(query.toString());
     if (value === 'all' || value === 'featured') next.delete(key); else next.set(key, value);
     if (key === 'view' || key === 'type') next.delete('color');
+    if (key === 'type' && value === 'accessories') next.delete('view');
     router.replace(`/${locale}/shop${next.size ? `?${next}` : ''}`, { scroll: false });
   };
   const dropdown = (id: string, label: string, value: string, options: { value: string; label: string }[]) => <CatalogDropdown label={label} value={value} options={options} open={open === id} onOpenChange={value => setOpen(value ? id : null)} onChange={value => change(id, value)} />;

@@ -1,12 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, CheckCircle2, MoreVertical } from 'lucide-react';
+import { ArrowDown, ArrowRight, MoreVertical } from 'lucide-react';
 import type { Dictionary } from '@/i18n';
-import { submitInquiry } from '@/lib/submit-inquiry';
-import { SERVER_COPY } from '@/i18n/server-copy';
 import type { Locale } from '@/lib/types';
 import { useStore } from '@/components/StoreProvider';
 import { InstagramSection } from '@/components/InstagramSection';
@@ -28,31 +26,7 @@ interface AboutViewProps {
  * 6. Dark split bespoke consultation form separated by architectural hairlines
  */
 export function AboutView({ locale, dict }: AboutViewProps) {
-  const { backend, storeSettings } = useStore();
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [comment, setComment] = useState('');
-  const [error, setError] = useState('');
-  const [sent, setSent] = useState(false);
-
-  const [pending, setPending] = useState(false);
-  const copy = SERVER_COPY[locale];
-
-  async function handleConsultSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (pending) return;
-    if (name.trim().length < 2 || contact.trim().length < 4) {
-      setError(dict.checkout.validationHeading);
-      return;
-    }
-    setError('');
-    setPending(true);
-    try {
-      await submitInquiry({ kind: 'consultation', locale, name, contact, message: comment });
-      setSent(true);
-    } catch { setError(copy.error); }
-    finally { setPending(false); }
-  }
+  const { storeSettings } = useStore();
 
   return (
     <div className="bg-white overflow-x-clip">
@@ -380,105 +354,6 @@ export function AboutView({ locale, dict }: AboutViewProps) {
       {/* BAND 5 — Seamless Dark Instagram Strip */}
       <InstagramSection dict={dict} />
 
-      {/* BAND 6 — 105.Store Dark Split Consultation Form */}
-      <section className="bg-[#000000] text-white py-16 sm:py-24 border-t border-white/14 overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <RevealCard direction="left" delayMs={0} className="lg:col-span-5 h-auto">
-              <div className="relative aspect-[4/4.6] rounded-[12px] overflow-hidden bg-[#141414]">
-                <Image
-                  src="/images/products/ring-backpack-navy-studio.webp"
-                  alt="TAWIOS navy velvet and check woven backpack"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
-              </div>
-            </RevealCard>
-
-            <RevealCard
-              direction="up"
-              delayMs={120}
-              className="lg:col-span-7 h-auto space-y-6"
-            >
-              <p className="text-sm text-[#8C8C8C]">{dict.about.consultEyebrow}</p>
-
-              <h2 className="font-sans text-3xl sm:text-4xl font-medium text-white leading-[1.2] tracking-[-0.015em] max-w-xl">
-                {dict.about.consultTitle}
-              </h2>
-
-              <div className="space-y-1 text-sm sm:text-[15px] text-[#C8C8C8] max-w-lg">
-                <p className="text-white font-medium">{dict.about.consultLead}</p>
-                <p>{dict.about.consultBody}</p>
-              </div>
-
-              {sent ? (
-                <div className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-[#1C1C1C] border border-white/25 text-sm font-semibold text-white">
-                  <CheckCircle2 className="w-5 h-5 text-white shrink-0" />
-                  <span>{backend === 'firebase' ? copy.formSuccess : copy.demoForm}</span>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleConsultSubmit}
-                  noValidate
-                  className="space-y-3.5 max-w-xl pt-2"
-                >
-                  {error && (
-                    <p className="text-xs font-semibold text-white/85">{error}</p>
-                  )}
-
-                  <input
-                    id="about-consult-name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={dict.about.consultNamePlaceholder}
-                    aria-label={dict.about.consultNamePlaceholder}
-                    className="w-full px-5 py-3.5 rounded-full bg-[#202020] border border-transparent focus:border-white/50 text-white placeholder:text-[#8C8C8C] text-sm focus:outline-none transition-colors"
-                  />
-
-                  <input
-                    id="about-consult-contact"
-                    name="contact"
-                    type="text"
-                    autoComplete="email"
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    placeholder={dict.about.consultContactPlaceholder}
-                    aria-label={dict.about.consultContactPlaceholder}
-                    className="w-full px-5 py-3.5 rounded-full bg-[#202020] border border-transparent focus:border-white/50 text-white placeholder:text-[#8C8C8C] text-sm focus:outline-none transition-colors"
-                  />
-
-                  <textarea
-                    id="about-consult-comment"
-                    name="comment"
-                    rows={3}
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    placeholder={dict.about.consultCommentPlaceholder}
-                    aria-label={dict.about.consultCommentPlaceholder}
-                    className="w-full px-5 py-3.5 rounded-[18px] bg-[#202020] border border-transparent focus:border-white/50 text-white placeholder:text-[#8C8C8C] text-sm focus:outline-none transition-colors resize-none"
-                  />
-
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                  disabled={pending}
-                      className="inline-flex items-center gap-3 px-8 py-4 rounded-full border border-white text-white hover:bg-white hover:text-[#111111] text-sm font-medium transition-colors duration-250"
-                    >
-                      <span>{dict.about.consultSubmit}</span>
-                      <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
-                    </button>
-                  </div>
-                </form>
-              )}
-            </RevealCard>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }
-

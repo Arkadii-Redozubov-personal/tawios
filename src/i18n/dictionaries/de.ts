@@ -377,7 +377,7 @@ export const de: Dictionary = {
       'Wenn eine Kundin meine Tasche trägt und mir voller Freude schreibt, fühle ich mich glücklich und inspiriert, weiter für euch zu nähen. Jedes Detail liegt mir am Herzen.',
     bannerTitle: 'Deine einzigartige Tasche ist näher, als du denkst',
     bannerSubtitle: 'von gesteppten Klassikern bis zu weichen Slings und Rucksäcken',
-    bannerCta: 'Kollektionen entdecken',
+    bannerCta: 'Zum Shop',
     storyEyebrow: 'Geschichte & Materialien —',
     storyHeading: 'Handgenäht mit Liebe zu besonderen Stoffen',
     storyBody1:

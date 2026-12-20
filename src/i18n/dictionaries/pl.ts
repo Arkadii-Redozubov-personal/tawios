@@ -377,7 +377,7 @@ export const pl: Dictionary = {
       'Kiedy dziewczyna zakłada moją torebkę i pisze mi radosne słowa wdzięczności — czuję się szczęśliwa i gotowa kontynuować szycie dla Was. Podoba mi się każdy detal.',
     bannerTitle: 'Twoja unikatowa torebka jest bliżej, niż myślisz',
     bannerSubtitle: 'od pikowanej klasyki po miękkie codzienne nerki i plecaki',
-    bannerCta: 'Przejdź do kolekcji',
+    bannerCta: 'Przejdź do sklepu',
     storyEyebrow: 'Historia i materiały —',
     storyHeading: 'Ręczne wykonanie i tekstylia z charakterem',
     storyBody1:

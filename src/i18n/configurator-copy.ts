@@ -2,6 +2,13 @@ import type { Locale } from '@/lib/types';
 import type { BagPart } from '@/lib/configurator';
 const t = (pl: string, uk: string, en: string, de: string) => ({ pl, uk, en, de });
 const strings = {
+  stepIcons: t('Ikony etapów', 'Іконки етапів', 'Step icons', 'Schrittsymbole'),
+  allModels: t('Wszystkie modele', 'Усі моделі', 'All models', 'Alle Modelle'),
+  iconHint: t('Własna ikona zastępuje standardowy symbol. Możesz ustawić inne ikony dla wybranego modelu.', 'Власна іконка замінює стандартний символ. Для обраної моделі можна встановити інші іконки.', 'A custom icon replaces the default symbol. You can set different icons for a selected model.', 'Ein eigenes Bild ersetzt das Standardsymbol. Für einzelne Modelle sind andere Symbole möglich.'),
+  wishes: t('Dodatkowe życzenia (opcjonalnie)', 'Додаткові побажання (необов’язково)', 'Additional wishes (optional)', 'Zusätzliche Wünsche (optional)'),
+  fabricFor: t('Wybierz materiał', 'Обери матеріал', 'Choose material', 'Material wählen'),
+  colorFor: t('Wybierz kolor', 'Обери колір', 'Choose colour', 'Farbe wählen'),
+  mixedPrice: t('Dopłata za materiały jest naliczana raz, według najdroższego wybranego materiału.', 'Доплата за матеріали нараховується один раз, за найдорожчим обраним матеріалом.', 'The material surcharge is charged once, using the highest selected material surcharge.', 'Der Materialzuschlag wird einmal nach dem höchsten gewählten Zuschlag berechnet.'),
   expandPreview: t('Powiększ', 'Збільшити', 'Enlarge preview', 'Vorschau vergrößern'),
   closePreview: t('Zamknij podgląd', 'Закрити перегляд', 'Close preview', 'Vorschau schließen'),
   styles: t('Modele do wyboru', 'Моделі на вибір', 'Model choices', 'Modelle zur Auswahl'),
@@ -87,6 +94,7 @@ export function configuratorCopy(locale: Locale) {
       ruffled: t('Torebka z falbaną', 'Сумка з рюшами', 'Ruffled bag', 'Tasche mit Rüschen')[locale],
     },
     textureNames: { cotton: t('Bawełna', 'Бавовна', 'Cotton', 'Baumwolle')[locale], velvet: t('Welur', 'Велюр', 'Velvet', 'Velours')[locale], woven: t('Tkanina tapicerska', 'Оббивна тканина', 'Upholstery fabric', 'Polsterstoff')[locale], leather: t('Ekoskóra', 'Екошкіра', 'Faux leather', 'Kunstleder')[locale] },
+    fabricParts: { body: t('Korpus torebki', 'Корпус сумки', 'Bag body', 'Taschenkörper')[locale], handles: t('Uchwyty', 'Ручки', 'Handles', 'Henkel')[locale], bottom: t('Dolna część', 'Нижня частина', 'Base', 'Boden')[locale], strap: t('Pasek', 'Ремінь', 'Strap', 'Riemen')[locale] } as Record<BagPart, string>,
     partNames: { body: t('Główny kolor torebki', 'Основний колір сумки', 'Main bag colour', 'Hauptfarbe')[locale], handles: t('Kolor uchwytów', 'Колір ручок', 'Handle colour', 'Henkelfarbe')[locale], bottom: t('Kolor dolnej części', 'Колір нижньої частини', 'Base colour', 'Bodenfarbe')[locale], strap: t('Kolor paska', 'Колір ременя', 'Strap colour', 'Riemenfarbe')[locale] } as Record<BagPart, string>,
   };
 }
